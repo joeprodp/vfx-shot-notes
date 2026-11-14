@@ -82,8 +82,6 @@ body.exporting #kb{display:none}
 
 /* Photo references */
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.photos.two{grid-template-columns:repeat(3,1fr)}
-.photos:not(.two) .monb{display:none}
 /* Camera grid: labels down the left, A and B side by side */
 .camtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .linkbtn{min-height:0;padding:3px 9px;font:600 12px var(--sans);letter-spacing:.02em;text-transform:none;border-color:var(--accent);color:var(--accent);background:transparent}
@@ -100,8 +98,7 @@ body.exporting #kb{display:none}
 .photo{position:relative;aspect-ratio:16/9;max-width:100%;border:1.5px solid var(--line);background:var(--field);overflow:hidden;display:grid;place-items:center;text-align:center;cursor:pointer}
 .photo:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
 .photo input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.photo .ph{pointer-events:none;font-weight:700;font-size:15px;letter-spacing:.03em;line-height:1.5}
-.photo .ph small{display:block;color:var(--muted);font-size:14px}
+.photo .ph{pointer-events:none;color:var(--muted);font-weight:600;font-size:14px;letter-spacing:.02em}
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .photo .tag{position:absolute;left:0;bottom:0;background:var(--sheet);color:var(--fg);font-size:11px;font-weight:700;padding:3px 7px;pointer-events:none;letter-spacing:.03em}
 .photo.carried{border:2px dashed var(--carried)}
@@ -109,15 +106,17 @@ body.exporting #kb{display:none}
 .photo .rm{position:absolute;top:6px;right:6px;z-index:2;padding:4px 9px;font-size:12px;min-height:0}
 .photo:not(.has) .rm,.photo:not(.has) .tag{display:none}
 .photo.has .ph{display:none}
-/* Optional fifth image: a one-line link until used; prints on its own PDF page */
-.extra{margin-top:6px}
+/* More than four photos, or a drawing: these print on an extra page at the same size */
+.extras{margin-top:6px}
 .addextra{position:relative;display:inline-block;color:var(--accent);font-weight:600;font-size:14px;padding:8px 2px;cursor:pointer}
 .addextra input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.extraph{display:none;margin-top:4px}
-.extraph.has{display:grid}
-.extraph img{object-fit:contain;background:var(--field)}
-.extra:has(.extraph.has) .addextra{display:none}
-body.exporting .extra{display:none}
+.addextra small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.xhead{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:12px}
+.xhead:empty{display:none}
+.photos.xgrid{margin-top:6px}
+.photos.xgrid:empty{display:none}
+.xgrid .photo img{object-fit:contain;background:#fff}
+body.exporting .extras{display:none}
 
 button{font:500 14px var(--sans);padding:8px 13px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--fg);cursor:pointer;min-height:38px}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
@@ -203,12 +202,11 @@ body.exporting{--sheet:#ffffff;--fg:#17232c;--title:#2b4566;--muted:#4f6474;--fi
 body.exporting main{width:816px;max-width:none;padding:24px 26px;border-radius:0}
 body.exporting .row{grid-template-columns:var(--cols)}
 body.exporting .photos{grid-template-columns:1fr 1fr}
-body.exporting .photos.two{grid-template-columns:repeat(3,1fr)}
 body.exporting .camgrid .box{min-height:30px;padding:5px 7px}
 body.exporting .linkbtn{display:none}
 body.exporting .rm,body.exporting .photo .ph{display:none}
+body.exporting .photo:not(.has) .ph{display:none !important}
 body.exporting .box{font-size:13px;min-height:34px;padding:7px 7px}
-body.exporting .photo:not(.has) .ph{display:grid}
 #updateBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:10px;align-items:center;background:var(--sheet);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 10px 8px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:14px}
 @page{size:8.5in 14in;margin:.3in}
 @media print{body{background:#fff;padding:0}.toolbar,#status,.rm{display:none}main{max-width:none;padding:0}}
@@ -329,7 +327,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 18 · updated Nov 13, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 19 · updated Nov 14, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -398,11 +396,10 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
 
   <h3>Photo References</h3>
   <div id="photos" class="photos"></div>
-  <div id="extraWrap" class="extra">
-    <span class="addextra">+ Add diagram or extra photo<input type="file" id="p-extra-add" accept="image/*" name="Diagram / extra" aria-label="Add a diagram or extra photo"></span>
-    <div class="photo extraph" data-name="Diagram / extra"><img hidden alt="Diagram or extra photo"><span class="tag">DIAGRAM / EXTRA · PRINTS ON ITS OWN PAGE</span>
-      <input type="file" id="p-extra" accept="image/*" name="Diagram / extra" aria-label="Replace the diagram or extra photo">
-      <button type="button" class="rm" aria-label="Remove diagram or extra photo">Remove</button></div>
+  <div id="extras" class="extras">
+    <div id="xhead" class="xhead"></div>
+    <div id="xgrid" class="photos xgrid"></div>
+    <span class="addextra">+ Add more photos or a drawing<small>Only needed past four. These print on an extra page after this sheet, the same size.</small><input type="file" id="p-extra-add" accept="image/*" multiple name="__extra" aria-label="Add more photos or a drawing"></span>
   </div>
 </form>
 </main>
@@ -454,16 +451,31 @@ byId('takes').innerHTML =
 byId('acq').innerHTML =
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Clean plate','Clean plate'],['Color chart','Color chart'],['HDRI / 360°','HDRI']]) +
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Element passes','Element passes'],['Scan / photogrammetry','Scan'],['Ref stills / video','Ref stills']]);
-const PHOTO_NAMES = ['Lens / camera','Camera position','Lighting / set','Monitor frame','Monitor frame B'];
-const EXTRA = 'Diagram / extra';
-byId('photos').innerHTML = PHOTO_NAMES.map(name => {
-  const id = 'p-' + slug(name);
-  const label = name === 'Monitor frame B' ? 'MONITOR FRAME · B CAM' : name.toUpperCase();
-  return '<div class="photo' + (name === 'Monitor frame B' ? ' monb' : '') + '" data-name="' + name + '"><span class="ph"><span class="phl">' + label + '</span><small>ADD PHOTO</small></span>' +
-    '<img hidden alt="' + name + ' reference"><span class="tag">' + label + '</span>' +
-    '<input type="file" id="' + id + '" accept="image/*" name="' + name + '" aria-label="Add or replace photo: ' + name + '">' +
-    '<button type="button" class="rm" aria-label="Remove ' + name + ' photo">Remove</button></div>';
-}).join('');
+/* Four unlabeled photo boxes on the sheet; anything past four is an extra ('Extra 1', 'Extra 2'…) on its own page */
+const PHOTO_NAMES = ['Photo 1','Photo 2','Photo 3','Photo 4'];
+const isExtra = k => /^Extra \d+$/.test(k);
+const extraKeys = s => Object.keys(s.photos).filter(isExtra).sort((a, b) => a.slice(6) - b.slice(6));
+const photoTile = (name, n) => '<div class="photo" data-name="' + name + '"><span class="ph">+ Add photo</span>' +
+  '<img hidden alt="Reference photo ' + n + '">' +
+  '<input type="file" accept="image/*"' + (isExtra(name) ? '' : ' multiple') + ' name="' + name + '" aria-label="Add or replace reference photo ' + n + '">' +
+  '<button type="button" class="rm" aria-label="Remove reference photo ' + n + '">Remove</button></div>';
+byId('photos').innerHTML = PHOTO_NAMES.map((name, i) => photoTile(name, i + 1)).join('');
+/* Older sheets named their boxes; fill the four boxes in the old order and make the rest extras */
+const OLD_PHOTOS = ['Lens / camera','Camera position','Lighting / set','Monitor frame','Monitor frame B','Diagram / extra'];
+function normalizePhotos(s) {
+  s.photos = s.photos || {}; s.photoCarried = s.photoCarried || {};
+  if (!Object.keys(s.photos).some(k => OLD_PHOTOS.includes(k))) return s;
+  const list = [...PHOTO_NAMES, ...OLD_PHOTOS, ...extraKeys(s)].filter(k => s.photos[k]).map(k => [s.photos[k], !!s.photoCarried[k]]);
+  const photos = {}, carried = {};
+  list.forEach(([f, c], i) => { const k = i < 4 ? PHOTO_NAMES[i] : 'Extra ' + (i - 3); photos[k] = f; if (c) carried[k] = true; });
+  s.photos = photos; s.photoCarried = carried; return s;
+}
+function renumberExtras(s) {
+  const keys = extraKeys(s), photos = {}, carried = {};
+  for (const [k, f] of Object.entries(s.photos)) if (!isExtra(k)) { photos[k] = f; if (s.photoCarried[k]) carried[k] = true; }
+  keys.forEach((k, i) => { photos['Extra ' + (i + 1)] = s.photos[k]; if (s.photoCarried[k]) carried['Extra ' + (i + 1)] = true; });
+  s.photos = photos; s.photoCarried = carried;
+}
 const boxes = [...form.querySelectorAll('.box')];
 
 /* Number-first boxes: open on the number pad, with an ABC / 123 switch inside the box */
@@ -542,7 +554,7 @@ function applySnap(u, verb) {
 }
 function undo() { const u = undoStack.pop(); if (!u) return; redoStack.push(snap(u.label)); applySnap(u, 'Undid'); }
 function redo() { const r = redoStack.pop(); if (!r) return; undoStack.push(snap(r.label)); applySnap(r, 'Redid'); }
-function refreshShots() { shots = projShots(curProject); if (!shots.length) { const s = emptyShot(); s.projectId = curProject; if (project()) s.values.Project = project().name; lib.shots.push(s); shots = [s]; } cur = Math.max(0, Math.min(cur, shots.length - 1)); }
+function refreshShots() { shots = projShots(curProject); shots.forEach(normalizePhotos); if (!shots.length) { const s = emptyShot(); s.projectId = curProject; if (project()) s.values.Project = project().name; lib.shots.push(s); shots = [s]; } cur = Math.max(0, Math.min(cur, shots.length - 1)); }
 function addShot(s) { s.projectId = curProject; lib.shots.push(s); shots = projShots(curProject); return shots.indexOf(s); }
 function newProject(name) { const t = now(); const p = {id:newId(), name:name.trim() || 'Untitled project', created:t, updated:t}; lib.projects.push(p); return p; }
 const touchProject = () => { const p = project(); if (p) p.updated = Date.now(); };
@@ -657,13 +669,21 @@ function setPhoto(name, file, carried) {
   img.hidden = !file;
   if (file) { const u = URL.createObjectURL(file); urls.set(name, u); img.src = u; } else img.removeAttribute('src');
 }
+function renderExtras(s) {
+  for (const k of [...urls.keys()]) if (isExtra(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }
+  const keys = extraKeys(s);
+  byId('xgrid').innerHTML = keys.map((k, i) => photoTile(k, i + 5)).join('');
+  byId('xhead').textContent = keys.length ? 'Extra page · ' + keys.length + (keys.length === 1 ? ' photo' : ' photos') : '';
+  keys.forEach(k => setPhoto(k, s.photos[k], s.photoCarried[k]));
+}
 function render() {
   const s = shot(); if (!s) return;
   boxes.forEach(el => {
     el.value = s.values[el.name] ?? '';
     el.classList.toggle('carried', !!(s.carried[el.name] && el.value));
   });
-  [...PHOTO_NAMES, EXTRA].forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
+  renderExtras(s);
+  PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
   showBcam(!!s.bcam);
   byId('count').textContent = 'Shot ' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
@@ -674,10 +694,8 @@ function render() {
   hideConfirm(); closePdfMenu();
 }
 function showBcam(on) {
-  byId('camgrid').classList.toggle('two', on); byId('takes').classList.toggle('two', on); byId('photos').classList.toggle('two', on);
+  byId('camgrid').classList.toggle('two', on); byId('takes').classList.toggle('two', on);
   byId('bOn').hidden = on; byId('bOff').hidden = !on;
-  const mon = form.querySelector('.photo[data-name="Monitor frame"]');
-  mon.querySelector('.phl').textContent = mon.querySelector('.tag').textContent = on ? 'MONITOR FRAME · A CAM' : 'MONITOR FRAME';
 }
 byId('bOn').onclick = () => { pushUndo('adding B cam'); const s = shot(); s.bcam = true; s.updated = Date.now(); touchProject(); showBcam(true); save(); byId('f-b-camera-roll').focus(); };
 byId('bOff').onclick = () => { pushUndo('removing B cam'); const s = shot(); s.bcam = false; s.updated = Date.now(); touchProject(); showBcam(false); save(); status.textContent = 'B cam hidden on this shot. Its values are kept; tap + B cam to bring them back.'; };
@@ -714,22 +732,35 @@ async function shrink(file, max = 2400) {
     return (await new Promise(r => c.toBlob(r, 'image/jpeg', .85))) || file;
   } catch { return file; } finally { URL.revokeObjectURL(u); }
 }
-form.addEventListener('change', async ({target}) => {
+let photoQueue = Promise.resolve(); /* photos are added one pick at a time, so quick picks can't overwrite each other */
+form.addEventListener('change', ({target}) => {
   if (target.type !== 'file' || !target.files[0]) return;
-  const s = shot(), name = target.name, raw = target.files[0];
-  target.value = ''; pushUndo('adding a photo');
-  let file = await shrink(raw);
-  try { file = await memBlob(file); } catch {} /* keep our own copy, not a link to the picked file */
-  s.photos[name] = file; delete s.photoCarried[name]; s.updated = Date.now(); touchProject();
-  if (s === shot()) { setPhoto(name, file, false); updateLegend(); }
-  save();
+  const s = shot(), name = target.name, files = [...target.files];
+  target.value = '';
+  photoQueue = photoQueue.then(() => addPhotos(s, name, files)).catch(() => {});
 });
+async function addPhotos(s, name, files) {
+  const ready = [];
+  for (const f of files) { let file = await shrink(f); try { file = await memBlob(file); } catch {} ready.push(file); } /* keep our own copy, not a link to the picked file */
+  pushUndo(files.length > 1 ? 'adding ' + files.length + ' photos' : 'adding a photo');
+  /* Where each picked photo goes: the tapped box, then empty boxes in order, then extras; the extras link adds extras only */
+  const free = PHOTO_NAMES.filter(k => k !== name && !s.photos[k]);
+  let nx = extraKeys(s).length;
+  ready.forEach((file, i) => {
+    const k = name === '__extra' ? 'Extra ' + (++nx) : i === 0 ? name : free.shift() || (isExtra(name) ? null : 'Extra ' + (++nx));
+    if (k) { s.photos[k] = file; delete s.photoCarried[k]; }
+  });
+  s.updated = Date.now(); touchProject();
+  if (s === shot()) { PHOTO_NAMES.forEach(k => setPhoto(k, s.photos[k], s.photoCarried[k])); renderExtras(s); updateLegend(); }
+  save();
+}
 form.addEventListener('click', e => {
   const rm = e.target.closest('.rm'); if (!rm) return;
   e.preventDefault();
   const name = rm.closest('.photo').dataset.name, s = shot(); pushUndo('removing a photo');
   delete s.photos[name]; delete s.photoCarried[name]; s.updated = Date.now(); touchProject();
-  setPhoto(name, null); updateLegend(); save();
+  if (isExtra(name)) { renumberExtras(s); renderExtras(s); } else setPhoto(name, null);
+  updateLegend(); save();
 });
 /* Return moves to the next box (Shift+Return keeps a new line in text areas; the notes box always takes new lines) */
 form.addEventListener('keydown', e => {
@@ -880,24 +911,38 @@ async function imageData(blob) {
     return {data: c.toDataURL('image/jpeg', .9), w: c.width, h: c.height};
   } finally { URL.revokeObjectURL(u); }
 }
-async function extraPage(pdf, s, i, m, W, H, alias) {
-  const v = k => (s.values[k] || '').trim();
-  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(20); pdf.setTextColor(43, 69, 102);
-  pdf.text('VFX On-Set Shot Notes', m + .05, m + .3);
-  pdf.setFontSize(10); pdf.setTextColor(79, 100, 116);
-  pdf.text(('Sheet ' + (i + 1) + ' of ' + shots.length).toUpperCase(), 8.5 - m - .05, m + .3, {align: 'right'});
-  pdf.setDrawColor(127, 147, 164); pdf.setLineWidth(.015); pdf.line(m, m + .42, 8.5 - m, m + .42);
-  const sub = ['DIAGRAM / EXTRA', v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ');
-  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); pdf.setTextColor(23, 35, 44);
-  pdf.text(sub, m + .05, m + .7);
-  let top = m + .9;
-  if (s.photoCarried[EXTRA]) {
-    pdf.setFont('helvetica', 'italic'); pdf.setFontSize(10); pdf.setTextColor(74, 95, 193);
-    pdf.text('Unchanged from the previous setup', m + .05, m + .92); top = m + 1.1;
+/* Photos past four go on extra pages after their sheet: same size and spacing as on the sheet, titled with the shot */
+async function extraPages(pdf, s, i, m, tile, alias) {
+  const v = k => (s.values[k] || '').trim(), keys = extraKeys(s);
+  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
+  const desc = v('Shot description');
+  const added = []; let k = 0, page = 0;
+  while (k < keys.length) {
+    pdf.addPage([8.5,14], 'portrait'); page++;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(20); pdf.setTextColor(43, 69, 102);
+    pdf.text('VFX On-Set Shot Notes', m + .05, m + .3);
+    pdf.setFontSize(10); pdf.setTextColor(79, 100, 116);
+    pdf.text(('Sheet ' + (i + 1) + ' of ' + shots.length + ' · extra photos' + (page > 1 ? ' (cont.)' : '')).toUpperCase(), 8.5 - m - .05, m + .3, {align: 'right'});
+    pdf.setDrawColor(127, 147, 164); pdf.setLineWidth(.015); pdf.line(m, m + .42, 8.5 - m, m + .42);
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13); pdf.setTextColor(23, 35, 44);
+    let top = m + .72;
+    pdf.splitTextToSize(title, 8.5 - 2 * m - .1).slice(0, 2).forEach(line => { pdf.text(line, m + .05, top); top += .22; });
+    if (desc) { pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.setTextColor(79, 100, 116); pdf.splitTextToSize(desc, 8.5 - 2 * m - .1).slice(0, 2).forEach(line => { pdf.text(line, m + .05, top); top += .17; }); }
+    top += .12;
+    for (let row = 0; k < keys.length && top + tile.h <= 14 - m; row++, top += tile.h + tile.gap) {
+      for (let col = 0; col < 2 && k < keys.length; col++, k++) {
+        const x = tile.x[col], f = s.photos[keys[k]], img = await imageData(f);
+        pdf.setFillColor(255, 255, 255); pdf.rect(x, top, tile.w, tile.h, 'F');
+        const r = Math.min(tile.w / img.w, tile.h / img.h), w = img.w * r, h = img.h * r;
+        pdf.addImage(img.data, 'JPEG', x + (tile.w - w) / 2, top + (tile.h - h) / 2, w, h, alias + '_' + k);
+        if (s.photoCarried[keys[k]]) { pdf.setDrawColor(74, 95, 193); pdf.setLineWidth(.02); pdf.setLineDashPattern([.06, .04], 0); }
+        else { pdf.setDrawColor(169, 183, 194); pdf.setLineWidth(.015); }
+        pdf.rect(x, top, tile.w, tile.h, 'S'); pdf.setLineDashPattern([], 0);
+        added.push(keys[k]);
+      }
+    }
   }
-  const img = await imageData(s.photos[EXTRA]);
-  const bh = 14 - m - top, r = Math.min(W / img.w, bh / img.h), w = img.w * r, h = img.h * r;
-  pdf.addImage(img.data, 'JPEG', (8.5 - w) / 2, top, w, h, alias);
+  return added;
 }
 /* Every exported PDF carries its shots' data as a small attachment, so another copy of the app can import it */
 function attachData(pdf, payload) {
@@ -937,13 +982,16 @@ async function exportShots(indices, filename) {
       try { textLayer(pdf, r * 2.5, (8.5 - w) / 2, m); } catch {} /* searchable text; the sheet image is unaffected if this fails */
       const s = shots[cur], px = canvas.width / base.width, photoRects = {};
       for (const n of PHOTO_NAMES) {
-        if (!s.photos[n] || (n === 'Monitor frame B' && !s.bcam)) continue;
+        if (!s.photos[n]) continue;
         const b = form.querySelector('.photo[data-name="' + n + '"]').getBoundingClientRect();
         photoRects[n] = [(b.left - base.left) * px, (b.top - base.top) * px, b.width * px, b.height * px].map(Math.round);
       }
+      /* size and position of the sheet's photo boxes in inches, so extras match them */
+      const toIn = px * r, x0 = (8.5 - w) / 2, t1 = form.querySelector('.photo[data-name="Photo 1"]').getBoundingClientRect(), t2 = form.querySelector('.photo[data-name="Photo 2"]').getBoundingClientRect();
+      const tile = {w: t1.width * toIn, h: t1.height * toIn, gap: (t2.left - t1.right) * toIn, x: [x0 + (t1.left - base.left) * toIn, x0 + (t2.left - base.left) * toIn]};
       data.images.push({type:'sheet', shot:k});
       data.shots.push({id:s.id, bcam:!!s.bcam, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
-      if (s.photos[EXTRA]) { pdf.addPage([8.5,14], 'portrait'); pages++; await extraPage(pdf, s, cur, m, W, H, 'extra' + k); data.images.push({type:'extra', shot:k}); }
+      if (extraKeys(s).length) { const names = await extraPages(pdf, s, cur, m, tile, 'extra' + k); pages++; names.forEach(name => data.images.push({type:'extra', shot:k, name})); }
     }
     attachData(pdf, JSON.stringify(data));
     document.body.classList.remove('exporting');
@@ -1015,14 +1063,14 @@ byId('importPdf').addEventListener('change', async e => {
     lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
     const known = new Set(lib.shots.map(s => s.id)); let added = 0, skipped = 0;
     const sheetImg = {}, extraImg = {};
-    got.data.images.forEach((im, i) => { (im.type === 'extra' ? extraImg : sheetImg)[im.shot] = got.images[i]; });
+    got.data.images.forEach((im, i) => { if (im.type === 'extra') (extraImg[im.shot] = extraImg[im.shot] || []).push([im.name || 'Diagram / extra', got.images[i]]); else sheetImg[im.shot] = got.images[i]; });
     for (let k = 0; k < got.data.shots.length; k++) {
       const src = got.data.shots[k];
       if (src.id && known.has(src.id)) { skipped++; continue; }
       const s = {id: src.id || newId(), bcam: !!src.bcam, projectId: curProject, created: now(), updated: Date.now(), values: src.values || {}, carried: src.carried || {}, photoCarried: src.photoCarried || {}, photos: {}};
       for (const [n, rect] of Object.entries(src.photoRects || {})) if (sheetImg[k]) { try { s.photos[n] = await cropTo(sheetImg[k], rect); } catch {} }
-      if (extraImg[k]) s.photos[EXTRA] = extraImg[k];
-      lib.shots.push(s); added++;
+      for (const [n, b] of extraImg[k] || []) s.photos[n] = b;
+      lib.shots.push(normalizePhotos(s)); added++;
     }
     touchProject(); refreshShots(); save(); renderDir();
     { const n = shots.filter(hasContent).length; byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots'); }
@@ -1113,7 +1161,7 @@ function renderDir() {
     for (const [s, i] of items) {
       const v = k => (s.values[k] || '').trim();
       const title = [v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot')].filter(Boolean).join(' · ') || 'Untitled shot';
-      const pic = s.photos['Monitor frame'] || s.photos['Camera position'] || s.photos['Lighting / set'] || s.photos['Lens / camera'];
+      const pic = [...PHOTO_NAMES, ...OLD_PHOTOS, ...extraKeys(s)].map(k => s.photos[k]).find(Boolean);
       let thumb = '<span class="thumb">No photo</span>';
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
       const takes = Array.from({length:TAKE_ROWS}, (_, r) => v('Take ' + (r + 1)) || v('Roll / clip ' + (r + 1))).filter(Boolean).length;

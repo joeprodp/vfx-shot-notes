@@ -327,7 +327,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 19 · updated Nov 14, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 20 · updated Nov 14, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -425,7 +425,8 @@ function row(cols, colsSm, cells, extraClass = '') {
 }
 byId('details').innerHTML =
   row('46fr 25.5fr 28.5fr', '1fr 1fr', [['Project','Project'],['Shoot day','Shoot day','decimal'],['Date','Date','decimal']], 'wrap') +
-  row('25fr 28fr 47fr', '1fr 1fr', [['Scene','Scene'],['Shot','Shot'],['Location','Location']], 'wrap') +
+  row('50fr 50fr', '', [['Scene','Scene'],['Shot','Shot']]) +
+  row('1fr', '', [['Location','Location']]) +
   row('1fr', '', [['Shot description / action','Shot description','area']]);
 /* Camera and lens: one column per camera (A, and B when it's added), labels down the left; Resolution and Framing are shared */
 const CAM_FIELDS = [['Camera / roll','Camera roll',''],['Lens / focal length','Lens','decimal'],['T-stop','T-stop','decimal'],['Filters','Filters',''],

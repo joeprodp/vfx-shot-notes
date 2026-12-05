@@ -330,7 +330,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 21 · updated Dec 5, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 22 · updated Dec 5, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -500,11 +500,13 @@ form.addEventListener('focusin', e => {
   el._kbKeep = false;
   setKbLabel(el);
 });
-form.addEventListener('focusout', e => { if (e.relatedTarget !== kb) setTimeout(() => { if (!form.querySelector('.box[data-num]:focus')) kb.remove(); }, 0); });
-kb.addEventListener('pointerdown', e => e.preventDefault()); /* keep the box focused */
-kb.addEventListener('mousedown', e => e.preventDefault());
-kb.addEventListener('click', e => {
-  e.preventDefault(); e.stopPropagation();
+/* The key can sit outside its box (narrow boxes), so on iPhone a tap on it must not let the box lose focus first */
+let kbDownAt = 0;
+form.addEventListener('focusout', e => {
+  if (e.relatedTarget === kb) return;
+  setTimeout(() => { if (Date.now() - kbDownAt < 800) return; if (!form.querySelector('.box[data-num]:focus')) kb.remove(); }, 0);
+});
+function toggleKb() {
   const el = kb.parentElement?.querySelector('.box'); if (!el) return;
   el.inputMode = el.inputMode === 'text' ? 'decimal' : 'text';
   el._kbKeep = true;
@@ -512,7 +514,12 @@ kb.addEventListener('click', e => {
   el.blur(); el.focus(); /* re-open the keyboard in the new mode */
   try { el.setSelectionRange(pos, pos); } catch {}
   setKbLabel(el);
-});
+}
+kb.addEventListener('touchstart', e => { e.preventDefault(); kbDownAt = Date.now(); }, {passive: false}); /* keep the box focused */
+kb.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); kbDownAt = Date.now(); toggleKb(); }, {passive: false});
+kb.addEventListener('pointerdown', e => { e.preventDefault(); kbDownAt = Date.now(); });
+kb.addEventListener('mousedown', e => e.preventDefault());
+kb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleKb(); }); /* mouse and keyboard; touch is handled above */
 
 /* ---------- Library: projects, and shots that each belong to one project ---------- */
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));

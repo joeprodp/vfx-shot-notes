@@ -67,6 +67,9 @@ textarea.box{resize:vertical;font-family:var(--sans);line-height:1.4}
 #kb{position:absolute;right:5px;bottom:6px;z-index:3;min-height:0;padding:4px 8px;font:600 12px var(--sans);letter-spacing:.04em;
   background:var(--accent);border-color:var(--accent);color:var(--sheet);border-radius:3px}
 .cell:has(#kb) .box{padding-right:52px}
+/* Narrow boxes (Take, clip): the key sits just above the box instead of covering what you type */
+.kb-out #kb{bottom:calc(100% + 3px);left:0;right:auto;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cell.kb-out:has(#kb) .box, .cgc.kb-out:has(#kb) .box{padding-right:8px}
 body.exporting #kb{display:none}
 /* Carried over from the previous setup and not yet changed */
 .box.carried{font-style:italic;color:var(--carried);background:var(--carried-field)}
@@ -327,7 +330,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 20 · updated Nov 14, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 21 · updated Dec 5, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -490,6 +493,8 @@ form.addEventListener('focusin', e => {
   if (!el.matches?.('.box[data-num]')) { kb.remove(); return; }
   if (!kb.isConnected || kb.parentElement !== el.parentElement) {
     if (!el._kbKeep) el.inputMode = hasLetters(el.value) ? 'text' : 'decimal';
+    kb.parentElement?.classList.remove('kb-out');
+    el.parentElement.classList.toggle('kb-out', el.getBoundingClientRect().width < 140);
     el.parentElement.appendChild(kb);
   }
   el._kbKeep = false;

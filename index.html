@@ -19,17 +19,18 @@
   --bg:#dfe5ea; --sheet:#ffffff; --fg:#17232c; --title:#2b4566; --muted:#4f6474;
   --field:#eef2f5; --field-focus:#ffffff; --line:#a9b7c2; --rule:#7f93a4; --accent:#1f6f9a; --warn:#a4471a;
   --carried:#4a5fc1; --carried-field:#eceffb;
+  --cam-a:#c8372d; --cam-b:#2a6fc4; --cam-c:#23874f;
   --sans:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0d1317; --sheet:#151d23; --fg:#dde6ec; --title:#a9c4e2; --muted:#93a7b5;
   --field:#1d2930; --field-focus:#24343d; --line:#3a4d59; --rule:#56707f; --accent:#5ab6e0; --warn:#e48a5c;
-  --carried:#9eaeff; --carried-field:#1f2638; color-scheme:dark}}
+  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1317; --sheet:#151d23; --fg:#dde6ec; --title:#a9c4e2; --muted:#93a7b5;
   --field:#1d2930; --field-focus:#24343d; --line:#3a4d59; --rule:#56707f; --accent:#5ab6e0; --warn:#e48a5c;
-  --carried:#9eaeff; --carried-field:#1f2638; color-scheme:dark}
+  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; color-scheme:dark}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
 img{max-width:100%}[hidden]{display:none!important}
@@ -76,21 +77,22 @@ body.exporting #kb{display:none}
 .box.carried:focus{background:var(--field-focus)}
 
 /* Take log */
-.log{--cols:10fr 21.5fr 68.5fr}
-.log.two{--cols:10fr 15fr 15fr 60fr}
-.log:not(.two) .bclip, .log:not(.two) .two-cam, .log.two .one-cam{display:none}
+.log{--cols:10fr 14fr 14fr 14fr 48fr}
 .log .row{margin-top:0}
 .log .row:not(.head)+.row .box{border-top-width:0}
 .log .head .cap{padding-top:2px}
 
 /* Photo references */
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-/* Camera grid: labels down the left, A and B side by side */
+/* Camera grid: labels down the left, A, B and C cams side by side, each with its own colour */
 .camtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .linkbtn{min-height:0;padding:3px 9px;font:600 12px var(--sans);letter-spacing:.02em;text-transform:none;border-color:var(--accent);color:var(--accent);background:transparent}
-.camgrid{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);margin-top:6px}
-.camgrid.two{grid-template-columns:minmax(96px,150px) minmax(0,1fr) minmax(0,1fr)}
-.camgrid:not(.two) .cg-b{display:none}
+.camgrid{display:grid;grid-template-columns:minmax(96px,150px) repeat(3,minmax(0,1fr));margin-top:6px}
+.campill{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--c);color:#fff;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.cam-a{--c:var(--cam-a)} .cam-b{--c:var(--cam-b)} .cam-c{--c:var(--cam-c)}
+.camgrid .cgc.toprow .box:not(:focus){box-shadow:inset 0 3px 0 0 var(--c)}
+.log .head .campill{font-size:10px;padding:1px 6px}
+.box::placeholder{color:var(--muted);opacity:.45;font-style:normal}
 .camgrid .cg-shared{grid-column:2 / -1}
 .cg-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--title);padding:0 8px 3px}
 .cg-l{font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px 0 4px;border-bottom:1px solid var(--line);min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:text}
@@ -195,9 +197,10 @@ mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;p
   .row{grid-template-columns:var(--cols-sm,var(--cols))}
   .row.wrap .cell:nth-child(odd) .box{border-left-width:1px}
   .row.wrap .cell:nth-child(n+3) .box{border-top-width:0}
-  .photos, .photos.two{grid-template-columns:1fr}
-  .camgrid, .camgrid.two{grid-template-columns:84px minmax(0,1fr)}
-  .camgrid.two{grid-template-columns:84px minmax(0,1fr) minmax(0,1fr)}
+  .photos{grid-template-columns:1fr}
+  .camgrid{grid-template-columns:72px repeat(3,minmax(0,1fr))}
+  .campill{padding:2px 5px;letter-spacing:.03em}
+  .log .pw{display:none}
   .cg-l{font-size:10px;padding-right:4px}
 }
 /* Export: fixed sheet width, light palette, no controls */
@@ -268,7 +271,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
 <body>
 <div class="toolbar">
   <div class="nav">
-    <button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
+    <button id="toProjects" type="button" aria-label="All productions">‹ Productions</button>
     <span id="projName" class="projname"></span>
     <span class="shotnav">
       <button id="prev" class="icon" type="button" aria-label="Previous shot">‹</button>
@@ -284,41 +287,41 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
   </span>
   <button id="backSettings" type="button">‹ All shots</button>
   <div class="actions">
-    <button id="carry" class="carry" type="button">Next setup</button>
+    <button id="carry" class="carry" type="button" title="Smartfill: copy this shot onto a new page">Smartfill</button>
     <span id="confirm" hidden><button id="confirmYes" class="danger" type="button">Delete this shot</button> <button id="confirmNo" type="button">Keep</button></span>
     <button id="pdf" class="primary" type="button">Save PDF</button>
     <span id="pdfMenu" class="pdfmenu" hidden>
       <button id="pdfOne" class="primary" type="button">This shot</button>
       <button id="pdfDay" class="primary" type="button">This day</button>
-      <button id="pdfAll" class="primary" type="button">Whole project</button>
+      <button id="pdfAll" class="primary" type="button">Whole production</button>
       <button id="pdfCancel" type="button">Cancel</button>
     </span>
     <button id="sharePdf" class="primary" type="button" hidden>Share PDF</button>
     <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions">☰</button>
       <span id="menu" class="menu" role="menu" hidden>
         <button id="blank" type="button" role="menuitem">Blank shot</button>
-        <button id="menuSettings" type="button" role="menuitem">Project settings</button>
+        <button id="menuSettings" type="button" role="menuitem">Production settings</button>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
       </span></span>
   </div>
 </div>
-<span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. Next setup copies this shot onto a new page; blue italic marks anything you haven't changed yet.</span>
+<span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. Smartfill copies this shot onto a new page; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
-<section id="projects" aria-label="Projects">
-  <div class="dirhead"><h1>Projects</h1><span id="projCount" class="sheetno"></span></div>
+<section id="projects" aria-label="Productions">
+  <div class="dirhead"><h1>Productions</h1><span id="projCount" class="sheetno"></span></div>
   <p id="projHint" class="libnote" style="margin-top:8px"></p>
   <form id="newProj" class="newproj" autocomplete="off">
-    <input id="newProjName" placeholder="New project name, e.g. BIGFOOT" aria-label="New project name" enterkeyhint="done">
-    <button class="primary" type="submit">+ New project</button>
+    <input id="newProjName" placeholder="New production name, e.g. BIGFOOT" aria-label="New production name" enterkeyhint="done">
+    <button class="primary" type="submit">+ New production</button>
   </form>
-  <input id="projSearch" class="search" type="search" placeholder="Search all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search">
+  <input id="projSearch" class="search" type="search" placeholder="Search all productions: name, scene, lens, notes…" aria-label="Search all productions" autocomplete="off" enterkeyhint="search">
   <div id="projList" class="plist"></div>
 
   <div class="section-label">Backup</div>
   <div class="library">
-    <button id="backup" type="button">Back up all projects</button>
+    <button id="backup" type="button">Back up all productions</button>
     <button id="shareBackup" class="primary" type="button" hidden>Share backup</button>
     <span class="restore">Restore from backup<input type="file" id="restoreFile" accept=".json,application/json" aria-label="Choose a backup file to restore"></span>
     <span id="lastBackup" class="libnote"></span>
@@ -330,21 +333,21 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 22 · updated Dec 5, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 23 · updated Dec 7, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
 <section id="dir" aria-label="All shots">
-  <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">All shots</div><h1 id="dirTitle">Project</h1></div><span id="dirCount" class="sheetno"></span></div>
-  <div class="projtools"><button id="settingsBtn" type="button">Project settings</button> <button id="selBtn" type="button">Move notes</button> <button id="foldAll" class="linkbtn" type="button">Open all days</button></div>
-  <input id="search" class="search" type="search" placeholder="Search scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search">
+  <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">All shots</div><h1 id="dirTitle">Production</h1></div><span id="dirCount" class="sheetno"></span></div>
+  <div class="projtools"><button id="settingsBtn" type="button">Production settings</button> <button id="selBtn" type="button">Move notes</button> <button id="foldAll" class="linkbtn" type="button">Open all days</button></div>
+  <input id="search" class="search" type="search" placeholder="Search scene, shot, lens, location, notes…" aria-label="Search this production's shots" autocomplete="off" enterkeyhint="search">
   <p id="moveStatus" class="libnote" role="status" style="margin-top:8px"></p>
   <div id="dirList"></div>
   <div id="moveBar" class="movebar" hidden>
     <div class="moverow"><span id="selCount" class="selcount">Tap notes to select them</span><button id="moveOpen" class="primary" type="button" disabled>Move…</button><button id="selDone" type="button">Cancel</button></div>
     <div id="movePanel" class="movepanel" hidden>
-      <label>Move to project<select id="moveProj"></select></label>
-      <label id="moveNewWrap" hidden>New project name<input id="moveNewProj" autocomplete="off" enterkeyhint="done"></label>
+      <label>Move to production<select id="moveProj"></select></label>
+      <label id="moveNewWrap" hidden>New production name<input id="moveNewProj" autocomplete="off" enterkeyhint="done"></label>
       <label>Move to date<input id="moveDate" type="date"></label>
       <p class="libnote">Leave the date empty to keep each note's own date. The Date box on the sheet isn't changed.</p>
       <div class="moverow"><button id="moveGo" class="primary" type="button">Move</button></div>
@@ -353,30 +356,30 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
 </section>
 
 <!-- Project settings: import, rename, delete -->
-<section id="settings" aria-label="Project settings">
-  <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">Project settings</div><h1 id="setTitle">Project</h1></div><span id="setCount" class="sheetno"></span></div>
+<section id="settings" aria-label="Production settings">
+  <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">Production settings</div><h1 id="setTitle">Production</h1></div><span id="setCount" class="sheetno"></span></div>
 
   <div class="setblock">
     <h2 class="sethead">Import shots from a PDF</h2>
-    <p class="libnote">Add shots from a PDF saved by VFX Shot Notes, for example one a colleague sent you. They go to the end of this project.</p>
+    <p class="libnote">Add shots from a PDF saved by VFX Shot Notes, for example one a colleague sent you. They go to the end of this production.</p>
     <span class="restore">Import PDF<input type="file" id="importPdf" accept="application/pdf,.pdf" aria-label="Import shots from a VFX Shot Notes PDF"></span>
   </div>
 
   <div class="setblock">
-    <h2 class="sethead">Project name</h2>
+    <h2 class="sethead">Production name</h2>
     <form id="renameForm" class="rename" autocomplete="off">
-      <input id="renameInput" aria-label="Project name" enterkeyhint="done">
+      <input id="renameInput" aria-label="Production name" enterkeyhint="done">
       <button class="primary" type="submit">Save name</button>
     </form>
-    <p class="libnote">Renaming also updates the Project box on this project's sheets.</p>
+    <p class="libnote">Renaming also updates the Production box on this production's sheets.</p>
   </div>
 
   <div class="setblock">
-    <h2 class="sethead">Delete project</h2>
-    <p class="libnote">Removes this project and all its shots from this device. Back up first if you might need them.</p>
+    <h2 class="sethead">Delete production</h2>
+    <p class="libnote">Removes this production and all its shots from this device. Back up first if you might need them.</p>
     <div class="projtools">
-      <button id="delProj" class="danger" type="button">Delete project</button>
-      <span id="delProjAsk" hidden><button id="delProjYes" class="danger" type="button">Delete project and its shots</button> <button id="delProjNo" type="button">Keep</button></span>
+      <button id="delProj" class="danger" type="button">Delete production</button>
+      <span id="delProjAsk" hidden><button id="delProjYes" class="danger" type="button">Delete production and its shots</button> <button id="delProjNo" type="button">Keep</button></span>
     </div>
   </div>
   <p id="dirStatus" class="libnote" role="status" style="margin-top:14px"></p>
@@ -388,7 +391,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
 <form id="shot" autocomplete="off">
   <h2>Shot details</h2>
   <div id="details"></div>
-  <h2 class="camtitle">Camera and lens <button type="button" id="bOn" class="linkbtn">+ B cam</button><button type="button" id="bOff" class="linkbtn" hidden>Remove B cam</button></h2>
+  <h2 class="camtitle">Camera and lens</h2>
   <div id="camera"></div>
   <h2>Take and clip log</h2>
   <div id="takes" class="log"></div>
@@ -427,28 +430,30 @@ function row(cols, colsSm, cells, extraClass = '') {
     }).join('') + '</div>';
 }
 byId('details').innerHTML =
-  row('46fr 25.5fr 28.5fr', '1fr 1fr', [['Project','Project'],['Shoot day','Shoot day','decimal'],['Date','Date','decimal']], 'wrap') +
+  row('46fr 25.5fr 28.5fr', '1fr 1fr', [['Production','Project'],['Shoot day','Shoot day','decimal'],['Date','Date','decimal']], 'wrap') +
   row('50fr 50fr', '', [['Scene','Scene'],['Shot','Shot']]) +
   row('1fr', '', [['Location','Location']]) +
   row('1fr', '', [['Shot description / action','Shot description','area']]);
-/* Camera and lens: one column per camera (A, and B when it's added), labels down the left; Resolution and Framing are shared */
+/* Camera and lens: A, B and C cam columns, labels down the left; Resolution and Framing are shared */
 const CAM_FIELDS = [['Camera / roll','Camera roll',''],['Lens / focal length','Lens','decimal'],['T-stop','T-stop','decimal'],['Filters','Filters',''],
   ['ISO / EI','ISO','numeric'],['WB / K','WB','numeric'],['FPS','FPS','decimal'],['Shutter','Shutter','decimal'],
   ['Height','Height',''],['Tilt / direction','Tilt','decimal'],['Subject distance','Subject distance',''],['Background distance','Background distance','']];
 const SHARED_FIELDS = [['Resolution / mode','Resolution','decimal'],['Framing','Framing','decimal']];
-const camInput = (id, name, mode, label, extra = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
+const CAMS = [['A', '', 'f-'], ['B', 'B ', 'f-b-'], ['C', 'C ', 'f-c-']]; /* letter, key prefix, id prefix */
+const PLACEHOLDER = {'Camera roll': L => L + '001', 'Lens': () => 'mm'}; /* format hints, like ZoeLog's: never saved, never printed */
+const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
-  '<span class="cg-h"></span><span class="cg-h">A cam</span><span class="cg-h cg-b">B cam</span>' +
-  CAM_FIELDS.map(([cap, name, mode]) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
-    camInput('f-' + slug(name), name, mode, 'A cam ' + cap) + camInput('f-b-' + slug(name), 'B ' + name, mode, 'B cam ' + cap, ' cg-b')).join('') +
+  '<span class="cg-h"></span>' + CAMS.map(([L]) => '<span class="cg-h"><span class="campill cam-' + L.toLowerCase() + '">' + L + ' cam</span></span>').join('') +
+  CAM_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
+    CAMS.map(([L, kp, ip]) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' cam-' + L.toLowerCase() + (r === 0 ? ' toprow' : ''), L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
   SHARED_FIELDS.map(([cap, name, mode]) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
-    camInput('f-' + slug(name), name, mode, cap, ' cg-shared')).join('') + '</div>';
+    camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
 const TAKE_ROWS = 4;
 byId('takes').innerHTML =
-  '<div class="row head"><span class="cap">Take</span><span class="cap"><span class="one-cam">Roll / clip</span><span class="two-cam">A clip</span></span><span class="cap bclip">B clip</span><span class="cap">Purpose / settings / issues</span></div>' +
+  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L]) => '<span class="cap"><span class="campill cam-' + L.toLowerCase() + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
   Array.from({length:TAKE_ROWS}, (_, i) =>
     '<div class="row">' +
-    [['Take','numeric',''],['Roll / clip','decimal',''],['B Roll / clip','decimal',' bclip'],['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
+    [['Take','numeric',''],['Roll / clip','decimal',''],['B Roll / clip','decimal',''],['C Roll / clip','decimal',''],['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
       return '<label class="cell' + cls + '" for="' + id + '"><input class="box" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></label>';
     }).join('') + '</div>').join('');
@@ -569,13 +574,13 @@ function undo() { const u = undoStack.pop(); if (!u) return; redoStack.push(snap
 function redo() { const r = redoStack.pop(); if (!r) return; undoStack.push(snap(r.label)); applySnap(r, 'Redid'); }
 function refreshShots() { shots = projShots(curProject); shots.forEach(normalizePhotos); if (!shots.length) { const s = emptyShot(); s.projectId = curProject; if (project()) s.values.Project = project().name; lib.shots.push(s); shots = [s]; } cur = Math.max(0, Math.min(cur, shots.length - 1)); }
 function addShot(s) { s.projectId = curProject; lib.shots.push(s); shots = projShots(curProject); return shots.indexOf(s); }
-function newProject(name) { const t = now(); const p = {id:newId(), name:name.trim() || 'Untitled project', created:t, updated:t}; lib.projects.push(p); return p; }
+function newProject(name) { const t = now(); const p = {id:newId(), name:name.trim() || 'Untitled production', created:t, updated:t}; lib.projects.push(p); return p; }
 const touchProject = () => { const p = project(); if (p) p.updated = Date.now(); };
 /* Group loose shots into projects by their Project box (used when upgrading and for older backups) */
 function groupIntoProjects(list, into) {
   const byName = new Map(into.projects.map(p => [p.name.trim().toLowerCase(), p]));
   for (const s of list) {
-    const name = (s.values?.Project || '').trim() || 'Untitled project', key = name.toLowerCase();
+    const name = (s.values?.Project || '').trim() || 'Untitled production', key = name.toLowerCase();
     let p = byName.get(key);
     if (!p) { p = {id:newId(), name, created:s.created || now(), updated:s.updated || s.created || now()}; into.projects.push(p); byName.set(key, p); }
     p.created = Math.min(p.created, s.created || p.created); p.updated = Math.max(p.updated, s.updated || 0);
@@ -697,7 +702,6 @@ function render() {
   });
   renderExtras(s);
   PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
-  showBcam(!!s.bcam);
   byId('count').textContent = 'Shot ' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
   byId('projName').textContent = project()?.name || '';
@@ -706,12 +710,6 @@ function render() {
   updateLegend();
   hideConfirm(); closePdfMenu();
 }
-function showBcam(on) {
-  byId('camgrid').classList.toggle('two', on); byId('takes').classList.toggle('two', on);
-  byId('bOn').hidden = on; byId('bOff').hidden = !on;
-}
-byId('bOn').onclick = () => { pushUndo('adding B cam'); const s = shot(); s.bcam = true; s.updated = Date.now(); touchProject(); showBcam(true); save(); byId('f-b-camera-roll').focus(); };
-byId('bOff').onclick = () => { pushUndo('removing B cam'); const s = shot(); s.bcam = false; s.updated = Date.now(); touchProject(); showBcam(false); save(); status.textContent = 'B cam hidden on this shot. Its values are kept; tap + B cam to bring them back.'; };
 function updateLegend() {
   const s = shot();
   byId('legend').hidden = !(Object.keys(s.carried).some(k => s.values[k]) || Object.keys(s.photoCarried).some(k => s.photos[k]));
@@ -782,7 +780,9 @@ form.addEventListener('keydown', e => {
   if (!t.classList?.contains('box')) return;
   if (t.tagName === 'TEXTAREA' && (e.shiftKey || t.id === 'f-notes')) return;
   e.preventDefault();
-  const n = boxes.slice(boxes.indexOf(t) + 1).find(b => b.offsetParent !== null);
+  /* In the camera grid, Return goes down the same camera's column, then on to Resolution */
+  const col = t.dataset.col, rest = boxes.slice(boxes.indexOf(t) + 1);
+  const n = col && col !== 'shared' ? (rest.find(b => b.dataset.col === col) || rest.find(b => b.dataset.col === 'shared')) : rest.find(b => b.offsetParent !== null);
   if (n) n.focus(); else t.blur();
 });
 
@@ -792,7 +792,7 @@ function openProject(id, index) {
   curProject = id; cur = 0; refreshShots();
   cur = index ?? Math.min(curByProject[id] ?? shots.length - 1, shots.length - 1);
   render(); save(); setView('sheet');
-  status.textContent = 'Project: ' + (project()?.name || '') + '. Tap anywhere in a box to type; Next setup copies this shot onto a new page.';
+  status.textContent = 'Production: ' + (project()?.name || '') + '. Tap anywhere in a box to type; Smartfill copies this shot onto a new page.';
 }
 byId('toProjects').onclick = () => showProjects();
 
@@ -801,7 +801,7 @@ function go(i) { cur = Math.max(0, Math.min(i, shots.length - 1)); render(); sav
 byId('prev').onclick = () => go(cur - 1);
 byId('next').onclick = () => go(cur + 1);
 byId('carry').onclick = () => {
-  pushUndo('Next setup');
+  pushUndo('Smartfill');
   const s = shot(), n = emptyShot();
   for (const [k, v] of Object.entries(s.values)) {
     if (!v || form.elements.namedItem(k)?.dataset.take !== undefined) continue; /* takes start fresh */
@@ -812,7 +812,7 @@ byId('carry').onclick = () => {
   const from = cur + 1;
   addShot(n); touchProject(); /* new shots always go at the end of the day */
   go(shots.length - 1);
-  status.textContent = 'New setup copied from shot ' + from + '. Blue italic boxes are unchanged; anything you edit turns normal. The take log starts empty.';
+  status.textContent = 'Smartfilled from shot ' + from + '. Blue italic boxes are unchanged; anything you edit turns normal. The take log starts empty.';
   byId('f-shot').focus();
 };
 byId('blank').onclick = () => {
@@ -876,6 +876,7 @@ async function waitImages() {
 }
 /* html2canvas drops line breaks in text areas, so the snapshot swaps each one for a block with the same look and text */
 function keepLineBreaks(doc) {
+  doc.querySelectorAll('[placeholder]').forEach(e => e.removeAttribute('placeholder'));
   doc.querySelectorAll('textarea.box').forEach(ta => {
     const live = byId(ta.id), d = doc.createElement('div');
     d.className = ta.className;
@@ -1027,7 +1028,7 @@ byId('pdf').onclick = () => {
   const day = dayIndices(), all = shots.filter(hasContent).length || 1;
   byId('pdfDay').hidden = day.length < 2 || day.length === all;
   byId('pdfDay').textContent = new Date(shot().created).toLocaleDateString([], {month:'short', day:'numeric'}) + ' (' + day.length + ')';
-  byId('pdfAll').textContent = 'Whole project (' + all + ')';
+  byId('pdfAll').textContent = 'Whole production (' + all + ')';
   byId('pdfAll').hidden = all < 2;
   byId('pdfMenu').hidden = false; byId('pdf').classList.add('menu-open');
 };
@@ -1087,7 +1088,7 @@ byId('importPdf').addEventListener('change', async e => {
     }
     touchProject(); refreshShots(); save(); renderDir();
     { const n = shots.filter(hasContent).length; byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots'); }
-    ds.textContent = 'Imported ' + added + (added === 1 ? ' shot' : ' shots') + ' from “' + f.name + '”' + (skipped ? ' (' + skipped + ' already here, skipped)' : '') + '. They’re at the end of this project.';
+    ds.textContent = 'Imported ' + added + (added === 1 ? ' shot' : ' shots') + ' from “' + f.name + '”' + (skipped ? ' (' + skipped + ' already here, skipped)' : '') + '. They’re at the end of this production.';
   } catch { ds.textContent = 'Could not read that PDF.'; }
 });
 
@@ -1112,8 +1113,8 @@ function renderProjects() {
       '<span class="p-meta">Created ' + day(p.created) + (p.updated && p.updated - p.created > 60000 ? ' · last edit ' + when(p.updated) : '') + '</span>' +
       (hits ? '<span class="p-hits">' + hits + (hits === 1 ? ' shot matches' : ' shots match') + ' “' + esc(q) + '” · tap to see</span>' : '') + '</button>';
   }
-  byId('projList').innerHTML = shown ? html : '<p class="empty">' + (q ? 'Nothing matches “' + esc(q) + '”.' : 'No projects yet. Name your first project above and tap New project.') + '</p>';
-  byId('projCount').textContent = lib.projects.length + (lib.projects.length === 1 ? ' project' : ' projects');
+  byId('projList').innerHTML = shown ? html : '<p class="empty">' + (q ? 'Nothing matches “' + esc(q) + '”.' : 'No productions yet. Name your first production above and tap New production.') + '</p>';
+  byId('projCount').textContent = lib.projects.length + (lib.projects.length === 1 ? ' production' : ' productions');
 }
 function showProjects() {
   if (curProject && shots[cur]?.projectId === curProject) curByProject[curProject] = cur; /* not at start-up, before a project is open */
@@ -1132,7 +1133,7 @@ byId('newProj').addEventListener('submit', e => {
   if (!name) { input.focus(); return; }
   pushUndo('creating “' + name + '”'); const p = newProject(name); input.value = '';
   save(); openProject(p.id);
-  status.textContent = 'New project “' + p.name + '”. The Project box fills in automatically on every new shot.';
+  status.textContent = 'New production “' + p.name + '”. The Production box fills in automatically on every new shot.';
 });
 
 /* ---------- Directory of one project's shots ---------- */
@@ -1151,7 +1152,7 @@ function setOpen(k, on) {
 }
 function renderDir() {
   dirUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
-  byId('dirTitle').textContent = project()?.name || 'Project';
+  byId('dirTitle').textContent = project()?.name || 'Production';
   const q = byId('search').value.trim().toLowerCase();
   const groups = new Map(); let shown = 0;
   shots.forEach((s, i) => {
@@ -1178,7 +1179,7 @@ function renderDir() {
       let thumb = '<span class="thumb">No photo</span>';
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
       const takes = Array.from({length:TAKE_ROWS}, (_, r) => v('Take ' + (r + 1)) || v('Roll / clip ' + (r + 1))).filter(Boolean).length;
-      const ab = k => s.bcam && v('B ' + k) ? (v(k) || '–') + ' / ' + v('B ' + k) : v(k);
+      const ab = k => { const xs = [v(k), v('B ' + k), v('C ' + k)]; while (xs.length > 1 && !xs[xs.length - 1]) xs.pop(); return xs.length > 1 ? xs.map(x => x || '–').join(' / ') : xs[0]; };
       const chips = [['Lens', ab('Lens')], ['T', ab('T-stop')], ['ISO', ab('ISO')], ['Cam', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || '']]
         .filter(([, x]) => x).map(([k, x]) => '<span><b>' + k + '</b>' + hl(String(x), q) + '</span>').join('');
       html += '<button type="button" class="item' + (i === cur ? ' current' : '') + (selected.has(s.id) ? ' sel' : '') + '" data-i="' + i + '" data-id="' + s.id + '"' + (selecting ? ' aria-pressed="' + selected.has(s.id) + '"' : '') + '>' +
@@ -1260,8 +1261,8 @@ byId('selDone').onclick = () => endSelect();
 byId('moveOpen').onclick = () => {
   const sel = byId('moveProj');
   sel.innerHTML = [...lib.projects].sort((a, b) => (b.created || 0) - (a.created || 0))
-    .map(p => '<option value="' + p.id + '"' + (p.id === curProject ? ' selected' : '') + '>' + esc(p.name) + (p.id === curProject ? ' (this project)' : '') + '</option>').join('') +
-    '<option value="__new">New project…</option>';
+    .map(p => '<option value="' + p.id + '"' + (p.id === curProject ? ' selected' : '') + '>' + esc(p.name) + (p.id === curProject ? ' (this production)' : '') + '</option>').join('') +
+    '<option value="__new">New production…</option>';
   byId('moveNewWrap').hidden = true; byId('moveNewProj').value = ''; byId('moveDate').value = '';
   byId('movePanel').hidden = false;
   byId('movePanel').scrollIntoView({block:'nearest'});
@@ -1270,11 +1271,11 @@ byId('moveProj').onchange = () => { const nw = byId('moveProj').value === '__new
 byId('moveGo').onclick = () => {
   const ids = new Set(selected); if (!ids.size) return;
   let pid = byId('moveProj').value;
-  if (pid === curProject && !byId('moveDate').value) { byId('moveStatus').textContent = 'Pick another project or a date to move to.'; return; }
+  if (pid === curProject && !byId('moveDate').value) { byId('moveStatus').textContent = 'Pick another production or a date to move to.'; return; }
   pushUndo('moving ' + ids.size + (ids.size === 1 ? ' note' : ' notes'));
   if (pid === '__new') { const name = byId('moveNewProj').value.trim(); if (!name) { byId('moveNewProj').focus(); return; } pid = newProject(name).id; }
   const dv = byId('moveDate').value, from = project(), to = lib.projects.find(p => p.id === pid);
-  if (!to || (pid === curProject && !dv)) { byId('moveStatus').textContent = 'Pick another project or a date to move to.'; return; }
+  if (!to || (pid === curProject && !dv)) { byId('moveStatus').textContent = 'Pick another production or a date to move to.'; return; }
   const curId = shot()?.id, moving = lib.shots.filter(s => ids.has(s.id)), t = Date.now();
   if (pid !== curProject) lib.shots = lib.shots.filter(s => s.projectId !== pid || hasContent(s)); /* drop the target project's unused blank sheet */
   for (const s of moving) {
@@ -1296,7 +1297,7 @@ byId('moveGo').onclick = () => {
 /* ---------- Project settings ---------- */
 function openSettings() {
   setView('settings');
-  byId('setTitle').textContent = project()?.name || 'Project';
+  byId('setTitle').textContent = project()?.name || 'Production';
   const n = shots.filter(hasContent).length;
   byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots');
   byId('renameInput').value = project()?.name || '';
@@ -1307,7 +1308,7 @@ byId('backSettings').onclick = () => openDir();
 byId('renameForm').addEventListener('submit', e => {
   e.preventDefault();
   const p = project(), name = byId('renameInput').value.trim(); if (!p || !name || name === p.name) return;
-  pushUndo('renaming the project');
+  pushUndo('renaming the production');
   const old = p.name; p.name = name; p.updated = Date.now();
   for (const s of projShots(p.id)) if ((s.values.Project || '').trim() === old) s.values.Project = name; /* keep the Project box in step */
   save(); render(); byId('setTitle').textContent = name;
@@ -1315,7 +1316,7 @@ byId('renameForm').addEventListener('submit', e => {
 });
 function hideDelProj() { byId('delProjAsk').hidden = true; byId('delProj').hidden = false; }
 byId('delProj').onclick = () => { byId('delProj').hidden = true; byId('delProjAsk').hidden = false; byId('dirStatus').textContent = 'Delete “' + (project()?.name || '') + '” and all ' + shots.filter(hasContent).length + ' of its shots from this device? Back up first if you might need them.'; };
-byId('delProjNo').onclick = () => { hideDelProj(); byId('dirStatus').textContent = 'Kept the project.'; };
+byId('delProjNo').onclick = () => { hideDelProj(); byId('dirStatus').textContent = 'Kept the production.'; };
 byId('delProjYes').onclick = () => {
   const p = project(); if (!p) return; pushUndo('deleting “' + p.name + '”');
   lib.shots = lib.shots.filter(s => s.projectId !== p.id); lib.projects = lib.projects.filter(x => x.id !== p.id);
@@ -1354,7 +1355,7 @@ byId('backup').onclick = async () => {
     const mb = (json.length / 1048576).toFixed(1);
     ls.textContent = r === 'cancelled' ? 'Backup not saved.' :
       r === 'ready' ? 'Backup ready. Tap Share backup and choose Save to Files → iCloud Drive.' :
-      'Backup saved: ' + lib.projects.length + (lib.projects.length === 1 ? ' project, ' : ' projects, ') + out.length + (out.length === 1 ? ' shot, ' : ' shots, ') + mb + ' MB.';
+      'Backup saved: ' + lib.projects.length + (lib.projects.length === 1 ? ' production, ' : ' productions, ') + out.length + (out.length === 1 ? ' shot, ' : ' shots, ') + mb + ' MB.';
   } catch (e) { ls.textContent = e && e.code === 'declined' ? 'Backup not saved.' : 'Could not make the backup. Try again.'; }
   finally { btn.disabled = false; }
 };
@@ -1376,7 +1377,7 @@ byId('restoreFile').addEventListener('change', async e => {
     if (Array.isArray(d.projects) && d.projects.length) { incoming.projects = d.projects.map(p => ({...p})); incoming.shots = list; }
     else groupIntoProjects(list, incoming); /* older backups had no projects */
     const known = new Set(lib.shots.map(s => s.id)), fresh = incoming.shots.filter(s => !known.has(s.id)).length;
-    byId('restoreMsg').textContent = 'Backup from ' + when(d.exported) + ': ' + incoming.projects.length + (incoming.projects.length === 1 ? ' project, ' : ' projects, ') +
+    byId('restoreMsg').textContent = 'Backup from ' + when(d.exported) + ': ' + incoming.projects.length + (incoming.projects.length === 1 ? ' production, ' : ' productions, ') +
       incoming.shots.length + (incoming.shots.length === 1 ? ' shot' : ' shots') + ', ' + fresh + ' not on this device yet. Add them to your shots, or replace everything on this device?';
     byId('restoreAsk').hidden = false; ls.textContent = '';
   } catch { incoming = null; byId('restoreAsk').hidden = true; ls.textContent = 'That file isn’t a VFX Shot Notes backup.'; }
@@ -1406,13 +1407,13 @@ byId('restoreMerge').onclick = () => {
     else if ((s.updated || 0) > (m.updated || 0)) { Object.assign(m, s); newer++; }
   }
   lib.shots = lib.shots.filter(hasContent);
-  finishRestore('Added ' + added + (added === 1 ? ' shot' : ' shots') + (newer ? ' and updated ' + newer + ' with newer edits' : '') + '. Now ' + lib.projects.length + (lib.projects.length === 1 ? ' project.' : ' projects.'));
+  finishRestore('Added ' + added + (added === 1 ? ' shot' : ' shots') + (newer ? ' and updated ' + newer + ' with newer edits' : '') + '. Now ' + lib.projects.length + (lib.projects.length === 1 ? ' production.' : ' productions.'));
 };
 byId('restoreReplace').onclick = () => {
   if (!incoming) return; pushUndo('replacing with a backup');
   lib = {projects: incoming.projects, shots: incoming.shots};
   curByProject = {};
-  finishRestore('Replaced with the backup: ' + lib.projects.length + (lib.projects.length === 1 ? ' project, ' : ' projects, ') + lib.shots.length + (lib.shots.length === 1 ? ' shot.' : ' shots.'));
+  finishRestore('Replaced with the backup: ' + lib.projects.length + (lib.projects.length === 1 ? ' production, ' : ' productions, ') + lib.shots.length + (lib.shots.length === 1 ? ' shot.' : ' shots.'));
 };
 
 /* ---------- Menu and Undo controls ---------- */

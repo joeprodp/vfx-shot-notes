@@ -64,13 +64,12 @@ textarea.box{resize:vertical;font-family:var(--sans);line-height:1.4}
 .box:focus{outline:none;background:var(--field-focus);box-shadow:inset 0 0 0 2px var(--accent);position:relative;z-index:1}
 .cell:has(.box:focus) .cap{color:var(--accent)}
 .cell{position:relative}
-/* Keyboard switch shown inside the focused number-first box */
-#kb{position:absolute;right:5px;bottom:6px;z-index:3;min-height:0;padding:4px 8px;font:600 12px var(--sans);letter-spacing:.04em;
-  background:var(--accent);border-color:var(--accent);color:var(--sheet);border-radius:3px}
-.cell:has(#kb) .box{padding-right:52px}
-/* Narrow boxes (Take, clip): the key sits just above the box instead of covering what you type */
-.kb-out #kb{bottom:calc(100% + 3px);left:0;right:auto;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.cell.kb-out:has(#kb) .box, .cgc.kb-out:has(#kb) .box{padding-right:8px}
+/* ABC / 123 keyboard switch: one floating key at the bottom-left, only while a number-first box is being typed in.
+   --kbd is the on-screen keyboard's height, so the floating buttons ride just above it */
+#kb{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(14px + var(--kbd,0px) + env(safe-area-inset-bottom,0px));
+  width:58px;height:58px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:#fff;
+  font:800 15px var(--sans);letter-spacing:.03em;box-shadow:0 4px 14px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}
+#kb:active{transform:scale(.94)}
 body.exporting #kb{display:none}
 /* Carried over from the previous setup and not yet changed */
 .box.carried{font-style:italic;color:var(--carried);background:var(--carried-field)}
@@ -105,7 +104,6 @@ body.exporting .cammore{display:none}
 .cg-l{font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px 0 4px;border-bottom:1px solid var(--line);min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:text}
 .cgc{position:relative;display:block;min-width:0;margin:-1px 0 0 -1px}
 .camgrid .box{width:calc(100% + 1px)}
-.cgc:has(#kb) .box{padding-right:52px}
 .camgrid .box:focus{z-index:2}
 .photo{position:relative;aspect-ratio:16/9;max-width:100%;border:1.5px solid var(--line);background:var(--field);overflow:hidden;display:grid;place-items:center;text-align:center;cursor:pointer}
 .photo:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -268,30 +266,23 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
   #dirBtn{padding:8px 10px}
   #carry, #blank{padding:8px 10px}
   #menuBtn{padding:8px 11px}
-  .undobar button{padding:3px 8px}
 }
 /* Undo: available on every screen once there's something to undo */
 /* Undo and Redo travel together as one group */
-.undogroup{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;flex-direction:row-reverse}
-#undo{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.28)}
-/* Undo | Redo pill in the top bar; each half greys out when it has nothing to do */
-.undobar{order:6;margin-left:auto;display:inline-flex;border:1.5px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--sheet)}
-.undobar button{min-height:40px;min-width:40px;padding:3px 10px;border:0;border-radius:0;background:transparent;color:var(--accent);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 10px/1 var(--sans);letter-spacing:.02em;-webkit-tap-highlight-color:transparent}
-.undobar button+button{border-left:1.5px solid var(--accent)}
+.undogroup{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + var(--kbd,0px) + env(safe-area-inset-bottom,0px));display:flex}
+/* Undo | Redo pill, floating at the bottom-right; each half greys out when it has nothing to do */
+.undobar{display:inline-flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--sheet);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.undobar button{min-height:54px;min-width:54px;padding:5px 14px;border:0;border-radius:0;background:transparent;color:var(--accent);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 11px/1 var(--sans);letter-spacing:.02em;-webkit-tap-highlight-color:transparent}
+.undobar button:active:not(:disabled){background:var(--field)}
+.undobar button+button{border-left:2px solid var(--accent)}
 .undobar button:disabled{color:var(--line);opacity:1}
-.undobar .uicon{width:18px;height:18px}
+.undobar .uicon{width:24px;height:24px}
 /* The box an Undo / Redo changed glows amber for a moment */
 @keyframes changed{0%,35%{box-shadow:inset 0 0 0 3px #f0a020,0 0 0 3px rgba(240,160,32,.35);background-color:rgba(240,160,32,.22)}100%{box-shadow:none}}
 .flash{animation:changed 1.8s ease-out;position:relative;z-index:2}
 @media (prefers-reduced-motion: reduce){.flash{animation-duration:2.4s}}
 body.exporting .undobar{display:none}
-#undo{background:var(--accent);color:#fff}
 .uicon{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#undo:active{transform:scale(.94)}
-#undo{-webkit-tap-highlight-color:transparent}
-#undo:focus{outline:none}
-#undo:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-body:not(.can-undo) #undo{display:none}
 .ulabel{display:none}
 body.selecting .undogroup{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 body.exporting .undogroup{display:none}
@@ -337,10 +328,6 @@ body.exporting .undogroup{display:none}
   </div>
   <button id="back" type="button">‹ Back to shot</button>
   <button id="backSettings" type="button">‹ All shots</button>
-  <span class="undobar" aria-label="Undo and redo">
-    <button id="undoTop" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="uword">Undo</span></button>
-    <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="uword">Redo</span><span class="ulabel" id="redoLabel"></span></button>
-  </span>
   <div class="actions">
     <button id="carry" class="carry" type="button" title="New Fill: a new shot filled in from this one">New Fill</button>
     <button id="blank" type="button" title="New Blank: a new empty shot">New Blank</button>
@@ -361,9 +348,12 @@ body.exporting .undogroup{display:none}
       </span></span>
   </div>
 </div>
-<!-- Undo / Redo float at the bottom-right corner on every screen, so they're in reach anywhere down the page -->
+<!-- Undo | Redo float at the bottom-right corner on every screen, so they're in reach anywhere down the page -->
 <span class="undogroup">
-  <button id="undo" type="button" title="Undo (⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="ulabel" id="undoLabel"></span></button>
+  <span class="undobar" aria-label="Undo and redo">
+    <button id="undo" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="uword">Undo</span><span class="ulabel" id="undoLabel"></span></button>
+    <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="uword">Redo</span><span class="ulabel" id="redoLabel"></span></button>
+  </span>
 </span>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
@@ -392,7 +382,7 @@ body.exporting .undogroup{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 35 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 36 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -547,7 +537,7 @@ function renumberExtras(s) {
 }
 const boxes = [...form.querySelectorAll('.box')];
 
-/* Number-first boxes: open on the number pad, with an ABC / 123 switch inside the box */
+/* Number-first boxes: open on the number pad, with a floating ABC / 123 switch at the bottom-left */
 boxes.filter(b => b.hasAttribute('inputmode')).forEach(b => { b.dataset.num = ''; b.inputMode = 'decimal'; });
 const kb = document.createElement('button');
 kb.type = 'button'; kb.id = 'kb'; kb.tabIndex = -1;
@@ -564,32 +554,35 @@ form.addEventListener('focusin', e => {
   const end = () => { try { el.setSelectionRange(el.value.length, el.value.length); } catch {} };
   end(); setTimeout(end, 0); setTimeout(end, 80); /* after the tap places its own cursor */
 });
+let kbBox = null, kbDownAt = 0;
+kb.hidden = true; document.body.appendChild(kb);
 form.addEventListener('focusin', e => {
   const el = e.target;
-  if (!el.matches?.('.box[data-num]')) { kb.remove(); return; }
-  if (!kb.isConnected || kb.parentElement !== el.parentElement) {
-    if (!el._kbKeep) el.inputMode = hasLetters(el.value) ? 'text' : 'decimal';
-    kb.parentElement?.classList.remove('kb-out');
-    el.parentElement.classList.toggle('kb-out', el.getBoundingClientRect().width < 140);
-    el.parentElement.appendChild(kb);
-  }
-  el._kbKeep = false;
-  setKbLabel(el);
+  if (!el.matches?.('.box[data-num]')) { kb.hidden = true; kbBox = null; return; }
+  if (kbBox !== el && !el._kbKeep) el.inputMode = hasLetters(el.value) ? 'text' : 'decimal';
+  kbBox = el; el._kbKeep = false;
+  setKbLabel(el); kb.hidden = false;
 });
-/* The key can sit outside its box (narrow boxes), so on iPhone a tap on it must not let the box lose focus first */
-let kbDownAt = 0;
+/* A tap on the floating key must not let the box lose focus first */
 form.addEventListener('focusout', e => {
   if (e.relatedTarget === kb) return;
-  setTimeout(() => { if (Date.now() - kbDownAt < 800) return; if (!form.querySelector('.box[data-num]:focus')) kb.remove(); }, 0);
+  const check = () => { if (Date.now() - kbDownAt < 800) return setTimeout(check, 850); if (!form.querySelector('.box[data-num]:focus')) { kb.hidden = true; kbBox = null; } };
+  setTimeout(check, 0);
 });
 function toggleKb() {
-  const el = kb.parentElement?.querySelector('.box'); if (!el) return;
+  const el = kbBox; if (!el) return;
   el.inputMode = el.inputMode === 'text' ? 'decimal' : 'text';
   el._kbKeep = true;
   const pos = el.selectionStart;
   el.blur(); el.focus(); /* re-open the keyboard in the new mode */
   try { el.setSelectionRange(pos, pos); } catch {}
   setKbLabel(el);
+}
+/* Keep the floating buttons above the on-screen keyboard */
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const lift = () => document.documentElement.style.setProperty('--kbd', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px');
+  vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift); lift();
 }
 kb.addEventListener('touchstart', e => { e.preventDefault(); kbDownAt = Date.now(); }, {passive: false}); /* keep the box focused */
 kb.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); kbDownAt = Date.now(); toggleKb(); }, {passive: false});
@@ -625,7 +618,7 @@ function showUndo() {
   byId('undoLabel').textContent = u ? u.label : ''; byId('redoLabel').textContent = r ? r.label : '';
   byId('undo').setAttribute('aria-label', u ? 'Undo ' + u.label : 'Undo');
   byId('redo').setAttribute('aria-label', r ? 'Redo ' + r.label : 'Redo');
-  byId('undoTop').disabled = !u; byId('redo').disabled = !r; byId('undoTop').setAttribute('aria-label', u ? 'Undo ' + u.label : 'Undo');
+  byId('undo').disabled = !u; byId('redo').disabled = !r;
 }
 function applySnap(u, verb) {
   lastTypeKey = '';
@@ -1556,7 +1549,6 @@ byId('pdf').addEventListener('click', closeMenu);
 byId('del').addEventListener('click', closeMenu);
 byId('undo').onclick = undo;
 byId('redo').onclick = redo;
-byId('undoTop').onclick = undo;
 document.addEventListener('keydown', e => {
   if (!(e.metaKey || e.ctrlKey) || e.target.closest('input, textarea')) return;
   const k = e.key.toLowerCase();

@@ -302,9 +302,9 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
   </span>
   <button id="backSettings" type="button">‹ All shots</button>
   <div class="actions">
-    <button id="carry" class="carry" type="button" title="Smartfill: copy this shot onto a new page">Smartfill</button>
+    <button id="carry" class="carry" type="button" title="New Fill: a new shot filled in from this one">New Fill</button>
+    <button id="blank" type="button" title="New Blank: a new empty shot">New Blank</button>
     <span id="confirm" hidden><button id="confirmYes" class="danger" type="button">Delete this shot</button> <button id="confirmNo" type="button">Keep</button></span>
-    <button id="pdf" class="primary" type="button">Save PDF</button>
     <span id="pdfMenu" class="pdfmenu" hidden>
       <button id="pdfOne" class="primary" type="button">This shot</button>
       <button id="pdfDay" class="primary" type="button">This day</button>
@@ -314,14 +314,14 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="sharePdf" class="primary" type="button" hidden>Share PDF</button>
     <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions">☰</button>
       <span id="menu" class="menu" role="menu" hidden>
-        <button id="blank" type="button" role="menuitem">Blank shot</button>
+        <button id="pdf" type="button" role="menuitem">Save PDF…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
       </span></span>
   </div>
 </div>
-<span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. Smartfill copies this shot onto a new page; blue italic marks anything you haven't changed yet.</span>
+<span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
 <section id="projects" aria-label="Projects">
@@ -348,7 +348,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 27 · updated Dec 7, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 28 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -855,7 +855,7 @@ function openProject(id, index) {
   curProject = id; cur = 0; refreshShots();
   cur = index ?? Math.min(curByProject[id] ?? shots.length - 1, shots.length - 1);
   render(); save(); setView('sheet');
-  status.textContent = 'Project: ' + (project()?.name || '') + '. Tap anywhere in a box to type; Smartfill copies this shot onto a new page.';
+  status.textContent = 'Project: ' + (project()?.name || '') + '. Tap anywhere in a box to type; New Fill starts a new shot filled in from this one.';
 }
 byId('toProjects').onclick = () => showProjects();
 
@@ -864,7 +864,7 @@ function go(i) { cur = Math.max(0, Math.min(i, shots.length - 1)); render(); sav
 byId('prev').onclick = () => go(cur - 1);
 byId('next').onclick = () => go(cur + 1);
 byId('carry').onclick = () => {
-  pushUndo('Smartfill');
+  pushUndo('New Fill');
   const s = shot(), n = emptyShot();
   for (const [k, v] of Object.entries(s.values)) {
     if (!v || form.elements.namedItem(k)?.dataset.take !== undefined) continue; /* takes start fresh */
@@ -875,15 +875,15 @@ byId('carry').onclick = () => {
   const from = cur + 1;
   addShot(n); touchProject(); /* new shots always go at the end of the day */
   go(shots.length - 1);
-  status.textContent = 'Smartfilled from shot ' + from + '. Blue italic boxes are unchanged; anything you edit turns normal. The take log starts empty.';
+  status.textContent = 'New Fill from shot ' + from + '. Blue italic boxes are unchanged; anything you edit turns normal. The take log starts empty.';
   byId('f-shot').focus();
 };
 byId('blank').onclick = () => {
-  closeMenu(); pushUndo('Blank shot');
+  closeMenu(); pushUndo('New Blank');
   const n = emptyShot(); if (project()) n.values.Project = project().name;
   addShot(n); touchProject();
   go(shots.length - 1);
-  status.textContent = 'Blank shot added.';
+  status.textContent = 'New blank shot added.';
   byId('f-scene').focus();
 };
 const delBtn = byId('del'), confirmBox = byId('confirm');
@@ -1489,6 +1489,7 @@ byId('menuBtn').onclick = e => {
 document.addEventListener('click', e => { if (!byId('menu').hidden && !e.target.closest('.menuwrap')) closeMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 byId('menuSettings').onclick = () => { closeMenu(); openSettings(); };
+byId('pdf').addEventListener('click', closeMenu);
 byId('del').addEventListener('click', closeMenu);
 byId('undo').onclick = undo;
 byId('redo').onclick = redo;

@@ -333,7 +333,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 23 · updated Dec 7, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 24 · updated Dec 7, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -493,6 +493,17 @@ const kb = document.createElement('button');
 kb.type = 'button'; kb.id = 'kb'; kb.tabIndex = -1;
 const hasLetters = v => /[^0-9.,\/:°'"\-\s+x×%]/.test(v);
 function setKbLabel(el) { kb.textContent = el.inputMode === 'text' ? '123' : 'ABC'; kb.setAttribute('aria-label', el.inputMode === 'text' ? 'Switch to number pad' : 'Switch to letters'); }
+/* Timecode box (the A clip column, used for rough time of day): an empty box fills with the device's hour and minute, e.g. 14.16 */
+const isTcBox = el => /^Roll \/ clip \d+$/.test(el?.name || '');
+form.addEventListener('focusin', e => {
+  const el = e.target;
+  if (!isTcBox(el) || el.value) return;
+  const d = new Date(), p2 = n => String(n).padStart(2, '0');
+  el.value = p2(d.getHours()) + '.' + p2(d.getMinutes());
+  el.dispatchEvent(new Event('input', {bubbles: true})); /* saved like typing, and one Undo removes it */
+  const end = () => { try { el.setSelectionRange(el.value.length, el.value.length); } catch {} };
+  end(); setTimeout(end, 0); setTimeout(end, 80); /* after the tap places its own cursor */
+});
 form.addEventListener('focusin', e => {
   const el = e.target;
   if (!el.matches?.('.box[data-num]')) { kb.remove(); return; }

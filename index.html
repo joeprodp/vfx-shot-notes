@@ -254,15 +254,22 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 /* Undo: available on every screen once there's something to undo */
 /* Undo and Redo travel together as one group */
 .undogroup{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;flex-direction:row-reverse}
-#undo, #redo{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#undo{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+/* Undo | Redo pill in the top bar; each half greys out when it has nothing to do */
+.undobar{order:6;margin-left:auto;display:inline-flex;border:1.5px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--sheet)}
+.undobar button{min-height:40px;width:48px;padding:0;border:0;border-radius:0;background:transparent;color:var(--accent);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.undobar button+button{border-left:1.5px solid var(--accent)}
+.undobar button:disabled{color:var(--line);opacity:1}
+.undobar .uicon{width:22px;height:22px}
+body:not(.can-undo):not(.can-redo) .undobar{display:none}
+body.exporting .undobar{display:none}
 #undo{background:var(--accent);color:#fff}
-#redo{background:var(--sheet);color:var(--accent)}
 .uicon{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#undo:active, #redo:active{transform:scale(.94)}
-#undo, #redo{-webkit-tap-highlight-color:transparent}
-#undo:focus, #redo:focus{outline:none}
-#undo:focus-visible, #redo:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-body:not(.can-undo) #undo, body:not(.can-redo) #redo{display:none}
+#undo:active{transform:scale(.94)}
+#undo{-webkit-tap-highlight-color:transparent}
+#undo:focus{outline:none}
+#undo:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body:not(.can-undo) #undo{display:none}
 .ulabel{display:none}
 body.selecting .undogroup{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 body.exporting .undogroup{display:none}
@@ -308,6 +315,10 @@ body.exporting .undogroup{display:none}
   </div>
   <button id="back" type="button">‹ Back to shot</button>
   <button id="backSettings" type="button">‹ All shots</button>
+  <span class="undobar" aria-label="Undo and redo">
+    <button id="undoTop" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="ulabel" id="redoLabel"></span></button>
+  </span>
   <div class="actions">
     <button id="carry" class="carry" type="button" title="New Fill: a new shot filled in from this one">New Fill</button>
     <button id="blank" type="button" title="New Blank: a new empty shot">New Blank</button>
@@ -331,7 +342,6 @@ body.exporting .undogroup{display:none}
 <!-- Undo / Redo float at the bottom-right corner on every screen, so they're in reach anywhere down the page -->
 <span class="undogroup">
   <button id="undo" type="button" title="Undo (⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="ulabel" id="undoLabel"></span></button>
-  <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="ulabel" id="redoLabel"></span></button>
 </span>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
@@ -360,7 +370,7 @@ body.exporting .undogroup{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 29 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 30 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -593,6 +603,7 @@ function showUndo() {
   byId('undoLabel').textContent = u ? u.label : ''; byId('redoLabel').textContent = r ? r.label : '';
   byId('undo').setAttribute('aria-label', u ? 'Undo ' + u.label : 'Undo');
   byId('redo').setAttribute('aria-label', r ? 'Redo ' + r.label : 'Redo');
+  byId('undoTop').disabled = !u; byId('redo').disabled = !r; byId('undoTop').setAttribute('aria-label', u ? 'Undo ' + u.label : 'Undo');
 }
 function applySnap(u, verb) {
   lastTypeKey = '';
@@ -1505,6 +1516,7 @@ byId('pdf').addEventListener('click', closeMenu);
 byId('del').addEventListener('click', closeMenu);
 byId('undo').onclick = undo;
 byId('redo').onclick = redo;
+byId('undoTop').onclick = undo;
 document.addEventListener('keydown', e => {
   if (!(e.metaKey || e.ctrlKey) || e.target.closest('input, textarea')) return;
   const k = e.key.toLowerCase();

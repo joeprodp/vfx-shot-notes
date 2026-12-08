@@ -143,6 +143,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 button.carry{border-color:var(--carried);color:var(--carried);font-weight:600}
 button.danger{border-color:var(--warn);color:var(--warn)}
 button.icon{padding:8px 12px;font-size:16px;line-height:1}
+/* Previous / next shot: bold filled triangles */
+button.tri{width:48px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--accent);border:1.5px solid var(--accent);background:var(--sheet);-webkit-tap-highlight-color:transparent}
+button.tri svg{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+button.tri:active:not(:disabled){transform:scale(.94)}
+button.tri:disabled{color:var(--line);border-color:var(--line);opacity:1}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 
@@ -310,9 +315,9 @@ body.exporting .undogroup{display:none}
     <button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
     <span id="projName" class="projname"></span>
     <span class="shotnav">
-      <button id="prev" class="icon" type="button" aria-label="Previous shot">‹</button>
+      <button id="prev" class="icon tri" type="button" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5v15L5 12z"/></svg></button>
       <span id="count" class="count" aria-live="polite">Shot 1 of 1</span>
-      <button id="next" class="icon" type="button" aria-label="Next shot">›</button>
+      <button id="next" class="icon tri" type="button" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L19 12z"/></svg></button>
       <button id="dirBtn" type="button">All shots</button>
     </span>
   </div>
@@ -373,7 +378,7 @@ body.exporting .undogroup{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 33 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 34 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->

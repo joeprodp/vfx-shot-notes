@@ -256,6 +256,20 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 .projname{flex:1 1 100%;order:-1;font-weight:600;font-size:18px;line-height:1.25;color:var(--title);overflow-wrap:anywhere;text-wrap:balance}
 .projname:empty{display:none}
 .shotnav{display:flex;gap:6px;align-items:center}
+/* Phones: ‹ Projects, ◀ N of M ▶ and All shots share one line */
+@media (max-width:640px){
+  .nav{gap:6px}
+  #toProjects{padding:8px 10px}
+  .shotnav{gap:5px}
+  .shotnav .count{min-width:3.6em;font-size:15px}
+  .shotnav .cw{display:none}
+  button.tri{width:40px}
+  button.tri svg{width:22px;height:22px}
+  #dirBtn{padding:8px 10px}
+  #carry, #blank{padding:8px 10px}
+  #menuBtn{padding:8px 11px}
+  .undobar button{padding:3px 8px}
+}
 /* Undo: available on every screen once there's something to undo */
 /* Undo and Redo travel together as one group */
 .undogroup{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;flex-direction:row-reverse}
@@ -378,7 +392,7 @@ body.exporting .undogroup{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 34 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 35 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -789,7 +803,7 @@ function render() {
   });
   renderExtras(s); showCams(s); form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); hideCamAsk();
   PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
-  byId('count').textContent = 'Shot ' + (cur + 1) + ' of ' + shots.length;
+  byId('count').innerHTML = '<span class="cw">Shot </span>' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
   byId('projName').textContent = project()?.name || '';
   byId('prev').disabled = cur === 0;

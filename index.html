@@ -235,7 +235,7 @@ body.exporting .box{font-size:13px;min-height:34px;padding:7px 7px}
 
 /* Views: Projects → a project's sheets → that project's All shots */
 body:not(.view-dir) #dir, body:not(.view-projects) #projects, body:not(.view-sheet) main,
-body:not(.view-sheet) .actions, body:not(.view-sheet) .nav, body:not(.view-sheet) #status{display:none}
+body:not(.view-sheet) .actions, body:not(.view-sheet) .nav > :not(.undobar), body:not(.view-sheet) #status{display:none}
 body:not(.view-dir) #back{display:none}
 body:not(.view-settings) #settings, body:not(.view-settings) #backSettings{display:none}
 #settings{max-width:900px;margin:auto;background:var(--sheet);padding:22px 24px 26px;border-radius:3px}
@@ -256,12 +256,13 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 .undogroup{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;flex-direction:row-reverse}
 #undo{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.28)}
 /* Undo | Redo pill in the top bar; each half greys out when it has nothing to do */
-.undobar{order:6;margin-left:auto;display:inline-flex;border:1.5px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--sheet)}
-.undobar button{min-height:40px;width:48px;padding:0;border:0;border-radius:0;background:transparent;color:var(--accent);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.undobar{display:inline-flex;border:1.5px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--sheet)}
+.undobar button{min-height:40px;padding:0 14px 0 11px;border:0;border-radius:0;background:transparent;color:var(--accent);display:inline-flex;align-items:center;gap:6px;font:600 15px var(--sans);-webkit-tap-highlight-color:transparent}
 .undobar button+button{border-left:1.5px solid var(--accent)}
 .undobar button:disabled{color:var(--line);opacity:1}
-.undobar .uicon{width:22px;height:22px}
-body:not(.can-undo):not(.can-redo) .undobar{display:none}
+.undobar .uicon{width:20px;height:20px}
+/* In All shots and Project settings the Back button comes first and the pill sits on the right */
+body:not(.view-sheet) .nav{order:2;margin-left:auto}
 body.exporting .undobar{display:none}
 #undo{background:var(--accent);color:#fff}
 .uicon{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -305,6 +306,10 @@ body.exporting .undogroup{display:none}
 <div class="toolbar">
   <div class="nav">
     <button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
+    <span class="undobar" aria-label="Undo and redo">
+      <button id="undoTop" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="uword">Undo</span></button>
+      <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="uword">Redo</span><span class="ulabel" id="redoLabel"></span></button>
+    </span>
     <span id="projName" class="projname"></span>
     <span class="shotnav">
       <button id="prev" class="icon" type="button" aria-label="Previous shot">‹</button>
@@ -315,10 +320,6 @@ body.exporting .undogroup{display:none}
   </div>
   <button id="back" type="button">‹ Back to shot</button>
   <button id="backSettings" type="button">‹ All shots</button>
-  <span class="undobar" aria-label="Undo and redo">
-    <button id="undoTop" type="button" title="Undo (⌘Z)" aria-label="Undo"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-    <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="ulabel" id="redoLabel"></span></button>
-  </span>
   <div class="actions">
     <button id="carry" class="carry" type="button" title="New Fill: a new shot filled in from this one">New Fill</button>
     <button id="blank" type="button" title="New Blank: a new empty shot">New Blank</button>
@@ -370,7 +371,7 @@ body.exporting .undogroup{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 30 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 31 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->

@@ -261,6 +261,10 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 .undobar button+button{border-left:1.5px solid var(--accent)}
 .undobar button:disabled{color:var(--line);opacity:1}
 .undobar .uicon{width:20px;height:20px}
+/* The box an Undo / Redo changed glows amber for a moment */
+@keyframes changed{0%,35%{box-shadow:inset 0 0 0 3px #f0a020,0 0 0 3px rgba(240,160,32,.35);background-color:rgba(240,160,32,.22)}100%{box-shadow:none}}
+.flash{animation:changed 1.8s ease-out;position:relative;z-index:2}
+@media (prefers-reduced-motion: reduce){.flash{animation-duration:2.4s}}
 /* In All shots and Project settings the Back button comes first and the pill sits on the right */
 body:not(.view-sheet) .nav{order:2;margin-left:auto}
 body.exporting .undobar{display:none}
@@ -371,7 +375,7 @@ body.exporting .undogroup{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 31 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 32 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -608,6 +612,7 @@ function showUndo() {
 }
 function applySnap(u, verb) {
   lastTypeKey = '';
+  const old = new Map(lib.shots.map(x => [x.id, copyShot(x)])); /* to find what this undo/redo changes */
   lib = {projects: u.projects.map(p => ({...p})), shots: u.shots.map(copyShot)};
   curByProject = {...u.curByProject};
   const view = ['projects', 'sheet', 'dir', 'settings'].find(v => document.body.classList.contains('view-' + v)) || 'projects';
@@ -619,7 +624,24 @@ function applySnap(u, verb) {
   if (!curProject || view === 'projects') { showProjects(); byId('libStatus').textContent = msg; }
   else if (view === 'dir') { renderDir(); byId('moveStatus').textContent = msg; }
   else if (view === 'settings') { openSettings(); byId('dirStatus').textContent = msg; }
-  else { render(); status.textContent = msg; }
+  else { render(); status.textContent = msg; showChange(old.get(shot()?.id)); }
+}
+/* After Undo / Redo: scroll to the box that changed and flash it */
+function showChange(before) {
+  const s = shot(), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, behavior = reduce ? 'auto' : 'smooth';
+  if (!s || !before) { window.scrollTo({top: 0, behavior}); flash([byId('sheet')]); return; }
+  const diff = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => (a?.[k] || '') !== (b?.[k] || ''));
+  const els = [];
+  for (const k of diff(before.values, s.values)) { const el = form.elements.namedItem(k); if (el && el.offsetParent !== null) els.push(el); }
+  for (const k of diff(before.photos, s.photos)) els.push(form.querySelector('.photo[data-name="' + k + '"]') || byId('extras'));
+  if (camCount(before) !== camCount(s)) els.push(byId('camgrid'));
+  if (!els.filter(Boolean).length) return;
+  const first = els.filter(Boolean).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+  first.scrollIntoView({block: 'center', behavior});
+  flash(els.filter(Boolean));
+}
+function flash(els) {
+  for (const el of els) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); clearTimeout(el._flashT); el._flashT = setTimeout(() => el.classList.remove('flash'), 1800); }
 }
 function undo() { const u = undoStack.pop(); if (!u) return; redoStack.push(snap(u.label)); applySnap(u, 'Undid'); }
 function redo() { const r = redoStack.pop(); if (!r) return; undoStack.push(snap(r.label)); applySnap(r, 'Redid'); }

@@ -116,6 +116,14 @@ body.exporting .cammore{display:none}
 .photo.carried{border:2px dashed var(--carried)}
 .photo.carried .tag{color:var(--carried);font-style:italic}
 .photo .rm{position:absolute;top:6px;right:6px;z-index:2;padding:4px 9px;font-size:12px;min-height:0}
+/* Remove asks first: the photo dims and offers Remove photo / Keep */
+.photo .rmask{display:none;position:absolute;inset:0;z-index:4;background:rgba(10,16,22,.62);place-items:center;align-content:center;gap:8px;padding:8px}
+.photo.asking .rmask{display:grid}
+.photo.asking .rm{display:none}
+.rmask button{min-height:40px;padding:8px 14px;font-weight:600}
+.rmask .rmyes{background:var(--warn);border-color:var(--warn);color:#fff}
+.camask{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font:500 13px var(--sans)}
+.linkbtn.danger{border-color:var(--warn);color:var(--warn)}
 .photo:not(.has) .rm,.photo:not(.has) .tag{display:none}
 .photo.has .ph{display:none}
 /* More than four photos, or a drawing: these print on an extra page at the same size */
@@ -217,7 +225,7 @@ body.exporting .row{grid-template-columns:var(--cols)}
 body.exporting .photos{grid-template-columns:1fr 1fr}
 body.exporting .camgrid .box{min-height:30px;padding:5px 7px}
 body.exporting .linkbtn{display:none}
-body.exporting .rm,body.exporting .photo .ph{display:none}
+body.exporting .rm,body.exporting .photo .ph,body.exporting .rmask{display:none}
 body.exporting .photo:not(.has) .ph{display:none !important}
 body.exporting .box{font-size:13px;min-height:34px;padding:7px 7px}
 #updateBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:10px;align-items:center;background:var(--sheet);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 10px 8px 14px;box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:14px}
@@ -340,7 +348,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 26 · updated Dec 7, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 27 · updated Dec 7, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -398,7 +406,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
 <form id="shot" autocomplete="off">
   <h2>Shot details</h2>
   <div id="details"></div>
-  <h2 class="camtitle">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ C cam</button><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button></span></h2>
+  <h2 class="camtitle">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ C cam</button><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button><span id="camAsk" class="camask" hidden><span id="camAskMsg"></span><button type="button" id="camAskYes" class="linkbtn danger">Remove</button><button type="button" id="camAskNo" class="linkbtn">Keep</button></span></span></h2>
   <div id="camera"></div>
   <h2>Take and clip log</h2>
   <div id="takes" class="log"></div>
@@ -474,7 +482,8 @@ const extraKeys = s => Object.keys(s.photos).filter(isExtra).sort((a, b) => a.sl
 const photoTile = (name, n) => '<div class="photo" data-name="' + name + '"><span class="ph">+ Add photo</span>' +
   '<img hidden alt="Reference photo ' + n + '">' +
   '<input type="file" accept="image/*"' + (isExtra(name) ? '' : ' multiple') + ' name="' + name + '" aria-label="Add or replace reference photo ' + n + '">' +
-  '<button type="button" class="rm" aria-label="Remove reference photo ' + n + '">Remove</button></div>';
+  '<button type="button" class="rm" aria-label="Remove reference photo ' + n + '">Remove</button>' +
+  '<span class="rmask"><button type="button" class="rmyes">Remove photo</button><button type="button" class="rmno">Keep</button></span></div>';
 byId('photos').innerHTML = PHOTO_NAMES.map((name, i) => photoTile(name, i + 1)).join('');
 /* Older sheets named their boxes; fill the four boxes in the old order and make the rest extras */
 const OLD_PHOTOS = ['Lens / camera','Camera position','Lighting / set','Monitor frame','Monitor frame B','Diagram / extra'];
@@ -729,7 +738,7 @@ function render() {
     el.value = s.values[el.name] ?? '';
     el.classList.toggle('carried', !!(s.carried[el.name] && el.value));
   });
-  renderExtras(s); showCams(s);
+  renderExtras(s); showCams(s); form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); hideCamAsk();
   PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
   byId('count').textContent = 'Shot ' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
@@ -749,8 +758,16 @@ byId('addCam').onclick = () => {
   pushUndo('adding ' + 'ABCD'[n] + ' cam'); s.cams = n + 1; s.updated = Date.now(); touchProject(); showCams(s); save();
   byId('f-' + 'abcd'[n] + '-camera-roll').focus();
 };
+function hideCamAsk() { byId('camAsk').hidden = true; const n = camCount(shot() || {}); byId('rmCam').hidden = n <= 2; byId('addCam').hidden = n >= 4; }
 byId('rmCam').onclick = () => {
   const s = shot(), n = camCount(s), L = 'ABCD'[n - 1]; if (n <= 2) return;
+  const filled = Object.entries(s.values).filter(([k, v]) => k.startsWith(L + ' ') && String(v).trim()).length;
+  byId('camAskMsg').textContent = 'Remove ' + L + ' cam' + (filled ? ' and its ' + filled + (filled === 1 ? ' entry' : ' entries') : '') + '?';
+  byId('rmCam').hidden = byId('addCam').hidden = true; byId('camAsk').hidden = false; byId('camAskNo').focus({preventScroll:true});
+};
+byId('camAskNo').onclick = hideCamAsk;
+byId('camAskYes').onclick = () => {
+  const s = shot(), n = camCount(s), L = 'ABCD'[n - 1]; byId('camAsk').hidden = true; if (n <= 2) return hideCamAsk();
   pushUndo('removing ' + L + ' cam'); /* its boxes are cleared; Undo brings them back */
   for (const k of Object.keys(s.values)) if (k.startsWith(L + ' ')) { delete s.values[k]; delete s.carried[k]; }
   s.cams = n - 1; s.updated = Date.now(); touchProject(); render(); save();
@@ -808,9 +825,13 @@ async function addPhotos(s, name, files) {
   save();
 }
 form.addEventListener('click', e => {
-  const rm = e.target.closest('.rm'); if (!rm) return;
-  e.preventDefault();
-  const name = rm.closest('.photo').dataset.name, s = shot(); pushUndo('removing a photo');
+  const rm = e.target.closest('.rm, .rmyes, .rmno'); if (!rm) return;
+  e.preventDefault(); e.stopPropagation();
+  const tile = rm.closest('.photo');
+  if (rm.classList.contains('rm')) { form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); tile.classList.add('asking'); tile.querySelector('.rmno').focus({preventScroll:true}); return; }
+  tile.classList.remove('asking');
+  if (rm.classList.contains('rmno')) return;
+  const name = tile.dataset.name, s = shot(); pushUndo('removing a photo');
   delete s.photos[name]; delete s.photoCarried[name]; s.updated = Date.now(); touchProject();
   if (isExtra(name)) { renumberExtras(s); renderExtras(s); } else setPhoto(name, null);
   updateLegend(); save();

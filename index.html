@@ -244,17 +244,29 @@ body:not(.view-settings) #settings, body:not(.view-settings) #backSettings{displ
 .sethead{margin:0 !important}
 .pdfmenu{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--sheet)}
 #pdf.menu-open{display:none}
-body.view-projects .toolbar{justify-content:flex-end}
+body.view-projects .toolbar{display:none}
+/* room at the bottom so the floating Undo never sits on the last boxes */
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 /* Project name gets its own full line above the shot controls, wrapping instead of being cut off */
 .projname{flex:1 1 100%;order:-1;font-weight:600;font-size:18px;line-height:1.25;color:var(--title);overflow-wrap:anywhere;text-wrap:balance}
 .projname:empty{display:none}
 .shotnav{display:flex;gap:6px;align-items:center}
 /* Undo: available on every screen once there's something to undo */
 /* Undo and Redo travel together as one group */
-.undogroup{order:5;display:flex;gap:6px;margin-left:auto}
+.undogroup{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;flex-direction:row-reverse}
+#undo, #redo{width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;border:2px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#undo{background:var(--accent);color:#fff}
+#redo{background:var(--sheet);color:var(--accent)}
+.uicon{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#undo:active, #redo:active{transform:scale(.94)}
+#undo, #redo{-webkit-tap-highlight-color:transparent}
+#undo:focus, #redo:focus{outline:none}
+#undo:focus-visible, #redo:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 body:not(.can-undo) #undo, body:not(.can-redo) #redo{display:none}
-body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
-#undo .ulabel, #redo .ulabel{color:var(--muted);font-weight:400;margin-left:6px;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.ulabel{display:none}
+body.selecting .undogroup{bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+body.exporting .undogroup{display:none}
+@media print{.undogroup{display:none}}
 /* Menu for the less frequent shot actions */
 .menuwrap{position:relative}
 #menuBtn{font-size:18px;line-height:1;padding:8px 13px}
@@ -263,7 +275,6 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
 .menu button:hover{background:var(--field)}
 .menu button.danger{color:var(--warn)}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
-@media (max-width:640px){#undo .ulabel, #redo .ulabel, #undo .uword, #redo .uword{display:none} #undo, #redo{padding:8px 12px;font-size:19px;line-height:1}}
 #projects{max-width:900px;margin:auto;background:var(--sheet);padding:22px 24px 26px;border-radius:3px}
 .newproj{display:flex;gap:8px;margin-top:14px}
 .newproj input{flex:1 1 auto;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:10px 12px;border-radius:4px}
@@ -296,10 +307,6 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     </span>
   </div>
   <button id="back" type="button">‹ Back to shot</button>
-  <span class="undogroup">
-    <button id="undo" type="button" title="Undo (⌘Z)"><span class="uarrow">↶</span><span class="uword"> Undo</span><span class="ulabel" id="undoLabel"></span></button>
-    <button id="redo" type="button" title="Redo (⇧⌘Z)"><span class="uarrow">↷</span><span class="uword"> Redo</span><span class="ulabel" id="redoLabel"></span></button>
-  </span>
   <button id="backSettings" type="button">‹ All shots</button>
   <div class="actions">
     <button id="carry" class="carry" type="button" title="New Fill: a new shot filled in from this one">New Fill</button>
@@ -321,6 +328,11 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
       </span></span>
   </div>
 </div>
+<!-- Undo / Redo float at the bottom-right corner on every screen, so they're in reach anywhere down the page -->
+<span class="undogroup">
+  <button id="undo" type="button" title="Undo (⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="ulabel" id="undoLabel"></span></button>
+  <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="ulabel" id="redoLabel"></span></button>
+</span>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
@@ -348,7 +360,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 28 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 29 · updated Dec 8, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->

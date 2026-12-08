@@ -19,18 +19,18 @@
   --bg:#dfe5ea; --sheet:#ffffff; --fg:#17232c; --title:#2b4566; --muted:#4f6474;
   --field:#eef2f5; --field-focus:#ffffff; --line:#a9b7c2; --rule:#7f93a4; --accent:#1f6f9a; --warn:#a4471a;
   --carried:#4a5fc1; --carried-field:#eceffb;
-  --cam-a:#c8372d; --cam-b:#2a6fc4; --cam-c:#23874f;
+  --cam-a:#c8372d; --cam-b:#2a6fc4; --cam-c:#23874f; --cam-d:#7d4bc0;
   --sans:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0d1317; --sheet:#151d23; --fg:#dde6ec; --title:#a9c4e2; --muted:#93a7b5;
   --field:#1d2930; --field-focus:#24343d; --line:#3a4d59; --rule:#56707f; --accent:#5ab6e0; --warn:#e48a5c;
-  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; color-scheme:dark}}
+  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; --cam-d:#c39bff; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0d1317; --sheet:#151d23; --fg:#dde6ec; --title:#a9c4e2; --muted:#93a7b5;
   --field:#1d2930; --field-focus:#24343d; --line:#3a4d59; --rule:#56707f; --accent:#5ab6e0; --warn:#e48a5c;
-  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; color-scheme:dark}
+  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; --cam-d:#c39bff; color-scheme:dark}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
 img{max-width:100%}[hidden]{display:none!important}
@@ -77,7 +77,9 @@ body.exporting #kb{display:none}
 .box.carried:focus{background:var(--field-focus)}
 
 /* Take log */
-.log{--cols:10fr 14fr 14fr 14fr 48fr}
+.log{--cols:10fr 15fr 15fr 60fr}
+.log.n3{--cols:10fr 14fr 14fr 14fr 48fr}
+.log.n4{--cols:9fr 12fr 12fr 12fr 12fr 43fr}
 .log .row{margin-top:0}
 .log .row:not(.head)+.row .box{border-top-width:0}
 .log .head .cap{padding-top:2px}
@@ -87,14 +89,19 @@ body.exporting #kb{display:none}
 /* Camera grid: labels down the left, A, B and C cams side by side, each with its own colour */
 .camtitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .linkbtn{min-height:0;padding:3px 9px;font:600 12px var(--sans);letter-spacing:.02em;text-transform:none;border-color:var(--accent);color:var(--accent);background:transparent}
-.camgrid{display:grid;grid-template-columns:minmax(96px,150px) repeat(3,minmax(0,1fr));margin-top:6px}
+.camgrid{display:grid;grid-template-columns:minmax(96px,150px) repeat(var(--n,2),minmax(0,1fr));margin-top:6px}
+/* A and B always; C and D appear when added (or when they hold values) */
+.camgrid:not(.n3):not(.n4) .cam-c, .camgrid:not(.n4) .cam-d, .log:not(.n3):not(.n4) .cam-c, .log:not(.n4) .cam-d{display:none}
+.camgrid.n3{--n:3} .camgrid.n4{--n:4}
+.cammore{display:inline-flex;gap:6px}
+body.exporting .cammore{display:none}
 .campill{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--c);color:#fff;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.cam-a{--c:var(--cam-a)} .cam-b{--c:var(--cam-b)} .cam-c{--c:var(--cam-c)}
+.cam-a{--c:var(--cam-a)} .cam-b{--c:var(--cam-b)} .cam-c{--c:var(--cam-c)} .cam-d{--c:var(--cam-d)}
 .camgrid .cgc.toprow .box:not(:focus){box-shadow:inset 0 3px 0 0 var(--c)}
 .log .head .campill{font-size:10px;padding:1px 6px}
 .box::placeholder{color:var(--muted);opacity:.45;font-style:normal}
 .camgrid .cg-shared{grid-column:2 / -1}
-.cg-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--title);padding:0 8px 3px}
+.cg-h{display:flex;align-items:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--title);padding:0 8px 3px}
 .cg-l{font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px 0 4px;border-bottom:1px solid var(--line);min-width:0;overflow:hidden;text-overflow:ellipsis;cursor:text}
 .cgc{position:relative;display:block;min-width:0;margin:-1px 0 0 -1px}
 .camgrid .box{width:calc(100% + 1px)}
@@ -198,7 +205,7 @@ mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;p
   .row.wrap .cell:nth-child(odd) .box{border-left-width:1px}
   .row.wrap .cell:nth-child(n+3) .box{border-top-width:0}
   .photos{grid-template-columns:1fr}
-  .camgrid{grid-template-columns:72px repeat(3,minmax(0,1fr))}
+  .camgrid{grid-template-columns:72px repeat(var(--n,2),minmax(0,1fr))}
   .campill{padding:2px 5px;letter-spacing:.03em}
   .log .pw{display:none}
   .cg-l{font-size:10px;padding-right:4px}
@@ -333,7 +340,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 25 · updated Dec 7, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 26 · updated Dec 7, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -391,7 +398,7 @@ body.view-projects:not(.can-undo):not(.can-redo) .toolbar{display:none}
 <form id="shot" autocomplete="off">
   <h2>Shot details</h2>
   <div id="details"></div>
-  <h2 class="camtitle">Camera and lens</h2>
+  <h2 class="camtitle">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ C cam</button><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button></span></h2>
   <div id="camera"></div>
   <h2>Take and clip log</h2>
   <div id="takes" class="log"></div>
@@ -439,21 +446,21 @@ const CAM_FIELDS = [['Camera / roll','Camera roll',''],['Lens / focal length','L
   ['ISO / EI','ISO','numeric'],['WB / K','WB','numeric'],['FPS','FPS','decimal'],['Shutter','Shutter','decimal'],
   ['Height','Height',''],['Tilt / direction','Tilt','decimal'],['Subject distance','Subject distance',''],['Background distance','Background distance','']];
 const SHARED_FIELDS = [['Resolution / mode','Resolution','decimal'],['Framing','Framing','decimal']];
-const CAMS = [['A', '', 'f-'], ['B', 'B ', 'f-b-'], ['C', 'C ', 'f-c-']]; /* letter, key prefix, id prefix */
+const CAMS = [['A', '', 'f-'], ['B', 'B ', 'f-b-'], ['C', 'C ', 'f-c-'], ['D', 'D ', 'f-d-']]; /* letter, key prefix, id prefix */
 const PLACEHOLDER = {'Camera roll': L => L + '001', 'Lens': () => 'mm'}; /* format hints, like ZoeLog's: never saved, never printed */
 const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
-  '<span class="cg-h"></span>' + CAMS.map(([L]) => '<span class="cg-h"><span class="campill cam-' + L.toLowerCase() + '">' + L + ' cam</span></span>').join('') +
+  '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h cam-' + L.toLowerCase() + '"><span class="campill cam-' + L.toLowerCase() + '">' + L + ' cam</span>' + '</span>').join('') +
   CAM_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
     CAMS.map(([L, kp, ip]) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' cam-' + L.toLowerCase() + (r === 0 ? ' toprow' : ''), L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
   SHARED_FIELDS.map(([cap, name, mode]) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
     camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
 const TAKE_ROWS = 4;
 byId('takes').innerHTML =
-  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L]) => '<span class="cap"><span class="campill cam-' + L.toLowerCase() + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
+  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L]) => '<span class="cap cam-' + L.toLowerCase() + '"><span class="campill cam-' + L.toLowerCase() + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
   Array.from({length:TAKE_ROWS}, (_, i) =>
     '<div class="row">' +
-    [['Take','numeric',''],['Roll / clip','decimal',''],['B Roll / clip','decimal',''],['C Roll / clip','decimal',''],['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
+    [['Take','numeric',''],['Roll / clip','decimal',' cam-a'],['B Roll / clip','decimal',' cam-b'],['C Roll / clip','decimal',' cam-c'],['D Roll / clip','decimal',' cam-d'],['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
       return '<label class="cell' + cls + '" for="' + id + '"><input class="box" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></label>';
     }).join('') + '</div>').join('');
@@ -698,6 +705,17 @@ function setPhoto(name, file, carried) {
   img.hidden = !file;
   if (file) { const u = URL.createObjectURL(file); urls.set(name, u); img.src = u; } else img.removeAttribute('src');
 }
+/* How many camera columns a shot shows: A and B always, C and D when added or when they hold values */
+function camCount(s) {
+  const has = L => Object.entries(s.values || {}).some(([k, v]) => k.startsWith(L + ' ') && String(v).trim());
+  return Math.max(2, Math.min(4, s.cams || 0), has('D') ? 4 : has('C') ? 3 : 2);
+}
+function showCams(s) {
+  const n = camCount(s);
+  for (const id of ['camgrid', 'takes']) { byId(id).classList.toggle('n3', n === 3); byId(id).classList.toggle('n4', n === 4); }
+  byId('addCam').hidden = n >= 4; byId('addCam').textContent = '+ ' + 'ABCD'[n] + ' cam';
+  byId('rmCam').hidden = n <= 2; byId('rmCam').textContent = '− ' + 'ABCD'[n - 1] + ' cam';
+}
 function renderExtras(s) {
   for (const k of [...urls.keys()]) if (isExtra(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }
   const keys = extraKeys(s);
@@ -711,7 +729,7 @@ function render() {
     el.value = s.values[el.name] ?? '';
     el.classList.toggle('carried', !!(s.carried[el.name] && el.value));
   });
-  renderExtras(s);
+  renderExtras(s); showCams(s);
   PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
   byId('count').textContent = 'Shot ' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
@@ -725,6 +743,19 @@ function updateLegend() {
   const s = shot();
   byId('legend').hidden = !(Object.keys(s.carried).some(k => s.values[k]) || Object.keys(s.photoCarried).some(k => s.photos[k]));
 }
+
+byId('addCam').onclick = () => {
+  const s = shot(), n = camCount(s); if (n >= 4) return;
+  pushUndo('adding ' + 'ABCD'[n] + ' cam'); s.cams = n + 1; s.updated = Date.now(); touchProject(); showCams(s); save();
+  byId('f-' + 'abcd'[n] + '-camera-roll').focus();
+};
+byId('rmCam').onclick = () => {
+  const s = shot(), n = camCount(s), L = 'ABCD'[n - 1]; if (n <= 2) return;
+  pushUndo('removing ' + L + ' cam'); /* its boxes are cleared; Undo brings them back */
+  for (const k of Object.keys(s.values)) if (k.startsWith(L + ' ')) { delete s.values[k]; delete s.carried[k]; }
+  s.cams = n - 1; s.updated = Date.now(); touchProject(); render(); save();
+  status.textContent = L + ' cam removed from this shot. Undo brings it back.';
+};
 
 /* ---------- Editing ---------- */
 form.addEventListener('submit', e => e.preventDefault());
@@ -819,7 +850,7 @@ byId('carry').onclick = () => {
     n.values[k] = v; n.carried[k] = true;
   }
   for (const [k, f] of Object.entries(s.photos)) { if (f) { n.photos[k] = f; n.photoCarried[k] = true; } }
-  n.bcam = !!s.bcam;
+  n.bcam = !!s.bcam; n.cams = camCount(s);
   const from = cur + 1;
   addShot(n); touchProject(); /* new shots always go at the end of the day */
   go(shots.length - 1);
@@ -1015,7 +1046,7 @@ async function exportShots(indices, filename) {
       const toIn = px * r, x0 = (8.5 - w) / 2, t1 = form.querySelector('.photo[data-name="Photo 1"]').getBoundingClientRect(), t2 = form.querySelector('.photo[data-name="Photo 2"]').getBoundingClientRect();
       const tile = {w: t1.width * toIn, h: t1.height * toIn, gap: (t2.left - t1.right) * toIn, x: [x0 + (t1.left - base.left) * toIn, x0 + (t2.left - base.left) * toIn]};
       data.images.push({type:'sheet', shot:k});
-      data.shots.push({id:s.id, bcam:!!s.bcam, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
+      data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
       if (extraKeys(s).length) { const names = await extraPages(pdf, s, cur, m, tile, 'extra' + k); pages++; names.forEach(name => data.images.push({type:'extra', shot:k, name})); }
     }
     attachData(pdf, JSON.stringify(data));
@@ -1092,7 +1123,7 @@ byId('importPdf').addEventListener('change', async e => {
     for (let k = 0; k < got.data.shots.length; k++) {
       const src = got.data.shots[k];
       if (src.id && known.has(src.id)) { skipped++; continue; }
-      const s = {id: src.id || newId(), bcam: !!src.bcam, projectId: curProject, created: now(), updated: Date.now(), values: src.values || {}, carried: src.carried || {}, photoCarried: src.photoCarried || {}, photos: {}};
+      const s = {id: src.id || newId(), bcam: !!src.bcam, cams: src.cams || 0, projectId: curProject, created: now(), updated: Date.now(), values: src.values || {}, carried: src.carried || {}, photoCarried: src.photoCarried || {}, photos: {}};
       for (const [n, rect] of Object.entries(src.photoRects || {})) if (sheetImg[k]) { try { s.photos[n] = await cropTo(sheetImg[k], rect); } catch {} }
       for (const [n, b] of extraImg[k] || []) s.photos[n] = b;
       lib.shots.push(normalizePhotos(s)); added++;
@@ -1190,7 +1221,7 @@ function renderDir() {
       let thumb = '<span class="thumb">No photo</span>';
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
       const takes = Array.from({length:TAKE_ROWS}, (_, r) => v('Take ' + (r + 1)) || v('Roll / clip ' + (r + 1))).filter(Boolean).length;
-      const ab = k => { const xs = [v(k), v('B ' + k), v('C ' + k)]; while (xs.length > 1 && !xs[xs.length - 1]) xs.pop(); return xs.length > 1 ? xs.map(x => x || '–').join(' / ') : xs[0]; };
+      const ab = k => { const xs = [v(k), v('B ' + k), v('C ' + k), v('D ' + k)]; while (xs.length > 1 && !xs[xs.length - 1]) xs.pop(); return xs.length > 1 ? xs.map(x => x || '–').join(' / ') : xs[0]; };
       const chips = [['Lens', ab('Lens')], ['T', ab('T-stop')], ['ISO', ab('ISO')], ['Cam', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || '']]
         .filter(([, x]) => x).map(([k, x]) => '<span><b>' + k + '</b>' + hl(String(x), q) + '</span>').join('');
       html += '<button type="button" class="item' + (i === cur ? ' current' : '') + (selected.has(s.id) ? ' sel' : '') + '" data-i="' + i + '" data-id="' + s.id + '"' + (selecting ? ' aria-pressed="' + selected.has(s.id) + '"' : '') + '>' +
@@ -1358,7 +1389,7 @@ byId('backup').onclick = async () => {
         if (!seen.has(f)) { const id = 'p' + seen.size; seen.set(f, id); assets[id] = await toDataUrl(f); } /* carried photos are stored once */
         photos[k] = 'asset:' + seen.get(f);
       }
-      out.push({id:s.id, bcam:!!s.bcam, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
+      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
     }
     const json = JSON.stringify({app:'vfx-shot-notes', format:3, exported:new Date().toISOString(), projects:lib.projects, shots:out, assets});
     const r = await saveFile(new Blob([json], {type:'application/json'}), 'VFX_Shot_Notes_backup_' + stamp() + '_' + lib.projects.length + '-projects.json', 'application/json');
@@ -1382,7 +1413,7 @@ byId('restoreFile').addEventListener('change', async e => {
       ? (assetBlobs[v] || (assetBlobs[v] = fromDataUrl((d.assets || {})[v.slice(6)])))
       : fromDataUrl(v);
     const list = d.shots.map(s => ({id: s.id || newId(), projectId: s.projectId || null, created: s.created || Date.now(), updated: s.updated || s.created || Date.now(),
-      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam,
+      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0,
       photos: Object.fromEntries(Object.entries(s.photos || {}).map(([k, v]) => [k, toBlob(v)]))}));
     incoming = {projects: [], shots: []};
     if (Array.isArray(d.projects) && d.projects.length) { incoming.projects = d.projects.map(p => ({...p})); incoming.shots = list; }

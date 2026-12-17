@@ -91,12 +91,23 @@ body.exporting #kb{display:none}
 .linkbtn{min-height:0;padding:3px 9px;font:600 12px var(--sans);letter-spacing:.02em;text-transform:none;border-color:var(--accent);color:var(--accent);background:transparent}
 .camgrid{display:grid;grid-template-columns:minmax(96px,150px) repeat(var(--n,2),minmax(0,1fr));margin-top:6px}
 /* A and B always; C and D appear when added (or when they hold values) */
-.camgrid:not(.n3):not(.n4) .cam-c, .camgrid:not(.n4) .cam-d, .log:not(.n3):not(.n4) .cam-c, .log:not(.n4) .cam-d{display:none}
-.camgrid.n3{--n:3} .camgrid.n4{--n:4}
+.camgrid{--lw:minmax(96px,150px)}
+/* More than four cameras: the grid and the take log scroll sideways, labels stay put */
+#camera,#takes{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.camgrid.many{grid-template-columns:var(--lwm,130px) repeat(var(--n),minmax(104px,1fr));min-width:calc(var(--lwm,130px) + var(--n) * 104px)}
+.camgrid.many .cg-l,.camgrid.many .cg-h:first-child{position:sticky;left:0;z-index:3;background:var(--sheet)}
+.log.many>.row>.cell:first-child,.log.many>.head>.cap:first-child{position:sticky;left:0;z-index:3;background:var(--sheet)}
+.log.many>.row{min-width:calc(56px + var(--n) * 86px + 240px)}
+.camnote{margin:2px 0 6px;font-size:12px;color:var(--muted);font-style:italic}
+.camnote b{color:var(--accent);font-style:normal}
 .cammore{display:inline-flex;gap:6px}
 body.exporting .cammore{display:none}
 .campill{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--c);color:#fff;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .cam-a{--c:var(--cam-a)} .cam-b{--c:var(--cam-b)} .cam-c{--c:var(--cam-c)} .cam-d{--c:var(--cam-d)}
+.cam-e{--c:var(--cam-e)} .cam-f{--c:var(--cam-f)} .cam-g{--c:var(--cam-g)} .cam-h{--c:var(--cam-h)} .cam-i{--c:var(--cam-i)} .cam-j{--c:var(--cam-j)} .cam-k{--c:var(--cam-k)} .cam-l{--c:var(--cam-l)}
+:root{--cam-e:#c26a00;--cam-f:#0b8380;--cam-g:#c0306f;--cam-h:#5c7a10;--cam-i:#8b5a2b;--cam-j:#3f51b5;--cam-k:#5b6b7f;--cam-l:#0369a1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cam-e:#ffb347;--cam-f:#4fd1cb;--cam-g:#ff7fb0;--cam-h:#b5d86a;--cam-i:#d8a77a;--cam-j:#93a3ff;--cam-k:#b0bdcc;--cam-l:#6cc4ff}}
+:root[data-theme="dark"]{--cam-e:#ffb347;--cam-f:#4fd1cb;--cam-g:#ff7fb0;--cam-h:#b5d86a;--cam-i:#d8a77a;--cam-j:#93a3ff;--cam-k:#b0bdcc;--cam-l:#6cc4ff}
 .camgrid .cgc.toprow .box:not(:focus){box-shadow:inset 0 3px 0 0 var(--c)}
 .log .head .campill{font-size:10px;padding:1px 6px}
 .box::placeholder{color:var(--muted);opacity:.45;font-style:normal}
@@ -223,7 +234,7 @@ mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;p
   .cg-l{font-size:10px;padding-right:4px}
 }
 /* Export: fixed sheet width, light palette, no controls */
-body.exporting{--sheet:#ffffff;--fg:#0f1b2d;--title:#0f2f63;--muted:#5b6b80;--field:#f2f6fb;--line:#c8d4e3;--rule:#dbe3ee;--carried:#4b55c9;--carried-field:#eef0fd;--warn:#c2410c;--cam-a:#c8372d;--cam-b:#2a6fc4;--cam-c:#23874f;--cam-d:#7d4bc0}
+body.exporting{--sheet:#ffffff;--fg:#0f1b2d;--title:#0f2f63;--muted:#5b6b80;--field:#f2f6fb;--line:#c8d4e3;--rule:#dbe3ee;--carried:#4b55c9;--carried-field:#eef0fd;--warn:#c2410c;--cam-a:#c8372d;--cam-b:#2a6fc4;--cam-c:#23874f;--cam-d:#7d4bc0;--cam-e:#c26a00;--cam-f:#0b8380;--cam-g:#c0306f;--cam-h:#5c7a10;--cam-i:#8b5a2b;--cam-j:#3f51b5;--cam-k:#5b6b7f;--cam-l:#0369a1}
 body.exporting main{width:816px;max-width:none;padding:24px 26px;border-radius:0}
 body.exporting .row{grid-template-columns:var(--cols)}
 body.exporting .photos{grid-template-columns:1fr 1fr}
@@ -313,6 +324,38 @@ body.exporting .undogroup{display:none}
 .rename{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rename input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:9px 12px;border-radius:4px}
 .dirsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+
+/* ===== v38 ===== */
+/* PDF: cameras past D print on the shot's last page; this block is that page's content */
+.camstitle{margin-top:8px;font:700 14px var(--sans);color:var(--title)}
+body.camsonly #shot>*:not(.camsec),body.camsonly .legend{display:none!important}
+body.camsonly .cammore,body.camsonly .camnote{display:none!important}
+body.camsonly .log .row>.cell:last-child,body.camsonly .log .head>.cap:last-child{display:none}
+body.exporting .camgrid.many,body.exporting .log.many>.row>.cell:first-child,.log.many>.head>.cap:first-child{position:sticky;left:0;z-index:3;background:var(--sheet)}
+.log.many>.row{min-width:0}
+body.exporting #camera,body.exporting #takes{overflow:visible}
+body:not(.exporting) .camnote.pdfonly{display:none}
+body.exporting .camnote.screenonly{display:none}
+@media(max-width:640px){.camgrid{--lwm:78px}}
+/* Light / Dark / Auto */
+.seg{display:inline-flex;padding:3px;gap:3px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
+.seg button{min-height:36px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--fg);font-weight:600;box-shadow:none}
+.seg button[aria-pressed="true"]{background:var(--btn);color:#fff;box-shadow:0 2px 8px -3px rgba(8,30,80,.5)}
+.menu .seg{margin:4px 6px 2px;display:flex}
+.menu .seg button{flex:1;min-height:38px;text-align:center;justify-content:center;font-size:14px}
+.toolbar .menu .seg button{color:var(--fg)}
+.toolbar .menu .seg button[aria-pressed="true"]{background:var(--btn);color:#fff}
+.menulabel{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:6px 10px 0}
+.approw{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+/* Update ready: floats just above the bottom of the screen, over the Undo pill; easy to tap, easy to dismiss */
+#updateBar{left:50%;right:auto;transform:translateX(-50%);bottom:calc(84px + var(--kbd,0px) + env(safe-area-inset-bottom,0px));z-index:40;
+  width:min(92vw,420px);display:flex;align-items:center;gap:10px;padding:10px 8px 10px 16px;border-radius:16px;
+  background:linear-gradient(135deg,var(--bar1),var(--bar2));color:#fff;border:1px solid rgba(255,255,255,.15);box-shadow:0 14px 34px -10px rgba(8,26,60,.65);font:600 15px var(--sans)}
+#updateBar .umsg{flex:1;min-width:0}
+#updateBar .umsg small{display:block;font-weight:500;font-size:12px;opacity:.75}
+#updateBar button.primary{min-height:46px;padding:8px 20px;border-radius:12px;background:#fff;border-color:#fff;color:var(--bar-accent);font-weight:700;box-shadow:none}
+#updateBar .udismiss{min-height:44px;min-width:44px;padding:0;border:0;background:transparent;color:#fff;opacity:.75;font-size:22px;line-height:1;box-shadow:none}
+body.exporting #updateBar{display:none}
 /* ===== Blue theme (v37): navy app bar, blue accents, rounded cards ===== */
 body{background:var(--bg);background-image:radial-gradient(1200px 420px at 50% -120px,var(--glow),transparent 70%);background-repeat:no-repeat;font-feature-settings:"ss01","cv11"}
 /* App bar: the shot controls sit on a navy card */
@@ -424,6 +467,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 </style>
 </head>
 <body>
+<script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
     <button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
@@ -452,6 +496,10 @@ body.exporting .photo{border-radius:6px;border-style:solid}
       <span id="menu" class="menu" role="menu" hidden>
         <button id="pdf" type="button" role="menuitem">Save PDF…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
+        <button id="menuUpdate" type="button" role="menuitem" hidden>Check for updates</button>
+        <hr>
+        <div class="menulabel">Appearance</div>
+        <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
       </span></span>
@@ -478,6 +526,9 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   <input id="projSearch" class="search" type="search" placeholder="Search all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search">
   <div id="projList" class="plist"></div>
 
+  <div class="section-label">Appearance</div>
+  <div class="approw"><span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span><span class="libnote">Auto follows your iPhone's Light / Dark setting.</span></div>
+
   <div class="section-label">Backup</div>
   <div class="library">
     <button id="backup" type="button">Back up all projects</button>
@@ -492,7 +543,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 37 · updated Dec 17, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 38 · updated Dec 17, 2026 <button id="projUpdate" class="linkbtn" type="button" hidden>Check for updates</button></p>
 </section>
 
 <!-- One project's directory of shots -->
@@ -546,14 +597,16 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 
 <main id="sheet">
 <div class="titlebar"><h1>VFX On-Set Shot Notes</h1><span id="sheetno" class="sheetno"></span></div>
+<div id="camsTitle" class="camstitle" hidden></div>
 <div id="legend" class="legend" hidden>Blue italic = unchanged from the previous setup</div>
 <form id="shot" autocomplete="off">
   <h2>Shot details</h2>
   <div id="details"></div>
-  <h2 class="camtitle">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ C cam</button><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button><span id="camAsk" class="camask" hidden><span id="camAskMsg"></span><button type="button" id="camAskYes" class="linkbtn danger">Remove</button><button type="button" id="camAskNo" class="linkbtn">Keep</button></span></span></h2>
-  <div id="camera"></div>
-  <h2>Take and clip log</h2>
-  <div id="takes" class="log"></div>
+  <h2 class="camtitle camsec">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ C cam</button><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button><span id="camAsk" class="camask" hidden><span id="camAskMsg"></span><button type="button" id="camAskYes" class="linkbtn danger">Remove</button><button type="button" id="camAskNo" class="linkbtn">Keep</button></span></span></h2>
+  <p id="camNote" class="camnote camsec" hidden></p>
+  <div id="camera" class="camsec"></div>
+  <h2 class="camsec">Take and clip log</h2>
+  <div id="takes" class="log camsec"></div>
   <h2>VFX acquisition and card / clip references</h2>
   <div id="acq"></div>
   <h2>Post and VFX notes</h2>
@@ -598,21 +651,25 @@ const CAM_FIELDS = [['Camera / roll','Camera roll',''],['Lens / focal length','L
   ['ISO / EI','ISO','numeric'],['WB / K','WB','numeric'],['FPS','FPS','decimal'],['Shutter','Shutter','decimal'],
   ['Height','Height',''],['Tilt / direction','Tilt','decimal'],['Subject distance','Subject distance',''],['Background distance','Background distance','']];
 const SHARED_FIELDS = [['Resolution / mode','Resolution','decimal'],['Framing','Framing','decimal']];
-const CAMS = [['A', '', 'f-'], ['B', 'B ', 'f-b-'], ['C', 'C ', 'f-c-'], ['D', 'D ', 'f-d-']]; /* letter, key prefix, id prefix */
+/* Cameras A to Z: letter, key prefix, id prefix. A has no prefix; the rest are 'B ', 'C '… Colours repeat after L */
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', MAXC = LETTERS.length, PDF_CAMS = 4;
+const CAMS = [...LETTERS].map((L, i) => [L, i ? L + ' ' : '', i ? 'f-' + L.toLowerCase() + '-' : 'f-']);
+const camCls = i => 'cam-' + (i < 12 ? LETTERS[i] : 'EFGHIJKL'[(i - 12) % 8]).toLowerCase();
+const camRange = (a, b) => a === b ? LETTERS[a] : LETTERS[a] + (b === a + 1 ? ' and ' : '–') + LETTERS[b];
 const PLACEHOLDER = {'Camera roll': L => L + '001', 'Lens': () => 'mm'}; /* format hints, like ZoeLog's: never saved, never printed */
 const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
-  '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h cam-' + L.toLowerCase() + '"><span class="campill cam-' + L.toLowerCase() + '">' + L + ' cam</span>' + '</span>').join('') +
+  '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h ' + camCls(i) + '" data-cam="' + i + '"><span class="campill ' + camCls(i) + '">' + L + ' cam</span>' + '</span>').join('') +
   CAM_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
-    CAMS.map(([L, kp, ip]) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' cam-' + L.toLowerCase() + (r === 0 ? ' toprow' : ''), L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
+    CAMS.map(([L, kp, ip], i) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' ' + camCls(i) + (r === 0 ? ' toprow' : '') + '" data-cam="' + i, L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
   SHARED_FIELDS.map(([cap, name, mode]) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
     camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
 const TAKE_ROWS = 4;
 byId('takes').innerHTML =
-  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L]) => '<span class="cap cam-' + L.toLowerCase() + '"><span class="campill cam-' + L.toLowerCase() + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
+  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
   Array.from({length:TAKE_ROWS}, (_, i) =>
     '<div class="row">' +
-    [['Take','numeric',''],['Roll / clip','decimal',' cam-a'],['B Roll / clip','decimal',' cam-b'],['C Roll / clip','decimal',' cam-c'],['D Roll / clip','decimal',' cam-d'],['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
+    [['Take','numeric',''], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
       return '<label class="cell' + cls + '" for="' + id + '"><input class="box" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></label>';
     }).join('') + '</div>').join('');
@@ -881,15 +938,40 @@ function setPhoto(name, file, carried) {
   if (file) { const u = URL.createObjectURL(file); urls.set(name, u); img.src = u; } else img.removeAttribute('src');
 }
 /* How many camera columns a shot shows: A and B always, C and D when added or when they hold values */
+const CAM_NAMES = new Set([...CAM_FIELDS.map(f => f[1]), 'Roll / clip']);
+const camKeyOf = (k, i) => i && k.startsWith(LETTERS[i] + ' ') && CAM_NAMES.has(k.slice(2).replace(/ \d+$/, ''));
+const camHas = (s, i) => Object.entries(s.values || {}).some(([k, v]) => camKeyOf(k, i) && String(v).trim());
 function camCount(s) {
-  const has = L => Object.entries(s.values || {}).some(([k, v]) => k.startsWith(L + ' ') && String(v).trim());
-  return Math.max(2, Math.min(4, s.cams || 0), has('D') ? 4 : has('C') ? 3 : 2);
+  let n = Math.max(2, Math.min(MAXC, s.cams || 0));
+  for (let i = MAXC - 1; i >= n; i--) if (camHas(s, i)) { n = i + 1; break; }
+  return n;
+}
+/* Show cameras [from, to) in the grid and the take log; everything else is hidden */
+function camView(from, to) {
+  const k = to - from;
+  form.querySelectorAll('[data-cam]').forEach(el => { const i = +el.dataset.cam; el.hidden = i < from || i >= to; });
+  const many = k > PDF_CAMS && !document.body.classList.contains('exporting');
+  const g = byId('camgrid'), t = byId('takes');
+  g.style.setProperty('--n', k); t.style.setProperty('--n', k);
+  g.classList.toggle('many', many); t.classList.toggle('many', many);
+  const only = document.body.classList.contains('camsonly');
+  t.style.setProperty('--cols', only ? '10fr' + ' 22fr'.repeat(k) : many ? '56px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
+    k <= 2 ? '10fr 15fr 15fr 60fr' : k === 3 ? '10fr 14fr 14fr 14fr 48fr' : '9fr' + ' 12fr'.repeat(k) + ' 43fr');
 }
 function showCams(s) {
   const n = camCount(s);
-  for (const id of ['camgrid', 'takes']) { byId(id).classList.toggle('n3', n === 3); byId(id).classList.toggle('n4', n === 4); }
-  byId('addCam').hidden = n >= 4; byId('addCam').textContent = '+ ' + 'ABCD'[n] + ' cam';
-  byId('rmCam').hidden = n <= 2; byId('rmCam').textContent = '− ' + 'ABCD'[n - 1] + ' cam';
+  camView(0, document.body.classList.contains('exporting') ? Math.min(n, PDF_CAMS) : n);
+  byId('addCam').hidden = n >= MAXC; byId('addCam').textContent = '+ ' + (LETTERS[n] || '') + ' cam';
+  byId('rmCam').hidden = n <= 2; byId('rmCam').textContent = '− ' + LETTERS[n - 1] + ' cam';
+  const note = byId('camNote'), over = n > PDF_CAMS;
+  note.hidden = !over;
+  if (over) {
+    const exp = document.body.classList.contains('exporting');
+    note.className = 'camnote camsec';
+    const pagesN = Math.ceil(Math.ceil((n - PDF_CAMS) / PDF_CAMS) / 2), where = pagesN > 1 ? 'this shot’s last ' + pagesN + ' pages' : 'this shot’s last page';
+    note.innerHTML = exp ? '<b>' + camRange(PDF_CAMS, n - 1) + ' cam' + (n - PDF_CAMS > 1 ? 's' : '') + '</b> don’t fit on this page: they’re on ' + where + '.'
+      : n + ' cameras: swipe the grid and the take log sideways to see them all. In the PDF, ' + camRange(PDF_CAMS, n - 1) + ' cam' + (n - PDF_CAMS > 1 ? 's go' : ' goes') + ' on ' + where + '.';
+  }
 }
 function renderExtras(s) {
   for (const k of [...urls.keys()]) if (isExtra(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }
@@ -920,25 +1002,35 @@ function updateLegend() {
 }
 
 byId('addCam').onclick = () => {
-  const s = shot(), n = camCount(s); if (n >= 4) return;
-  pushUndo('adding ' + 'ABCD'[n] + ' cam'); s.cams = n + 1; s.updated = Date.now(); touchProject(); showCams(s); save();
-  byId('f-' + 'abcd'[n] + '-camera-roll').focus();
+  const s = shot(), n = camCount(s); if (n >= MAXC) return;
+  pushUndo('adding ' + LETTERS[n] + ' cam'); s.cams = n + 1; s.updated = Date.now(); touchProject(); showCams(s); save();
+  const f = byId('f-' + LETTERS[n].toLowerCase() + '-camera-roll'); f.focus(); f.scrollIntoView({block:'nearest', inline:'nearest'});
 };
-function hideCamAsk() { byId('camAsk').hidden = true; const n = camCount(shot() || {}); byId('rmCam').hidden = n <= 2; byId('addCam').hidden = n >= 4; }
+function hideCamAsk() { byId('camAsk').hidden = true; const n = camCount(shot() || {}); byId('rmCam').hidden = n <= 2; byId('addCam').hidden = n >= MAXC; }
 byId('rmCam').onclick = () => {
-  const s = shot(), n = camCount(s), L = 'ABCD'[n - 1]; if (n <= 2) return;
-  const filled = Object.entries(s.values).filter(([k, v]) => k.startsWith(L + ' ') && String(v).trim()).length;
+  const s = shot(), n = camCount(s), L = LETTERS[n - 1]; if (n <= 2) return;
+  const filled = Object.entries(s.values).filter(([k, v]) => camKeyOf(k, n - 1) && String(v).trim()).length;
   byId('camAskMsg').textContent = 'Remove ' + L + ' cam' + (filled ? ' and its ' + filled + (filled === 1 ? ' entry' : ' entries') : '') + '?';
   byId('rmCam').hidden = byId('addCam').hidden = true; byId('camAsk').hidden = false; byId('camAskNo').focus({preventScroll:true});
 };
 byId('camAskNo').onclick = hideCamAsk;
 byId('camAskYes').onclick = () => {
-  const s = shot(), n = camCount(s), L = 'ABCD'[n - 1]; byId('camAsk').hidden = true; if (n <= 2) return hideCamAsk();
+  const s = shot(), n = camCount(s), L = LETTERS[n - 1]; byId('camAsk').hidden = true; if (n <= 2) return hideCamAsk();
   pushUndo('removing ' + L + ' cam'); /* its boxes are cleared; Undo brings them back */
-  for (const k of Object.keys(s.values)) if (k.startsWith(L + ' ')) { delete s.values[k]; delete s.carried[k]; }
+  for (const k of Object.keys(s.values)) if (camKeyOf(k, n - 1)) { delete s.values[k]; delete s.carried[k]; }
   s.cams = n - 1; s.updated = Date.now(); touchProject(); render(); save();
   status.textContent = L + ' cam removed from this shot. Undo brings it back.';
 };
+
+/* ---------- Appearance: Auto follows the device; Light and Dark are remembered on this device ---------- */
+function themeNow() { return document.documentElement.dataset.theme || 'auto'; }
+function setTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  try { t === 'auto' ? localStorage.removeItem('vfx-theme') : localStorage.setItem('vfx-theme', t); } catch {}
+  document.querySelectorAll('.themeseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === themeNow()));
+}
+document.querySelectorAll('.themeseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTheme(b.dataset.theme); }));
+setTheme(themeNow());
 
 /* ---------- Editing ---------- */
 form.addEventListener('submit', e => e.preventDefault());
@@ -1124,7 +1216,7 @@ function textLayer(pdf, k, x0, y0) {
   const put = (txt, x, y, pt) => { pdf.setFontSize(pt); pdf.text(txt, x, y, {renderingMode: 'invisible', baseline: 'alphabetic'}); };
   const pos = (rect) => ({x: x0 + (rect.left - base.left) * k, y: y0 + (rect.top - base.top) * k, w: rect.width * k, h: rect.height * k});
   pdf.setFont('helvetica', 'normal');
-  sheet.querySelectorAll('h1, h2, h3, .sheetno, .legend, .cap, .photo .tag, .photo:not(.has) .ph').forEach(el => {
+  sheet.querySelectorAll('h1, h2, h3, .sheetno, .legend, .camstitle, .camnote, .cap, .photo .tag, .photo:not(.has) .ph').forEach(el => {
     if (!visible(el)) return;
     const t = el.innerText.replace(/\s+/g, ' ').trim(); if (!t) return;
     const cs = getComputedStyle(el), px = parseFloat(cs.fontSize), p = pos(el.getBoundingClientRect());
@@ -1203,6 +1295,29 @@ function attachData(pdf, payload) {
     pdf.internal.write('/Names << /EmbeddedFiles << /Names [(vfx-shot-notes.json) ' + fileObj + ' 0 R] >> >>');
   });
 }
+/* Cameras past D: blocks of four, stacked on the shot's last page(s), each titled with the shot */
+async function camPages(pdf, s, m, scale, alias) {
+  const n = camCount(s), v = k => (s.values[k] || '').trim(), h1 = byId('sheet').querySelector('.titlebar h1'), oldH1 = h1.textContent;
+  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (cur + 1);
+  document.body.classList.add('camsonly'); byId('camsTitle').hidden = false; byId('camsTitle').textContent = title;
+  let y = 14, first = true;
+  try {
+    for (let a = PDF_CAMS; a < n; a += PDF_CAMS) {
+      const b = Math.min(n, a + PDF_CAMS);
+      camView(a, b); h1.textContent = 'More cameras · ' + camRange(a, b - 1);
+      byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length + ' · cont.';
+      const el = byId('sheet'), canvas = await html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', windowWidth:900, onclone: keepLineBreaks});
+      const r = scale, w = canvas.width * r, h = canvas.height * r; /* same size as the sheet */
+      if (first || y + h > 14 - m) { pdf.addPage([8.5,14], 'portrait'); y = m; }
+      first = false;
+      pdf.addImage(canvas.toDataURL('image/jpeg', .9), 'JPEG', (8.5 - w) / 2, y, w, h, alias + '_' + a);
+      try { textLayer(pdf, r * 2.5, (8.5 - w) / 2, y); } catch {}
+      y += h + .2;
+    }
+  } finally {
+    document.body.classList.remove('camsonly'); byId('camsTitle').hidden = true; h1.textContent = oldH1; showCams(s);
+  }
+}
 async function exportShots(indices, filename) {
   const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
   const keep = cur;
@@ -1235,6 +1350,7 @@ async function exportShots(indices, filename) {
       data.images.push({type:'sheet', shot:k});
       data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
       if (extraKeys(s).length) { const names = await extraPages(pdf, s, cur, m, tile, 'extra' + k); pages++; names.forEach(name => data.images.push({type:'extra', shot:k, name})); }
+      if (camCount(s) > PDF_CAMS) { await camPages(pdf, s, m, r, 'cams' + k); pages++; for (let a = PDF_CAMS; a < camCount(s); a += PDF_CAMS) data.images.push({type:'cams', shot:k}); }
     }
     attachData(pdf, JSON.stringify(data));
     document.body.classList.remove('exporting');
@@ -1306,7 +1422,7 @@ byId('importPdf').addEventListener('change', async e => {
     lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
     const known = new Set(lib.shots.map(s => s.id)); let added = 0, skipped = 0;
     const sheetImg = {}, extraImg = {};
-    got.data.images.forEach((im, i) => { if (im.type === 'extra') (extraImg[im.shot] = extraImg[im.shot] || []).push([im.name || 'Diagram / extra', got.images[i]]); else sheetImg[im.shot] = got.images[i]; });
+    got.data.images.forEach((im, i) => { if (im.type === 'extra') (extraImg[im.shot] = extraImg[im.shot] || []).push([im.name || 'Diagram / extra', got.images[i]]); else if (im.type === 'sheet') sheetImg[im.shot] = got.images[i]; });
     for (let k = 0; k < got.data.shots.length; k++) {
       const src = got.data.shots[k];
       if (src.id && known.has(src.id)) { skipped++; continue; }
@@ -1408,7 +1524,7 @@ function renderDir() {
       let thumb = '<span class="thumb">No photo</span>';
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
       const takes = Array.from({length:TAKE_ROWS}, (_, r) => v('Take ' + (r + 1)) || v('Roll / clip ' + (r + 1))).filter(Boolean).length;
-      const ab = k => { const xs = [v(k), v('B ' + k), v('C ' + k), v('D ' + k)]; while (xs.length > 1 && !xs[xs.length - 1]) xs.pop(); return xs.length > 1 ? xs.map(x => x || '–').join(' / ') : xs[0]; };
+      const ab = k => { const xs = CAMS.slice(0, camCount(s)).map(([, kp]) => v(kp + k)); while (xs.length > 1 && !xs[xs.length - 1]) xs.pop(); return xs.length > 1 ? xs.map(x => x || '–').join(' / ') : xs[0]; };
       const chips = [['Lens', ab('Lens')], ['T', ab('T-stop')], ['ISO', ab('ISO')], ['Cam', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || '']]
         .filter(([, x]) => x).map(([k, x]) => '<span><b>' + k + '</b>' + hl(String(x), q) + '</span>').join('');
       html += '<button type="button" class="item' + (i === cur ? ' current' : '') + (selected.has(s.id) ? ' sel' : '') + '" data-i="' + i + '" data-id="' + s.id + '"' + (selecting ? ' aria-pressed="' + selected.has(s.id) + '"' : '') + '>' +
@@ -1671,18 +1787,37 @@ load().then(render);
 /* Standalone app: offline support, durable storage, install hint */
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
-    const check = () => reg.update().catch(() => {});
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
-  }).catch(() => {});
-  /* A new version took over: offer a reload instead of interrupting whatever is being typed */
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || byId('updateBar')) return;
+  let swReg = null, updateWaiting = false;
+  /* Update ready: a bar floating just above the bottom of the screen. × hides it until the next check */
+  const showUpdateBar = () => {
+    updateWaiting = true;
+    if (byId('updateBar')) return;
     const bar = document.createElement('div');
     bar.id = 'updateBar'; bar.setAttribute('role', 'status');
-    bar.innerHTML = '<span>Update ready.</span> <button type="button" class="primary">Reload</button>';
-    bar.querySelector('button').onclick = () => location.reload();
+    bar.innerHTML = '<span class="umsg">Update ready<small>Reload to use the new version</small></span><button type="button" class="primary">Reload</button><button type="button" class="udismiss" aria-label="Not now">×</button>';
+    bar.querySelector('.primary').onclick = () => location.reload();
+    bar.querySelector('.udismiss').onclick = () => bar.remove();
     document.body.appendChild(bar);
+  };
+  const checkForUpdates = async (manual) => {
+    if (!swReg) return;
+    if (updateWaiting) return showUpdateBar();
+    const say = t => { if (!manual) return; status.textContent = t; byId('libStatus').textContent = t; };
+    say('Checking for updates…');
+    try { await swReg.update(); } catch { return say('Couldn’t check for updates. Try again when you have signal.'); }
+    if (swReg.installing || swReg.waiting) say('Downloading the update…');
+    else setTimeout(() => { if (!updateWaiting) say('You’re on the latest version.'); }, 1500);
+  };
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    swReg = reg; byId('menuUpdate').hidden = false; byId('projUpdate').hidden = false;
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdates(false); });
+  }).catch(() => {});
+  byId('menuUpdate').addEventListener('click', () => { closeMenu(); checkForUpdates(true); });
+  byId('projUpdate').addEventListener('click', () => checkForUpdates(true));
+  /* A new version took over: offer a reload instead of interrupting whatever is being typed */
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    showUpdateBar();
   });
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

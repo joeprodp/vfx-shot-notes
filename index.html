@@ -378,7 +378,19 @@ body.drawingmode .undogroup,body.drawingmode #kb,body.drawingmode #updateBar{dis
 .dbar h2::before{display:none}
 .dbar button{min-height:42px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:700;box-shadow:none}
 .dbar button.primary{background:#fff;border-color:#fff;color:var(--bar-accent)}
-.dstage{flex:1;min-height:0;display:grid;place-items:center;padding:10px;overflow:hidden}
+.dstage{flex:1;min-height:0;display:grid;place-items:center;padding:10px;overflow:hidden;position:relative}
+#dText{position:absolute;z-index:3;min-width:90px;max-width:80%;padding:2px 6px;border:2px dashed var(--accent);border-radius:6px;background:rgba(255,255,255,.85);
+  font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;line-height:1.1;transform:translateY(-50%);outline:none;box-shadow:0 4px 14px -6px rgba(8,26,60,.5)}
+#dText[hidden]{display:none}
+.dchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dchips[hidden]{display:none}
+.dtools .dchips button{min-height:36px;padding:4px 12px;border-radius:999px;flex-direction:row;font:700 13px var(--sans);letter-spacing:.03em}
+.dchips .dhint{font:500 12px var(--sans);color:var(--muted);flex-basis:100%}
+.dbar .dicon{min-width:44px;padding:6px 8px;display:grid;place-items:center}
+.dbar .dicon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dbar .dicon:disabled{opacity:.35}
+.dtools .drow button{padding:6px 8px}
+@media(max-width:420px){.dbar h2{font-size:13px}}
 #dcanvas{background:#fff;border-radius:6px;box-shadow:0 6px 24px -8px rgba(8,26,60,.45);touch-action:none;display:block;cursor:crosshair}
 .dtools{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;background:var(--sheet);border-top:1px solid var(--line)}
 .drow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -605,7 +617,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 40 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 41 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -619,7 +631,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 40</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 41</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1355,6 +1367,7 @@ const DI = {
   pen: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',
   line: '<svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg>',
   arrow: '<svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg>',
+  text: '<svg viewBox="0 0 24 24"><path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/></svg>',
   eraser: '<svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 14.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 18H8z"/><path d="M9 10l5 5"/></svg>',
   undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
   redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>',
@@ -1363,15 +1376,16 @@ const DI = {
 const drawEl = document.createElement('div');
 drawEl.id = 'draw'; drawEl.hidden = true; drawEl.setAttribute('role', 'dialog'); drawEl.setAttribute('aria-label', 'Drawing');
 drawEl.innerHTML =
-  '<div class="dbar"><button type="button" id="dCancel">Cancel</button><h2 id="dTitle">New drawing</h2><button type="button" id="dDone" class="primary">Done</button></div>' +
+  '<div class="dbar"><button type="button" id="dCancel">Cancel</button><button type="button" id="dUndo" class="dicon" aria-label="Undo stroke">' + DI.undo + '</button><button type="button" id="dRedo" class="dicon" aria-label="Redo stroke">' + DI.redo + '</button><h2 id="dTitle">New drawing</h2><button type="button" id="dDone" class="primary">Done</button></div>' +
   '<div class="dask" id="dCancelAsk" hidden style="padding:10px 12px;background:var(--sheet);border-bottom:1px solid var(--line)"><span>Discard this drawing?</span><button type="button" id="dDiscard" class="danger">Discard</button><button type="button" id="dKeep">Keep drawing</button></div>' +
-  '<div class="dstage" id="dStage"><canvas id="dcanvas"></canvas></div>' +
+  '<div class="dstage" id="dStage"><canvas id="dcanvas"></canvas><input id="dText" hidden autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Label text"></div>' +
   '<div class="dtools">' +
-    '<div class="drow">' + ['pen','line','arrow','eraser'].map(t => '<button type="button" data-tool="' + t + '" aria-pressed="false">' + DI[t] + t[0].toUpperCase() + t.slice(1) + '</button>').join('') +
-      '<span class="sp"></span><button type="button" id="dUndo" aria-label="Undo stroke">' + DI.undo + 'Undo</button><button type="button" id="dRedo" aria-label="Redo stroke">' + DI.redo + 'Redo</button></div>' +
+    '<div class="drow">' + ['pen','line','arrow','text','eraser'].map(t => '<button type="button" data-tool="' + t + '" aria-pressed="false">' + DI[t] + t[0].toUpperCase() + t.slice(1) + '</button>').join('') +
+      '<span class="sp"></span><button type="button" id="dClear" aria-label="Clear drawing">' + DI.clear + 'Clear</button></div>' +
     '<div class="drow">' + DRAW_COLORS.map(([c, n]) => '<button type="button" class="swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="' + n + '" aria-pressed="false"></button>').join('') +
       '<span class="sp"></span>' + DRAW_SIZES.map(([z, n]) => '<button type="button" class="size" data-size="' + z + '" aria-label="' + n + ' line" aria-pressed="false"><i style="width:' + (z + 4) + 'px;height:' + (z + 4) + 'px"></i></button>').join('') +
-      '<button type="button" id="dClear" aria-label="Clear drawing">' + DI.clear + 'Clear</button></div>' +
+      '</div>' +
+    '<div class="dchips" id="dChips" hidden></div>' +
     '<div class="dask" id="dClearAsk" hidden><span>Clear the whole drawing?</span><button type="button" id="dClearYes" class="danger">Clear</button><button type="button" id="dClearNo">Keep</button></div>' +
   '</div>';
 document.body.appendChild(drawEl);
@@ -1382,8 +1396,16 @@ function dFit() { /* show the whole canvas inside the stage, keeping its shape *
   const st = byId('dStage').getBoundingClientRect(), r = Math.min((st.width - 20) / D.W, (st.height - 20) / D.H);
   dc.style.width = Math.round(D.W * r) + 'px'; dc.style.height = Math.round(D.H * r) + 'px';
 }
+const TEXT_PX = {3: 24, 7: 36, 14: 54}; /* label sizes for the thin / medium / thick buttons, per 1000 px of drawing */
+const dFont = px => '700 ' + px + 'px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
 function dStroke(ctx, st) {
   if (st.tool === 'clear') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, D.W, D.H); return; }
+  if (st.tool === 'text') {
+    const px = (TEXT_PX[st.size] || 36) * dScale();
+    ctx.save(); ctx.font = dFont(px); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = px * .22; ctx.strokeText(st.text, st.x, st.y);
+    ctx.fillStyle = st.color; ctx.fillText(st.text, st.x, st.y); ctx.restore(); return;
+  }
   const pts = st.pts, w = st.size * dScale() * (st.tool === 'eraser' ? 3 : 1);
   ctx.strokeStyle = st.tool === 'eraser' ? '#ffffff' : st.color; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round';
   ctx.beginPath();
@@ -1407,13 +1429,45 @@ function dRedraw() { /* everything committed goes on a cached canvas; the stroke
   D.strokes.forEach(st => dStroke(c, st)); dShow();
 }
 function dShow() { dx.drawImage(D.done, 0, 0); if (D.cur) dStroke(dx, D.cur); byId('dUndo').disabled = !D.strokes.length; byId('dRedo').disabled = !D.undone.length; }
+/* Text tool: tap where the label goes, type, Return (or tap elsewhere) places it. Quick labels fill it in one tap */
+let dTextAt = null, dPending = '';
+const dTextBox = byId('dText');
+function dQuickLabels() {
+  const s = shot(), cams = s ? Array.from({length: camCount(s)}, (_, i) => camLabel(s, i) + ' CAM') : ['A CAM', 'B CAM'];
+  byId('dChips').innerHTML = '<span class="dhint">Tap the drawing where the label goes, then type. Or pick one, then tap:</span>' +
+    [...cams, 'LENS', 'LIGHT', 'TALENT'].map(t => '<button type="button" data-label="' + esc(t) + '" aria-pressed="' + (dPending === t) + '">' + esc(t) + '</button>').join('');
+}
+function dPlaceBox() { /* keep the typing box over its spot on the drawing, whatever size the drawing is shown at */
+  if (!dTextAt) return;
+  const r = dc.getBoundingClientRect(), st = byId('dStage').getBoundingClientRect(), k = r.width / D.W;
+  dTextBox.style.left = (r.left - st.left + dTextAt[0] * k - 8) + 'px'; dTextBox.style.top = (r.top - st.top + dTextAt[1] * k) + 'px';
+  dTextBox.style.fontSize = Math.max(12, (TEXT_PX[D.size] || 36) * dScale() * k) + 'px'; dTextBox.style.color = D.color;
+}
+function dOpenText(at, value = '') {
+  dTextAt = at; dTextBox.value = value; dTextBox.hidden = false; dPlaceBox(); dTextBox.focus();
+  try { dTextBox.setSelectionRange(value.length, value.length); } catch {}
+}
+function dCommitText() {
+  if (!dTextAt) return;
+  const t = dTextBox.value.trim(), at = dTextAt;
+  dTextAt = null; dTextBox.hidden = true; dTextBox.blur();
+  if (!t) return;
+  const st = {tool: 'text', text: t, x: at[0], y: at[1], color: D.color, size: D.size};
+  D.strokes.push(st); D.undone = []; dStroke(D.done.getContext('2d'), st); dShow();
+}
+dTextBox.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); dCommitText(); }
+  else if (e.key === 'Escape') { e.preventDefault(); dTextAt = null; dTextBox.hidden = true; }
+});
+dTextBox.addEventListener('blur', () => setTimeout(() => { if (dTextAt && document.activeElement !== dTextBox) dCommitText(); }, 150));
 function dPress() {
+  byId('dChips').hidden = D.tool !== 'text'; if (D.tool === 'text') dQuickLabels();
   drawEl.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === D.tool));
   drawEl.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === D.color));
   drawEl.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.size === D.size));
 }
 async function openDrawing(key) {
-  const s = shot(); D.key = key; D.strokes = []; D.undone = []; D.cur = null; D.base = null;
+  const s = shot(); D.key = key; D.strokes = []; D.undone = []; D.cur = null; D.base = null; dTextAt = null; dTextBox.hidden = true; dPending = '';
   document.body.classList.add('drawingmode'); drawEl.hidden = false; document.activeElement?.blur();
   byId('dCancelAsk').hidden = byId('dClearAsk').hidden = true;
   byId('dTitle').textContent = key ? key : 'New drawing';
@@ -1431,6 +1485,13 @@ async function openDrawing(key) {
 function closeDrawing() { drawEl.hidden = true; document.body.classList.remove('drawingmode'); D.base = null; }
 const dPt = e => { const r = dc.getBoundingClientRect(); return [(e.clientX - r.left) * D.W / r.width, (e.clientY - r.top) * D.H / r.height]; };
 dc.addEventListener('pointerdown', e => {
+  if (D.tool === 'text') {
+    e.preventDefault(); const at = dPt(e);
+    if (dTextAt) dCommitText();
+    if (dPending) { dOpenText(at, dPending); dCommitText(); dPending = ''; dQuickLabels(); }
+    else setTimeout(() => dOpenText(at), 0); /* after the tap, so the box keeps focus */
+    return;
+  }
   if (D.pointer !== null) { D.cur = null; D.pointer = null; dShow(); return; } /* a second finger cancels the stroke */
   e.preventDefault(); dc.setPointerCapture(e.pointerId); D.pointer = e.pointerId;
   D.cur = {tool: D.tool, color: D.color, size: D.size, pts: [dPt(e)]}; dShow();
@@ -1446,22 +1507,27 @@ const dEnd = e => {
   if (D.cur) { D.strokes.push(D.cur); D.undone = []; dStroke(D.done.getContext('2d'), D.cur); D.cur = null; dShow(); }
 };
 dc.addEventListener('pointerup', dEnd); dc.addEventListener('pointercancel', e => { if (e.pointerId === D.pointer) { D.pointer = null; D.cur = null; dShow(); } });
+drawEl.addEventListener('pointerdown', e => { if (dTextAt && e.target.closest('[data-label], [data-color], [data-size]')) e.preventDefault(); });
 drawEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tool) { D.tool = b.dataset.tool; dPress(); }
-  else if (b.dataset.color) { D.color = b.dataset.color; if (D.tool === 'eraser') D.tool = 'pen'; dPress(); }
-  else if (b.dataset.size) { D.size = +b.dataset.size; dPress(); }
+  if (b.dataset.label) { /* quick label: straight into an open box, or waits for the next tap */
+    if (dTextAt) { dTextBox.value = b.dataset.label; dCommitText(); } else { dPending = dPending === b.dataset.label ? '' : b.dataset.label; dQuickLabels(); }
+    return;
+  }
+  if (b.dataset.tool) { if (dTextAt) dCommitText(); dPending = ''; D.tool = b.dataset.tool; dPress(); }
+  else if (b.dataset.color) { D.color = b.dataset.color; if (D.tool === 'eraser') D.tool = 'pen'; dPress(); if (dTextAt) { dPlaceBox(); dTextBox.focus(); } }
+  else if (b.dataset.size) { D.size = +b.dataset.size; dPress(); if (dTextAt) { dPlaceBox(); dTextBox.focus(); } }
 });
-byId('dUndo').onclick = () => { if (D.strokes.length) { D.undone.push(D.strokes.pop()); dRedraw(); } };
+byId('dUndo').onclick = () => { if (dTextAt) { dTextAt = null; dTextBox.hidden = true; return; } if (D.strokes.length) { D.undone.push(D.strokes.pop()); dRedraw(); } };
 byId('dRedo').onclick = () => { if (D.undone.length) { D.strokes.push(D.undone.pop()); dRedraw(); } };
 byId('dClear').onclick = () => { byId('dClearAsk').hidden = false; };
 byId('dClearNo').onclick = () => { byId('dClearAsk').hidden = true; };
 byId('dClearYes').onclick = () => { byId('dClearAsk').hidden = true; D.strokes.push({tool: 'clear'}); D.undone = []; dRedraw(); }; /* Undo brings it back */
-byId('dCancel').onclick = () => { if (D.strokes.length) byId('dCancelAsk').hidden = false; else closeDrawing(); };
+byId('dCancel').onclick = () => { if (dTextAt) dCommitText(); if (D.strokes.length) byId('dCancelAsk').hidden = false; else closeDrawing(); };
 byId('dKeep').onclick = () => { byId('dCancelAsk').hidden = true; };
 byId('dDiscard').onclick = () => closeDrawing();
 byId('dDone').onclick = async () => {
-  const s = shot();
+  dCommitText(); const s = shot();
   if (!D.strokes.length) return closeDrawing(); /* nothing drawn: nothing to save */
   const blob = await new Promise(r => D.done.toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
   const key = D.key || 'Drawing ' + (drawKeys(s).length + 1);
@@ -1473,10 +1539,12 @@ byId('dDone').onclick = async () => {
 };
 byId('addDrawing').onclick = () => openDrawing(null);
 form.addEventListener('click', e => { const d = e.target.closest('.dedit'); if (d) { e.preventDefault(); openDrawing(d.closest('.photo').dataset.name); } });
-window.addEventListener('resize', () => { if (!drawEl.hidden) dFit(); });
+window.addEventListener('resize', () => { if (!drawEl.hidden) { dFit(); dPlaceBox(); } });
+/* the drawing refits whenever its space changes: tool rows, the keyboard, rotating the phone */
+if (window.ResizeObserver) new ResizeObserver(() => { if (!drawEl.hidden && D.W) { dFit(); dPlaceBox(); } }).observe(byId('dStage'));
 /* While drawing, ⌘Z / ⇧⌘Z undo strokes, not the notes */
 window.addEventListener('keydown', e => {
-  if (drawEl.hidden) return;
+  if (drawEl.hidden || e.target === dTextBox) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); (e.shiftKey ? byId('dRedo') : byId('dUndo')).click(); }
 }, true);
 

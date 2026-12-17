@@ -325,6 +325,53 @@ body.exporting .undogroup{display:none}
 .rename input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:9px 12px;border-radius:4px}
 .dirsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 
+/* ===== v39 ===== */
+/* System settings: the gear on the Projects screen */
+.brand .gear{margin-left:auto;width:46px;height:46px;min-height:0;padding:0;border-radius:14px;display:grid;place-items:center;color:var(--title);background:var(--field);border:1px solid var(--line)}
+.brand .gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.brand .gear:active{transform:scale(.95)}
+#system{max-width:900px;margin:auto;background:var(--sheet);padding:22px 24px 26px;border-radius:18px;box-shadow:0 1px 2px rgba(10,30,60,.06),0 12px 32px -14px rgba(10,30,60,.28);border:1px solid var(--card-edge)}
+body:not(.view-system) #system{display:none}
+body.view-system .toolbar{display:none}
+.sysback{margin-bottom:12px}
+#system .setblock .seg{margin-top:2px}
+/* Bottom of the sheet: more photos, drawings */
+.addrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.addbtn{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:12px;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--sheet));color:var(--accent);font:700 15px var(--sans);cursor:pointer;box-shadow:none}
+.addbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.addbtn:hover{background:color-mix(in srgb,var(--accent) 12%,var(--sheet))}
+.addnote{margin:6px 2px 0;font-size:12px;color:var(--muted)}
+.photo.drawing{border-style:solid;cursor:pointer}
+.photo.drawing img{object-fit:contain;background:#fff}
+.photo .dedit{position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.photo.drawing .tag{z-index:2;pointer-events:none;color:var(--accent)}
+body.exporting .addrow,body.exporting .addnote{display:none}
+/* Drawing editor: full screen, simple tools */
+body.drawingmode{overflow:hidden}
+body.drawingmode .undogroup,body.drawingmode #kb,body.drawingmode #updateBar{display:none!important}
+#draw{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#draw[hidden]{display:none}
+.dbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,var(--bar1),var(--bar2));color:#fff}
+.dbar h2{flex:1;margin:0;color:#fff;font-size:15px;justify-content:center}
+.dbar h2::before{display:none}
+.dbar button{min-height:42px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:700;box-shadow:none}
+.dbar button.primary{background:#fff;border-color:#fff;color:var(--bar-accent)}
+.dstage{flex:1;min-height:0;display:grid;place-items:center;padding:10px;overflow:hidden}
+#dcanvas{background:#fff;border-radius:6px;box-shadow:0 6px 24px -8px rgba(8,26,60,.45);touch-action:none;display:block;cursor:crosshair}
+.dtools{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;background:var(--sheet);border-top:1px solid var(--line)}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.drow .sp{flex:1}
+.dtools button{min-height:44px;min-width:44px;padding:6px 10px;border-radius:12px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 11px/1 var(--sans);box-shadow:none}
+.dtools button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dtools button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.dtools .swatch{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--sw);border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line)}
+.dtools .swatch[aria-pressed="true"]{background:var(--sw);border-color:var(--sheet);box-shadow:0 0 0 3px var(--accent)}
+.dtools .size i{display:block;border-radius:50%;background:currentColor}
+.dask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 14px var(--sans)}
+.dask[hidden]{display:none}
+.dask .danger{background:var(--warn);border-color:var(--warn);color:#fff}
+
 /* ===== v38 ===== */
 /* PDF: cameras past D print on the shot's last page; this block is that page's content */
 .camstitle{margin-top:8px;font:700 14px var(--sans);color:var(--title)}
@@ -496,10 +543,6 @@ body.exporting .photo{border-radius:6px;border-style:solid}
       <span id="menu" class="menu" role="menu" hidden>
         <button id="pdf" type="button" role="menuitem">Save PDF…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
-        <button id="menuUpdate" type="button" role="menuitem" hidden>Check for updates</button>
-        <hr>
-        <div class="menulabel">Appearance</div>
-        <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
       </span></span>
@@ -516,7 +559,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 
 <!-- Projects: the top level -->
 <section id="projects" aria-label="Projects">
-  <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bf5"/><stop offset="1" stop-color="#0b2447"/></linearGradient></defs><rect width="512" height="512" rx="0" fill="url(#bg-g)"/><rect x="126" y="214" width="260" height="176" rx="22" fill="#fff"/><g transform="translate(126 196) rotate(-12)"><rect y="-46" width="262" height="46" rx="12" fill="#fff"/><path fill="#154db8" d="M20-46h24L20 0H-4zM66-46h24L66 0H42zM112-46h24l-24 46H88zM158-46h24l-24 46h-24zM204-46h24l-24 46h-24zM250-46h12v20l-10 26h-24z"/></g><circle cx="140" cy="200" r="9" fill="#fff"/><path d="M196 244h-30v30M316 244h30v30M196 360h-30v-30M316 360h30v-30M240 302h32M256 286v32" fill="none" stroke="#154db8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>VFX Shot Notes</b><small>On-set VFX notes</small></div></div>
+  <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bf5"/><stop offset="1" stop-color="#0b2447"/></linearGradient></defs><rect width="512" height="512" rx="0" fill="url(#bg-g)"/><rect x="126" y="214" width="260" height="176" rx="22" fill="#fff"/><g transform="translate(126 196) rotate(-12)"><rect y="-46" width="262" height="46" rx="12" fill="#fff"/><path fill="#154db8" d="M20-46h24L20 0H-4zM66-46h24L66 0H42zM112-46h24l-24 46H88zM158-46h24l-24 46h-24zM204-46h24l-24 46h-24zM250-46h12v20l-10 26h-24z"/></g><circle cx="140" cy="200" r="9" fill="#fff"/><path d="M196 244h-30v30M316 244h30v30M196 360h-30v-30M316 360h30v-30M240 302h32M256 286v32" fill="none" stroke="#154db8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>VFX Shot Notes</b><small>On-set VFX notes</small></div><button id="sysBtn" class="gear" type="button" aria-label="System settings" title="System settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.4-.9-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z"/></svg></button></div>
   <div class="dirhead"><h1>Projects</h1><span id="projCount" class="sheetno"></span></div>
   <p id="projHint" class="libnote" style="margin-top:8px"></p>
   <form id="newProj" class="newproj" autocomplete="off">
@@ -525,9 +568,6 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </form>
   <input id="projSearch" class="search" type="search" placeholder="Search all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search">
   <div id="projList" class="plist"></div>
-
-  <div class="section-label">Appearance</div>
-  <div class="approw"><span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span><span class="libnote">Auto follows your iPhone's Light / Dark setting.</span></div>
 
   <div class="section-label">Backup</div>
   <div class="library">
@@ -543,7 +583,29 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 38 · updated Dec 17, 2026 <button id="projUpdate" class="linkbtn" type="button" hidden>Check for updates</button></p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 39 · ⚙︎ System settings for Light / Dark and updates</p>
+</section>
+
+<!-- System settings: appearance and updates (only from the Projects screen) -->
+<section id="system" aria-label="System settings">
+  <button id="sysBack" class="sysback" type="button">‹ Projects</button>
+  <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">VFX Shot Notes</div><h1>System settings</h1></div></div>
+  <div class="setblock">
+    <h2 class="sethead">Appearance</h2>
+    <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span>
+    <p class="libnote">Auto follows your iPhone's Light / Dark setting. Saved on this device. PDFs always print light.</p>
+  </div>
+  <div class="setblock">
+    <h2 class="sethead">Updates</h2>
+    <p class="libnote"><b>App version 39</b> · updated Dec 17, 2026</p>
+    <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
+    <p id="updStatus" class="libnote" role="status"></p>
+    <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
+  </div>
+  <div class="setblock" style="border-bottom:0">
+    <h2 class="sethead">Your data</h2>
+    <p class="libnote">Notes, photos and drawings are saved on this device only. Use Back up all projects on the Projects screen to keep a copy.</p>
+  </div>
 </section>
 
 <!-- One project's directory of shots -->
@@ -617,7 +679,13 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   <div id="extras" class="extras">
     <div id="xhead" class="xhead"></div>
     <div id="xgrid" class="photos xgrid"></div>
-    <span class="addextra">+ Add more photos or a drawing<small>Only needed past four. These print on an extra page after this sheet, the same size.</small><input type="file" id="p-extra-add" accept="image/*" multiple name="__extra" aria-label="Add more photos or a drawing"></span>
+    <div id="dhead" class="xhead"></div>
+    <div id="dgrid" class="photos xgrid dgrid"></div>
+    <div class="addrow">
+      <span class="addbtn">+ Add more photos<input type="file" id="p-extra-add" accept="image/*" multiple name="__extra" aria-label="Add more photos"></span>
+      <button type="button" id="addDrawing" class="addbtn">✎ Add drawing</button>
+    </div>
+    <p class="addnote">Photos past four and drawings print on extra pages after this sheet.</p>
   </div>
 </form>
 </main>
@@ -680,6 +748,12 @@ byId('acq').innerHTML =
 const PHOTO_NAMES = ['Photo 1','Photo 2','Photo 3','Photo 4'];
 const isExtra = k => /^Extra \d+$/.test(k);
 const extraKeys = s => Object.keys(s.photos).filter(isExtra).sort((a, b) => a.slice(6) - b.slice(6));
+const isDrawing = k => /^Drawing \d+$/.test(k);
+const drawKeys = s => Object.keys(s.photos || {}).filter(isDrawing).sort((a, b) => a.slice(8) - b.slice(8));
+const drawingTile = (name, n) => '<div class="photo drawing" data-name="' + name + '"><img hidden alt="Drawing ' + n + '">' +
+  '<button type="button" class="dedit" aria-label="Edit drawing ' + n + '"></button><span class="tag">Drawing ' + n + ' · tap to edit</span>' +
+  '<button type="button" class="rm" aria-label="Remove drawing ' + n + '">Remove</button>' +
+  '<span class="rmask"><button type="button" class="rmyes">Remove drawing</button><button type="button" class="rmno">Keep</button></span></div>';
 const photoTile = (name, n) => '<div class="photo" data-name="' + name + '"><span class="ph">+ Add photo</span>' +
   '<img hidden alt="Reference photo ' + n + '">' +
   '<input type="file" accept="image/*"' + (isExtra(name) ? '' : ' multiple') + ' name="' + name + '" aria-label="Add or replace reference photo ' + n + '">' +
@@ -694,6 +768,7 @@ function normalizePhotos(s) {
   const list = [...PHOTO_NAMES, ...OLD_PHOTOS, ...extraKeys(s)].filter(k => s.photos[k]).map(k => [s.photos[k], !!s.photoCarried[k]]);
   const photos = {}, carried = {};
   list.forEach(([f, c], i) => { const k = i < 4 ? PHOTO_NAMES[i] : 'Extra ' + (i - 3); photos[k] = f; if (c) carried[k] = true; });
+  for (const k of drawKeys(s)) { photos[k] = s.photos[k]; if (s.photoCarried[k]) carried[k] = true; }
   s.photos = photos; s.photoCarried = carried; return s;
 }
 function renumberExtras(s) {
@@ -980,13 +1055,26 @@ function renderExtras(s) {
   byId('xhead').textContent = keys.length ? 'Extra page · ' + keys.length + (keys.length === 1 ? ' photo' : ' photos') : '';
   keys.forEach(k => setPhoto(k, s.photos[k], s.photoCarried[k]));
 }
+function renumberDrawings(s) {
+  const keys = drawKeys(s), photos = {}, carried = {};
+  for (const [k, f] of Object.entries(s.photos)) if (!isDrawing(k)) { photos[k] = f; if (s.photoCarried[k]) carried[k] = true; }
+  keys.forEach((k, i) => { photos['Drawing ' + (i + 1)] = s.photos[k]; if (s.photoCarried[k]) carried['Drawing ' + (i + 1)] = true; });
+  s.photos = photos; s.photoCarried = carried;
+}
+function renderDrawings(s) {
+  for (const k of [...urls.keys()]) if (isDrawing(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }
+  const keys = drawKeys(s);
+  byId('dgrid').innerHTML = keys.map((k, i) => drawingTile(k, i + 1)).join('');
+  byId('dhead').textContent = keys.length ? 'Drawings · ' + keys.length : '';
+  keys.forEach(k => setPhoto(k, s.photos[k], s.photoCarried[k]));
+}
 function render() {
   const s = shot(); if (!s) return;
   boxes.forEach(el => {
     el.value = s.values[el.name] ?? '';
     el.classList.toggle('carried', !!(s.carried[el.name] && el.value));
   });
-  renderExtras(s); showCams(s); form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); hideCamAsk();
+  renderExtras(s); renderDrawings(s); showCams(s); form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); hideCamAsk();
   PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
   byId('count').innerHTML = '<span class="cw">Shot </span>' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
@@ -1031,6 +1119,142 @@ function setTheme(t) {
 }
 document.querySelectorAll('.themeseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTheme(b.dataset.theme); }));
 setTheme(themeNow());
+
+/* ---------- System settings (gear on the Projects screen) ---------- */
+byId('sysBtn').onclick = () => { byId('updStatus').textContent = ''; setView('system'); };
+byId('sysBack').onclick = () => showProjects();
+
+/* ---------- Drawing: a simple sketch pad for set diagrams ---------- */
+const DRAW_COLORS = [['#111111','Black'],['#d92d20','Red'],['#1d5fd1','Blue'],['#16a34a','Green'],['#f59e0b','Orange']];
+const DRAW_SIZES = [[3,'Thin'],[7,'Medium'],[14,'Thick']];
+const DI = {
+  pen: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',
+  line: '<svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg>',
+  eraser: '<svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4.5 14.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 18H8z"/><path d="M9 10l5 5"/></svg>',
+  undo: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  redo: '<svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>',
+  clear: '<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>'
+};
+const drawEl = document.createElement('div');
+drawEl.id = 'draw'; drawEl.hidden = true; drawEl.setAttribute('role', 'dialog'); drawEl.setAttribute('aria-label', 'Drawing');
+drawEl.innerHTML =
+  '<div class="dbar"><button type="button" id="dCancel">Cancel</button><h2 id="dTitle">New drawing</h2><button type="button" id="dDone" class="primary">Done</button></div>' +
+  '<div class="dask" id="dCancelAsk" hidden style="padding:10px 12px;background:var(--sheet);border-bottom:1px solid var(--line)"><span>Discard this drawing?</span><button type="button" id="dDiscard" class="danger">Discard</button><button type="button" id="dKeep">Keep drawing</button></div>' +
+  '<div class="dstage" id="dStage"><canvas id="dcanvas"></canvas></div>' +
+  '<div class="dtools">' +
+    '<div class="drow">' + ['pen','line','arrow','eraser'].map(t => '<button type="button" data-tool="' + t + '" aria-pressed="false">' + DI[t] + t[0].toUpperCase() + t.slice(1) + '</button>').join('') +
+      '<span class="sp"></span><button type="button" id="dUndo" aria-label="Undo stroke">' + DI.undo + 'Undo</button><button type="button" id="dRedo" aria-label="Redo stroke">' + DI.redo + 'Redo</button></div>' +
+    '<div class="drow">' + DRAW_COLORS.map(([c, n]) => '<button type="button" class="swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="' + n + '" aria-pressed="false"></button>').join('') +
+      '<span class="sp"></span>' + DRAW_SIZES.map(([z, n]) => '<button type="button" class="size" data-size="' + z + '" aria-label="' + n + ' line" aria-pressed="false"><i style="width:' + (z + 4) + 'px;height:' + (z + 4) + 'px"></i></button>').join('') +
+      '<button type="button" id="dClear" aria-label="Clear drawing">' + DI.clear + 'Clear</button></div>' +
+    '<div class="dask" id="dClearAsk" hidden><span>Clear the whole drawing?</span><button type="button" id="dClearYes" class="danger">Clear</button><button type="button" id="dClearNo">Keep</button></div>' +
+  '</div>';
+document.body.appendChild(drawEl);
+const dc = byId('dcanvas'), dx = dc.getContext('2d');
+const D = {key: null, base: null, W: 0, H: 0, strokes: [], undone: [], tool: 'pen', color: '#111111', size: 7, cur: null, done: null, pointer: null};
+function dScale() { return Math.max(D.W, D.H) / 1000; }
+function dFit() { /* show the whole canvas inside the stage, keeping its shape */
+  const st = byId('dStage').getBoundingClientRect(), r = Math.min((st.width - 20) / D.W, (st.height - 20) / D.H);
+  dc.style.width = Math.round(D.W * r) + 'px'; dc.style.height = Math.round(D.H * r) + 'px';
+}
+function dStroke(ctx, st) {
+  if (st.tool === 'clear') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, D.W, D.H); return; }
+  const pts = st.pts, w = st.size * dScale() * (st.tool === 'eraser' ? 3 : 1);
+  ctx.strokeStyle = st.tool === 'eraser' ? '#ffffff' : st.color; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (st.tool === 'line' || st.tool === 'arrow') {
+    const [a, b] = [pts[0], pts[pts.length - 1]]; ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+    if (st.tool === 'arrow' && Math.hypot(b[0] - a[0], b[1] - a[1]) > 2) {
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.max(w * 4, 18 * dScale());
+      for (const d of [-.45, .45]) { ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - L * Math.cos(ang + d), b[1] - L * Math.sin(ang + d)); }
+    }
+  } else {
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    if (pts.length === 1) ctx.lineTo(pts[0][0] + .01, pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
+    if (pts.length > 1) { const l = pts[pts.length - 1]; ctx.lineTo(l[0], l[1]); }
+  }
+  ctx.stroke();
+}
+function dRedraw() { /* everything committed goes on a cached canvas; the stroke in progress is drawn on top */
+  const c = D.done.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, D.W, D.H);
+  if (D.base) c.drawImage(D.base, 0, 0, D.W, D.H);
+  D.strokes.forEach(st => dStroke(c, st)); dShow();
+}
+function dShow() { dx.drawImage(D.done, 0, 0); if (D.cur) dStroke(dx, D.cur); byId('dUndo').disabled = !D.strokes.length; byId('dRedo').disabled = !D.undone.length; }
+function dPress() {
+  drawEl.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === D.tool));
+  drawEl.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === D.color));
+  drawEl.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.size === D.size));
+}
+async function openDrawing(key) {
+  const s = shot(); D.key = key; D.strokes = []; D.undone = []; D.cur = null; D.base = null;
+  document.body.classList.add('drawingmode'); drawEl.hidden = false; document.activeElement?.blur();
+  byId('dCancelAsk').hidden = byId('dClearAsk').hidden = true;
+  byId('dTitle').textContent = key ? key : 'New drawing';
+  if (key && s.photos[key]) {
+    const u = URL.createObjectURL(s.photos[key]), im = new Image(); im.src = u;
+    try { await im.decode(); D.base = im; D.W = im.naturalWidth; D.H = im.naturalHeight; } catch { D.base = null; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+  }
+  if (!D.base) { /* a new page shaped like the space on screen, at twice the screen's detail */
+    const st = byId('dStage').getBoundingClientRect(), k = Math.min(2, 2400 / Math.max(st.width - 20, st.height - 20));
+    D.W = Math.round((st.width - 20) * k); D.H = Math.round((st.height - 20) * k);
+  }
+  dc.width = D.W; dc.height = D.H; D.done = document.createElement('canvas'); D.done.width = D.W; D.done.height = D.H;
+  dFit(); dRedraw(); dPress();
+}
+function closeDrawing() { drawEl.hidden = true; document.body.classList.remove('drawingmode'); D.base = null; }
+const dPt = e => { const r = dc.getBoundingClientRect(); return [(e.clientX - r.left) * D.W / r.width, (e.clientY - r.top) * D.H / r.height]; };
+dc.addEventListener('pointerdown', e => {
+  if (D.pointer !== null) { D.cur = null; D.pointer = null; dShow(); return; } /* a second finger cancels the stroke */
+  e.preventDefault(); dc.setPointerCapture(e.pointerId); D.pointer = e.pointerId;
+  D.cur = {tool: D.tool, color: D.color, size: D.size, pts: [dPt(e)]}; dShow();
+});
+dc.addEventListener('pointermove', e => {
+  if (e.pointerId !== D.pointer || !D.cur) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  if (D.cur.tool === 'line' || D.cur.tool === 'arrow') D.cur.pts[1] = dPt(e); else for (const ev of evs.length ? evs : [e]) D.cur.pts.push(dPt(ev));
+  dShow();
+});
+const dEnd = e => {
+  if (e.pointerId !== D.pointer) return; D.pointer = null;
+  if (D.cur) { D.strokes.push(D.cur); D.undone = []; dStroke(D.done.getContext('2d'), D.cur); D.cur = null; dShow(); }
+};
+dc.addEventListener('pointerup', dEnd); dc.addEventListener('pointercancel', e => { if (e.pointerId === D.pointer) { D.pointer = null; D.cur = null; dShow(); } });
+drawEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tool) { D.tool = b.dataset.tool; dPress(); }
+  else if (b.dataset.color) { D.color = b.dataset.color; if (D.tool === 'eraser') D.tool = 'pen'; dPress(); }
+  else if (b.dataset.size) { D.size = +b.dataset.size; dPress(); }
+});
+byId('dUndo').onclick = () => { if (D.strokes.length) { D.undone.push(D.strokes.pop()); dRedraw(); } };
+byId('dRedo').onclick = () => { if (D.undone.length) { D.strokes.push(D.undone.pop()); dRedraw(); } };
+byId('dClear').onclick = () => { byId('dClearAsk').hidden = false; };
+byId('dClearNo').onclick = () => { byId('dClearAsk').hidden = true; };
+byId('dClearYes').onclick = () => { byId('dClearAsk').hidden = true; D.strokes.push({tool: 'clear'}); D.undone = []; dRedraw(); }; /* Undo brings it back */
+byId('dCancel').onclick = () => { if (D.strokes.length) byId('dCancelAsk').hidden = false; else closeDrawing(); };
+byId('dKeep').onclick = () => { byId('dCancelAsk').hidden = true; };
+byId('dDiscard').onclick = () => closeDrawing();
+byId('dDone').onclick = async () => {
+  const s = shot();
+  if (!D.strokes.length) return closeDrawing(); /* nothing drawn: nothing to save */
+  const blob = await new Promise(r => D.done.toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
+  const key = D.key || 'Drawing ' + (drawKeys(s).length + 1);
+  pushUndo(D.key ? 'editing ' + key.toLowerCase() : 'adding a drawing');
+  s.photos[key] = blob; delete s.photoCarried[key]; s.updated = Date.now(); touchProject();
+  closeDrawing(); renderDrawings(s); updateLegend(); save();
+  const tile = form.querySelector('.photo[data-name="' + key + '"]'); if (tile) { tile.scrollIntoView({block: 'center'}); flash([tile]); }
+  status.textContent = (D.key ? key + ' saved.' : 'Drawing added.') + ' It prints on an extra page after this sheet.';
+};
+byId('addDrawing').onclick = () => openDrawing(null);
+form.addEventListener('click', e => { const d = e.target.closest('.dedit'); if (d) { e.preventDefault(); openDrawing(d.closest('.photo').dataset.name); } });
+window.addEventListener('resize', () => { if (!drawEl.hidden) dFit(); });
+/* While drawing, ⌘Z / ⇧⌘Z undo strokes, not the notes */
+window.addEventListener('keydown', e => {
+  if (drawEl.hidden) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); (e.shiftKey ? byId('dRedo') : byId('dUndo')).click(); }
+}, true);
 
 /* ---------- Editing ---------- */
 form.addEventListener('submit', e => e.preventDefault());
@@ -1089,9 +1313,9 @@ form.addEventListener('click', e => {
   if (rm.classList.contains('rm')) { form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); tile.classList.add('asking'); tile.querySelector('.rmno').focus({preventScroll:true}); return; }
   tile.classList.remove('asking');
   if (rm.classList.contains('rmno')) return;
-  const name = tile.dataset.name, s = shot(); pushUndo('removing a photo');
+  const name = tile.dataset.name, s = shot(); pushUndo(isDrawing(name) ? 'removing a drawing' : 'removing a photo');
   delete s.photos[name]; delete s.photoCarried[name]; s.updated = Date.now(); touchProject();
-  if (isExtra(name)) { renumberExtras(s); renderExtras(s); } else setPhoto(name, null);
+  if (isExtra(name)) { renumberExtras(s); renderExtras(s); } else if (isDrawing(name)) { renumberDrawings(s); renderDrawings(s); } else setPhoto(name, null);
   updateLegend(); save();
 });
 /* Return moves to the next box (Shift+Return keeps a new line in text areas; the notes box always takes new lines) */
@@ -1108,7 +1332,7 @@ form.addEventListener('keydown', e => {
 });
 
 /* ---------- Views ---------- */
-function setView(v) { document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings'); document.body.classList.add('view-' + v); window.scrollTo({top:0}); }
+function setView(v) { document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings', 'view-system'); document.body.classList.add('view-' + v); window.scrollTo({top:0}); }
 function openProject(id, index) {
   curProject = id; cur = 0; refreshShots();
   cur = index ?? Math.min(curByProject[id] ?? shots.length - 1, shots.length - 1);
@@ -1279,6 +1503,34 @@ async function extraPages(pdf, s, i, m, tile, alias) {
   }
   return added;
 }
+/* Drawings: their own pages after the extra photos, up to two per page, as large as fits */
+async function drawingPages(pdf, s, i, m, alias) {
+  const v = k => (s.values[k] || '').trim(), keys = drawKeys(s);
+  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
+  const added = [], cw = 8.5 - 2 * m;
+  for (let k = 0, page = 0; k < keys.length; page++) {
+    pdf.addPage([8.5,14], 'portrait');
+    pdf.setFillColor(15, 50, 112); pdf.roundedRect(m, m, cw, .5, .06, .06, 'F');
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.setTextColor(255, 255, 255);
+    pdf.text('Drawings' + (page ? ' (cont.)' : ''), m + .16, m + .33);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
+    pdf.text(('Sheet ' + (i + 1) + ' of ' + shots.length).toUpperCase(), 8.5 - m - .16, m + .32, {align: 'right'});
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12); pdf.setTextColor(15, 47, 99);
+    pdf.text(pdf.splitTextToSize(title, cw - .1)[0], m + .05, m + .82);
+    const top = m + 1.02, boxH = (14 - m - top - .25) / 2;
+    for (let slot = 0; slot < 2 && k < keys.length; slot++, k++) {
+      const y = top + slot * (boxH + .25), img = await imageData(s.photos[keys[k]]);
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(91, 107, 128);
+      pdf.text(keys[k].toUpperCase(), m + .05, y - .06);
+      const r = Math.min(cw / img.w, boxH / img.h), w = img.w * r, h = img.h * r;
+      pdf.addImage(img.data, 'JPEG', m + (cw - w) / 2, y + (boxH - h) / 2, w, h, alias + '_' + k);
+      pdf.setDrawColor(200, 212, 227); pdf.setLineWidth(.015); pdf.rect(m, y, cw, boxH, 'S');
+      pdf.text(keys[k], m + .05, y + .2, {renderingMode: 'invisible'});
+      added.push(keys[k]);
+    }
+  }
+  return added;
+}
 /* Every exported PDF carries its shots' data as a small attachment, so another copy of the app can import it */
 function attachData(pdf, payload) {
   const bytes = unescape(encodeURIComponent(payload)); /* UTF-8 as a byte string */
@@ -1350,6 +1602,7 @@ async function exportShots(indices, filename) {
       data.images.push({type:'sheet', shot:k});
       data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
       if (extraKeys(s).length) { const names = await extraPages(pdf, s, cur, m, tile, 'extra' + k); pages++; names.forEach(name => data.images.push({type:'extra', shot:k, name})); }
+      if (drawKeys(s).length) { const names = await drawingPages(pdf, s, cur, m, 'draw' + k); pages++; names.forEach(name => data.images.push({type:'drawing', shot:k, name})); }
       if (camCount(s) > PDF_CAMS) { await camPages(pdf, s, m, r, 'cams' + k); pages++; for (let a = PDF_CAMS; a < camCount(s); a += PDF_CAMS) data.images.push({type:'cams', shot:k}); }
     }
     attachData(pdf, JSON.stringify(data));
@@ -1422,7 +1675,7 @@ byId('importPdf').addEventListener('change', async e => {
     lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
     const known = new Set(lib.shots.map(s => s.id)); let added = 0, skipped = 0;
     const sheetImg = {}, extraImg = {};
-    got.data.images.forEach((im, i) => { if (im.type === 'extra') (extraImg[im.shot] = extraImg[im.shot] || []).push([im.name || 'Diagram / extra', got.images[i]]); else if (im.type === 'sheet') sheetImg[im.shot] = got.images[i]; });
+    got.data.images.forEach((im, i) => { if (im.type === 'extra' || im.type === 'drawing') (extraImg[im.shot] = extraImg[im.shot] || []).push([im.name || 'Diagram / extra', got.images[i]]); else if (im.type === 'sheet') sheetImg[im.shot] = got.images[i]; });
     for (let k = 0; k < got.data.shots.length; k++) {
       const src = got.data.shots[k];
       if (src.id && known.has(src.id)) { skipped++; continue; }
@@ -1520,7 +1773,7 @@ function renderDir() {
     for (const [s, i] of items) {
       const v = k => (s.values[k] || '').trim();
       const title = [v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot')].filter(Boolean).join(' · ') || 'Untitled shot';
-      const pic = [...PHOTO_NAMES, ...OLD_PHOTOS, ...extraKeys(s)].map(k => s.photos[k]).find(Boolean);
+      const pic = [...PHOTO_NAMES, ...OLD_PHOTOS, ...extraKeys(s), ...drawKeys(s)].map(k => s.photos[k]).find(Boolean);
       let thumb = '<span class="thumb">No photo</span>';
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
       const takes = Array.from({length:TAKE_ROWS}, (_, r) => v('Take ' + (r + 1)) || v('Roll / clip ' + (r + 1))).filter(Boolean).length;
@@ -1802,17 +2055,16 @@ if ('serviceWorker' in navigator) {
   const checkForUpdates = async (manual) => {
     if (!swReg) return;
     if (updateWaiting) return showUpdateBar();
-    const say = t => { if (!manual) return; status.textContent = t; byId('libStatus').textContent = t; };
+    const say = t => { if (!manual) return; byId('updStatus').textContent = t; };
     say('Checking for updates…');
     try { await swReg.update(); } catch { return say('Couldn’t check for updates. Try again when you have signal.'); }
     if (swReg.installing || swReg.waiting) say('Downloading the update…');
     else setTimeout(() => { if (!updateWaiting) say('You’re on the latest version.'); }, 1500);
   };
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
-    swReg = reg; byId('menuUpdate').hidden = false; byId('projUpdate').hidden = false;
+    swReg = reg; byId('projUpdate').hidden = false; byId('updNote').textContent = 'The app also checks by itself each time you open it.';
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdates(false); });
   }).catch(() => {});
-  byId('menuUpdate').addEventListener('click', () => { closeMenu(); checkForUpdates(true); });
   byId('projUpdate').addEventListener('click', () => checkForUpdates(true));
   /* A new version took over: offer a reload instead of interrupting whatever is being typed */
   navigator.serviceWorker.addEventListener('controllerchange', () => {

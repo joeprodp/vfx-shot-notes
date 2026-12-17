@@ -336,13 +336,27 @@ body.exporting .undogroup{display:none}
 .dhint[hidden]{display:none}
 #draw.typing .dtools{display:none}
 #draw.typing{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--kbd,0px))}
-#dText{min-width:60px;transform:translateY(-50%)}
+#dText{min-width:0;max-width:none;transform:translateY(-50%)}
 #dSel{position:absolute;z-index:3;border:2px dashed var(--accent);border-radius:6px;background:rgba(29,95,209,.07);touch-action:none;cursor:move}
 #dSel[hidden]{display:none}
 .dselbar{position:absolute;bottom:100%;left:-2px;margin-bottom:8px;display:flex;gap:6px;white-space:nowrap}
 .dselbar button{min-height:34px;padding:4px 13px;border-radius:999px;font:700 13px var(--sans);box-shadow:0 4px 12px -4px rgba(8,26,60,.45)}
 .dselbar .danger{background:var(--warn);border-color:var(--warn);color:#fff}
-.dhandle{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 3px 10px -2px rgba(8,26,60,.5);cursor:nwse-resize;touch-action:none}
+.dhandle{display:none}
+/* v49: zoom and pan, size slider */
+#draw .dstage{display:block;touch-action:none}
+#dcanvas{position:absolute;left:0;top:0}
+.dsize{position:absolute;z-index:4;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 14px;
+  width:min(300px,calc(100% - 24px));box-sizing:border-box;background:var(--sheet);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 18px -6px rgba(8,26,60,.5);touch-action:none;user-select:none;-webkit-user-select:none}
+.dsize[hidden]{display:none}
+.dsize .a1,.dsize .a2{font:800 13px/1 -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--muted);flex:none}
+.dsize .a2{font-size:24px}
+.dtrack{position:relative;flex:1;height:34px;cursor:pointer;touch-action:none}
+.dtrack::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--line)}
+.dtrack i{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--accent)}
+.dtrack b{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 8px -2px rgba(8,26,60,.5)}
+.dzoom{position:absolute;z-index:4;right:10px;top:10px;min-height:34px;padding:4px 12px;border-radius:999px;background:var(--sheet);color:var(--accent);border:1.5px solid var(--accent);font:700 13px var(--sans);box-shadow:0 4px 12px -4px rgba(8,26,60,.45)}
+.dzoom[hidden]{display:none}
 /* first row: the five tools share the space left of the Undo | Redo pill */
 .dtools .drow:first-child{flex-wrap:nowrap}
 .dtools .drow:first-child>button[data-tool]{flex:1 1 0;min-width:0;padding:5px 2px;font-size:10.5px}
@@ -498,7 +512,7 @@ body.drawingmode .undogroup,body.drawingmode #kb,body.drawingmode #updateBar{dis
 .dbar button{min-height:42px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-weight:700;box-shadow:none}
 .dbar button.primary{background:#fff;border-color:#fff;color:var(--bar-accent)}
 .dstage{flex:1;min-height:0;display:grid;place-items:center;padding:10px;overflow:hidden;position:relative}
-#dText{position:absolute;z-index:3;min-width:90px;max-width:80%;padding:2px 6px;border:2px dashed var(--accent);border-radius:6px;background:rgba(255,255,255,.85);
+#dText{position:absolute;z-index:3;min-width:0;max-width:none;padding:2px 6px;border:2px dashed var(--accent);border-radius:6px;background:rgba(255,255,255,.85);
   font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;line-height:1.1;transform:translateY(-50%);outline:none;box-shadow:0 4px 14px -6px rgba(8,26,60,.5)}
 #dText[hidden]{display:none}
 .dchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -735,7 +749,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 48 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 49 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -749,7 +763,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 48</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 49</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1014,7 +1028,7 @@ const project = () => lib.projects.find(p => p.id === curProject);
 const projShots = id => lib.shots.filter(s => s.projectId === id).sort((a, b) => (a.created || 0) - (b.created || 0));
 /* ---------- Undo: snapshots of the library taken before each change (this session only) ---------- */
 const undoStack = [], redoStack = []; let lastTypeKey = '', lastTypeAt = 0;
-const copyShot = s => ({...s, camNames: {...(s.camNames || {})}, camColors: {...(s.camColors || {})}, values: {...s.values}, carried: {...s.carried}, photos: {...s.photos}, photoCarried: {...s.photoCarried}});
+const copyShot = s => ({...s, drawData: {...(s.drawData || {})}, camNames: {...(s.camNames || {})}, camColors: {...(s.camColors || {})}, values: {...s.values}, carried: {...s.carried}, photos: {...s.photos}, photoCarried: {...s.photoCarried}});
 const snap = label => ({label, projects: lib.projects.map(p => ({...p})), shots: lib.shots.map(copyShot), curProject, cur, curByProject: {...curByProject}});
 function pushUndo(label) {
   undoStack.push(snap(label)); redoStack.length = 0; /* a new change clears Redo */
@@ -1235,7 +1249,8 @@ function renumberDrawings(s) {
   const keys = drawKeys(s), photos = {}, carried = {};
   for (const [k, f] of Object.entries(s.photos)) if (!isDrawing(k)) { photos[k] = f; if (s.photoCarried[k]) carried[k] = true; }
   keys.forEach((k, i) => { photos['Drawing ' + (i + 1)] = s.photos[k]; if (s.photoCarried[k]) carried['Drawing ' + (i + 1)] = true; });
-  s.photos = photos; s.photoCarried = carried;
+  const dd = {}; keys.forEach((k, i) => { if (s.drawData?.[k]) dd['Drawing ' + (i + 1)] = s.drawData[k]; });
+  s.photos = photos; s.photoCarried = carried; s.drawData = dd;
 }
 function renderDrawings(s) {
   for (const k of [...urls.keys()]) if (isDrawing(k)) { URL.revokeObjectURL(urls.get(k)); urls.delete(k); }
@@ -1754,8 +1769,10 @@ drawEl.innerHTML =
   '<div class="dask" id="dCancelAsk" hidden><span>Discard this drawing?</span><button type="button" id="dDiscard" class="danger">Discard</button><button type="button" id="dKeep">Keep drawing</button></div>' +
   '<div class="dask" id="dClearAsk" hidden><span>Clear the whole drawing?</span><button type="button" id="dClearYes" class="danger">Clear</button><button type="button" id="dClearNo">Keep</button></div>' +
   '<div class="dstage" id="dStage"><canvas id="dcanvas"></canvas>' +
-    '<input id="dText" hidden autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Text">' +
-    '<div id="dSel" hidden><span class="dselbar"><button type="button" id="dSelEdit">Edit</button><button type="button" id="dSelDel" class="danger">Delete</button></span><span class="dhandle" aria-label="Resize"></span></div>' +
+    '<input id="dText" hidden autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="Text">' +
+    '<div id="dSel" hidden><span class="dselbar"><button type="button" id="dSelEdit">Edit</button><button type="button" id="dSelDel" class="danger">Delete</button></span></div>' +
+    '<div id="dSize" class="dsize" hidden role="slider" aria-label="Text size" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="-1"><span class="a1">A</span><div class="dtrack" id="dTrack"><i id="dTrackFill"></i><b id="dThumb"></b></div><span class="a2">A</span></div>' +
+    '<button type="button" id="dZoom" class="dzoom" hidden>100%</button>' +
   '</div>' +
   '<div class="dtools">' +
     '<div class="drow">' + ['pen','line','arrow','text','eraser'].map(t => '<button type="button" data-tool="' + t + '" aria-pressed="false">' + DI[t] + t[0].toUpperCase() + t.slice(1) + '</button>').join('') +
@@ -1763,18 +1780,41 @@ drawEl.innerHTML =
     '<div class="drow">' + DRAW_COLORS.map(([c, n]) => '<button type="button" class="swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="' + n + '" aria-pressed="false"></button>').join('') +
       '<span class="sp"></span>' + DRAW_SIZES.map(([z, n]) => '<button type="button" class="size" data-size="' + z + '" aria-label="' + n + '" aria-pressed="false"><i style="width:' + (z + 4) + 'px;height:' + (z + 4) + 'px"></i></button>').join('') +
       '</div>' +
-    '<p class="dhint" id="dHint" hidden>Tap the drawing to type. Tap a word to move it, drag its corner to resize, tap it again to edit.</p>' +
+    '<p class="dhint" id="dHint">Pinch to zoom · two fingers to move around</p>' +
   '</div>';
 document.body.appendChild(drawEl);
 const dc = byId('dcanvas'), dx = dc.getContext('2d'), dTextBox = byId('dText'), dSel = byId('dSel');
 /* strokes is the drawing; past / future hold earlier versions for Undo and Redo */
 const D = {key: null, base: null, W: 0, H: 0, strokes: [], past: [], future: [], tool: 'pen', color: '#111111', size: 7, cur: null, done: null, pointer: null,
-  sel: null, edit: null, typing: null, drag: null, blurAt: 0};
+  sel: null, edit: null, typing: null, drag: null, blurAt: 0, legacy: false, r0: 1, view: {z: 1, x: 0, y: 0}, gesture: null, gestureEnd: 0};
 function dScale() { return Math.max(D.W, D.H) / 1000; }
-function dFit() { /* show the whole canvas inside the stage, keeping its shape */
-  const st = byId('dStage').getBoundingClientRect(), r = Math.min((st.width - 20) / D.W, (st.height - 20) / D.H);
+const dStageEl = byId('dStage');
+function dFit() { /* zoom 1 shows the whole canvas inside the stage, keeping its shape */
+  const r = Math.min((dStageEl.clientWidth - 20) / D.W, (dStageEl.clientHeight - 20) / D.H);
   if (!(r > 0)) return;
-  dc.style.width = Math.round(D.W * r) + 'px'; dc.style.height = Math.round(D.H * r) + 'px';
+  D.r0 = r; dApplyView();
+}
+/* pan limits: a drawing smaller than the screen stays centred; a bigger one can't be pushed off the screen */
+const dClampPan = (p, c, S) => c + 20 <= S ? (S - c) / 2 : Math.min(10, Math.max(S - c - 10, p));
+function dApplyView() {
+  const V = D.view, SW = dStageEl.clientWidth, SH = dStageEl.clientHeight;
+  if (V.z < 1.02) V.z = 1;
+  const k = D.r0 * V.z, cw = D.W * k, ch = D.H * k;
+  V.x = dClampPan(V.x, cw, SW); V.y = dClampPan(V.y, ch, SH);
+  Object.assign(dc.style, {width: cw + 'px', height: ch + 'px', left: V.x + 'px', top: V.y + 'px'});
+  const zb = byId('dZoom'); zb.hidden = V.z === 1; zb.textContent = Math.round(V.z * 100) + '% · Fit';
+  dPlaceTyping(); dPlaceSel(); dPlaceSize();
+}
+function dZoomAt(z, mx, my) { /* zoom keeping the drawing point under (mx, my) in place */
+  const V = D.view, k0 = D.r0 * V.z, cx = (mx - V.x) / k0, cy = (my - V.y) / k0;
+  V.z = Math.max(1, Math.min(6, z)); const k = D.r0 * V.z; V.x = mx - cx * k; V.y = my - cy * k; dApplyView();
+}
+function dEnsureVisible(x, y) { /* keep a drawing point (the word being typed) on screen when zoomed in */
+  if (D.view.z === 1) return;
+  const V = D.view, k = D.r0 * V.z, SW = dStageEl.clientWidth, SH = dStageEl.clientHeight, px = V.x + x * k, py = V.y + y * k;
+  if (px < 30) V.x += 30 - px; else if (px > SW - 120) V.x -= px - (SW - 120);
+  if (py < 40) V.y += 40 - py; else if (py > SH - 80) V.y -= py - (SH - 80);
+  dApplyView();
 }
 const TEXT_PX = {3: 26, 7: 40, 14: 60}; /* text sizes for the thin / medium / thick buttons, per 1000 px of drawing */
 const dFont = px => '700 ' + px + 'px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -1782,6 +1822,13 @@ const tPx = st => st.px || (TEXT_PX[st.size] || 40) * dScale();
 function tBox(st) { /* the box a word sits in, in drawing pixels */
   const px = tPx(st); dx.save(); dx.font = dFont(px); const w = dx.measureText(st.text).width; dx.restore();
   const pad = px * .25; return {x: st.x - pad, y: st.y - px * .62 - pad, w: w + 2 * pad, h: px * 1.24 + 2 * pad};
+}
+function dInside(st) { /* a finished word always fits on the page, so the saved drawing shows all of it */
+  if (!st || st.tool !== 'text') return st;
+  let b = tBox(st);
+  if (b.w > D.W * .98) { st = {...st, px: tPx(st) * D.W * .96 / b.w}; b = tBox(st); }
+  const nx = st.x + Math.max(0, -b.x) - Math.max(0, b.x + b.w - D.W), ny = st.y + Math.max(0, -b.y) - Math.max(0, b.y + b.h - D.H);
+  return nx === st.x && ny === st.y ? st : {...st, x: nx, y: ny};
 }
 function dStroke(ctx, st) {
   if (st.tool === 'clear') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, D.W, D.H); return; }
@@ -1826,11 +1873,45 @@ function dPlaceTyping() {
   if (!D.typing) return;
   const {k, ox, oy} = dCss(), px = D.typing.px;
   dTextBox.style.left = (ox + D.typing.x * k - 6) + 'px'; dTextBox.style.top = (oy + D.typing.y * k) + 'px';
-  dTextBox.style.fontSize = Math.max(14, px * k) + 'px'; dTextBox.style.color = D.typing.color;
+  const fs = Math.max(14, px * k); dTextBox.style.fontSize = fs + 'px'; dTextBox.style.color = D.typing.color;
+  dx.save(); dx.font = dFont(fs); const w = dx.measureText(dTextBox.value || 'M').width; dx.restore();
+  dTextBox.style.width = Math.ceil(w + fs * .5 + 20) + 'px'; /* grows as you type */
 }
+dTextBox.addEventListener('input', () => dPlaceTyping());
+/* ---- floating text-size slider: shows while typing or with a word selected ---- */
+const T_MIN = 14, T_MAX = 220; /* text height per 1000 px of drawing */
+const dSizeEl = byId('dSize');
+const pxToV = px => Math.max(0, Math.min(1, Math.log(px / dScale() / T_MIN) / Math.log(T_MAX / T_MIN)));
+const vToPx = v => T_MIN * Math.pow(T_MAX / T_MIN, v) * dScale();
+function dSizeTarget() { if (D.typing) return D.typing.px; const st = D.sel != null ? D.strokes[D.sel] : null; return st && st.tool === 'text' && D.edit == null ? tPx(st) : null; }
+function dPlaceSize() {
+  const px = dSizeTarget(); dSizeEl.hidden = px == null; if (px == null) return;
+  const v = pxToV(px); byId('dThumb').style.left = v * 100 + '%'; byId('dTrackFill').style.width = v * 100 + '%';
+  dSizeEl.setAttribute('aria-valuenow', Math.round(v * 100));
+}
+function dSizeSet(v) {
+  const px = vToPx(v);
+  if (D.typing) { D.typing.px = px; dPlaceTyping(); }
+  else if (D.sel != null) { D.strokes = D.strokes.map((s, i) => i === D.sel ? {...s, px} : s); dRedraw(); }
+  dPlaceSize();
+}
+dSizeEl.addEventListener('touchstart', e => e.preventDefault(), {passive: false}); /* iPhone: don't move focus off the text */
+dSizeEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation(); /* keeps the keyboard up while typing */
+  if (!e.target.closest('.dtrack')) return;
+  const tr = byId('dTrack'); tr.setPointerCapture(e.pointerId);
+  const at = ev => { const r = tr.getBoundingClientRect(); dSizeSet(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width))); };
+  D.sizing = {id: e.pointerId, before: D.strokes, at}; at(e);
+});
+byId('dTrack').addEventListener('pointermove', e => { if (D.sizing && e.pointerId === D.sizing.id) D.sizing.at(e); });
+const dSizeEnd = e => {
+  const g = D.sizing; if (!g || e.pointerId !== g.id) return; D.sizing = null;
+  if (!D.typing && D.strokes !== g.before) { if (D.sel != null) { D.strokes = D.strokes.map((s, i) => i === D.sel ? dInside(s) : s); dRedraw(); } D.past.push(g.before); D.future = []; dShow(); } /* one Undo step per slide */
+};
+byId('dTrack').addEventListener('pointerup', dSizeEnd); byId('dTrack').addEventListener('pointercancel', dSizeEnd);
 function dPlaceSel() {
   const st = D.sel != null ? D.strokes[D.sel] : null;
-  dSel.hidden = !st || st.tool !== 'text' || D.edit != null; if (dSel.hidden) return;
+  dSel.hidden = !st || st.tool !== 'text' || D.edit != null; dPlaceSize(); if (dSel.hidden) return;
   const b = tBox(st), {k, ox, oy} = dCss();
   Object.assign(dSel.style, {left: ox + b.x * k + 'px', top: oy + b.y * k + 'px', width: b.w * k + 'px', height: b.h * k + 'px'});
 }
@@ -1838,21 +1919,21 @@ function dStartTyping(x, y, existing) { /* opens the keyboard: must run inside t
   const st = existing != null ? D.strokes[existing] : null;
   D.typing = st ? {x: st.x, y: st.y, px: tPx(st), color: st.color, idx: existing} : {x, y, px: (TEXT_PX[D.size] || 40) * dScale(), color: D.color, idx: null};
   D.edit = existing; D.sel = null; dRedraw();
-  dTextBox.value = st ? st.text : ''; dTextBox.hidden = false; drawEl.classList.add('typing'); dPlaceTyping();
-  dTextBox.focus({preventScroll: true});
+  dTextBox.value = st ? st.text : ''; dTextBox.hidden = false; drawEl.classList.add('typing'); dPlaceTyping(); dPlaceSize();
+  dEnsureVisible(D.typing.x, D.typing.y); dTextBox.focus({preventScroll: true});
   try { dTextBox.setSelectionRange(dTextBox.value.length, dTextBox.value.length); } catch {}
   dShow();
 }
 function dFinishTyping() {
   const t = D.typing; if (!t) return;
   const text = dTextBox.value.trim();
-  D.typing = null; D.edit = null; dTextBox.hidden = true; drawEl.classList.remove('typing');
+  D.typing = null; D.edit = null; dTextBox.hidden = true; drawEl.classList.remove('typing'); dSizeEl.hidden = true;
   if (document.activeElement === dTextBox) dTextBox.blur();
   if (t.idx != null) { /* editing a word: change it, or remove it if emptied */
     const old = D.strokes[t.idx];
     if (!text) dChange(D.strokes.filter((_, i) => i !== t.idx));
-    else if (text !== old.text) dChange(D.strokes.map((s, i) => i === t.idx ? {...s, text} : s));
-  } else if (text) dChange([...D.strokes, {tool: 'text', text, x: t.x, y: t.y, color: t.color, px: t.px}]);
+    else if (text !== old.text || t.px !== tPx(old) || t.color !== old.color) dChange(D.strokes.map((s, i) => i === t.idx ? dInside({...s, text, px: t.px, color: t.color}) : s));
+  } else if (text) dChange([...D.strokes, dInside({tool: 'text', text, x: t.x, y: t.y, color: t.color, px: t.px})]);
   dRedraw();
 }
 dTextBox.addEventListener('keydown', e => {
@@ -1868,35 +1949,39 @@ function dHitText(p) {
   return null;
 }
 function dPress() {
-  byId('dHint').hidden = D.tool !== 'text';
+  byId('dHint').textContent = D.tool === 'text' ? 'Tap to type · tap a word to move, resize or edit it · pinch to zoom' : 'Pinch to zoom · two fingers to move around';
   drawEl.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === D.tool));
   drawEl.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === D.color));
   drawEl.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.size === D.size));
 }
 async function openDrawing(key) {
-  const s = shot(); Object.assign(D, {key, strokes: [], past: [], future: [], cur: null, base: null, sel: null, edit: null, typing: null, drag: null});
-  dTextBox.hidden = true; drawEl.classList.remove('typing');
+  const s = shot(); Object.assign(D, {key, strokes: [], past: [], future: [], cur: null, base: null, sel: null, edit: null, typing: null, drag: null, legacy: false, gesture: null, view: {z: 1, x: 0, y: 0}});
+  dTextBox.hidden = true; dSizeEl.hidden = true; drawEl.classList.remove('typing');
   document.body.classList.add('drawingmode'); drawEl.hidden = false; document.activeElement?.blur();
   byId('dCancelAsk').hidden = byId('dClearAsk').hidden = true;
   byId('dTitle').textContent = key ? key : 'New drawing';
-  if (key && s.photos[key]) {
+  const data = key && s.drawData?.[key];
+  if (data) { /* saved with its strokes: every word and line can still be changed */
+    D.W = data.W; D.H = data.H; D.strokes = data.strokes || [];
+    if (data.base) { const im = new Image(); im.src = data.base; try { await im.decode(); D.base = im; } catch {} }
+  } else if (key && s.photos[key]) { /* drawings saved before v49 come back as a picture */
     const u = URL.createObjectURL(s.photos[key]), im = new Image(); im.src = u;
-    try { await im.decode(); D.base = im; D.W = im.naturalWidth; D.H = im.naturalHeight; } catch { D.base = null; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    try { await im.decode(); D.base = im; D.W = im.naturalWidth; D.H = im.naturalHeight; D.legacy = true; } catch { D.base = null; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
   }
-  if (!D.base) { /* a new page shaped like the space on screen, at twice the screen's detail */
+  if (!D.W || (!D.base && !data)) { /* a new page shaped like the space on screen, at twice the screen's detail */
     const st = byId('dStage').getBoundingClientRect(), k = Math.min(2, 2400 / Math.max(st.width - 20, st.height - 20));
     D.W = Math.round((st.width - 20) * k); D.H = Math.round((st.height - 20) * k);
   }
   dc.width = D.W; dc.height = D.H; D.done = document.createElement('canvas'); D.done.width = D.W; D.done.height = D.H;
   dFit(); dRedraw(); dPress();
 }
-function closeDrawing() { D.typing = null; dTextBox.hidden = true; drawEl.classList.remove('typing'); drawEl.hidden = true; document.body.classList.remove('drawingmode'); D.base = null; }
+function closeDrawing() { D.typing = null; D.gesture = null; dTouches.clear(); dTextBox.hidden = true; dSizeEl.hidden = true; drawEl.classList.remove('typing'); drawEl.hidden = true; document.body.classList.remove('drawingmode'); D.base = null; }
 const dPt = e => { const r = dc.getBoundingClientRect(); return [(e.clientX - r.left) * D.W / r.width, (e.clientY - r.top) * D.H / r.height]; };
 /* drawing tools draw on press; the Text tool acts on the tap (click), which is what lets the keyboard open */
 dc.addEventListener('pointerdown', e => {
-  if (D.tool === 'text') return;
+  if (D.tool === 'text' || D.gesture) return;
   if (D.pointer !== null) { D.cur = null; D.pointer = null; dShow(); return; } /* a second finger cancels the stroke */
-  e.preventDefault(); dc.setPointerCapture(e.pointerId); D.pointer = e.pointerId; D.sel = null;
+  e.preventDefault(); dc.setPointerCapture(e.pointerId); D.pointer = e.pointerId; D.sel = null; D.curAt = Date.now();
   D.cur = {tool: D.tool, color: D.color, size: D.size, pts: [dPt(e)]}; dShow();
 });
 dc.addEventListener('pointermove', e => {
@@ -1907,11 +1992,12 @@ dc.addEventListener('pointermove', e => {
 });
 const dEnd = e => {
   if (e.pointerId !== D.pointer) return; D.pointer = null;
-  if (D.cur) { const st = D.cur; D.cur = null; dChange([...D.strokes, st]); dStroke(D.done.getContext('2d'), st); dShow(); }
+  if (D.cur) { const st = D.cur; D.cur = null; st.pts = st.pts.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]); dChange([...D.strokes, st]); dStroke(D.done.getContext('2d'), st); dShow(); }
 };
 dc.addEventListener('pointerup', dEnd); dc.addEventListener('pointercancel', e => { if (e.pointerId === D.pointer) { D.pointer = null; D.cur = null; dShow(); } });
 dc.addEventListener('click', e => {
   if (D.tool !== 'text') return;
+  if (Date.now() - D.gestureEnd < 450) return;              /* the end of a pinch, not a tap */
   if (D.typing) { dFinishTyping(); return; }               /* a tap elsewhere finishes the word */
   if (Date.now() - D.blurAt < 400) return;                 /* that tap just closed the keyboard */
   const p = dPt(e), hit = dHitText(p);
@@ -1921,7 +2007,7 @@ dc.addEventListener('click', e => {
 });
 /* moving and resizing a selected word */
 dSel.addEventListener('pointerdown', e => {
-  if (e.target.closest('button') || D.sel == null) return;
+  if (e.target.closest('button') || D.sel == null || D.gesture) return;
   e.preventDefault(); dSel.setPointerCapture(e.pointerId);
   const st = D.strokes[D.sel], b = tBox(st);
   D.drag = {id: e.pointerId, mode: e.target.closest('.dhandle') ? 'size' : 'move', p0: dPt(e), st0: st, w0: b.w, moved: false, before: D.strokes};
@@ -1937,7 +2023,7 @@ dSel.addEventListener('pointermove', e => {
 });
 const dDragEnd = e => {
   const g = D.drag; if (!g || e.pointerId !== g.id) return; D.drag = null;
-  if (g.moved) { D.past.push(g.before); D.future = []; dShow(); }
+  if (g.moved) { D.strokes = D.strokes.map((s, i) => i === D.sel ? dInside(s) : s); D.past.push(g.before); D.future = []; dRedraw(); }
   else D.tapSel = Date.now();
 };
 dSel.addEventListener('pointerup', dDragEnd); dSel.addEventListener('pointercancel', dDragEnd);
@@ -1977,9 +2063,13 @@ byId('dDone').onclick = async () => {
   if (D.typing) dFinishTyping(); D.sel = null; dRedraw(); const s = shot();
   if (!D.past.length) return closeDrawing(); /* nothing changed: nothing to save */
   const blob = await new Promise(r => D.done.toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
-  const key = D.key || 'Drawing ' + (drawKeys(s).length + 1);
+  const key = D.key || 'Drawing ' + (drawKeys(s).length + 1), old = s.drawData?.[key];
+  let base = old ? old.base || null : null;
+  if (D.legacy && s.photos[key]) { try { base = await toDataUrl(s.photos[key]); } catch { base = null; } } /* the old picture becomes the background */
   pushUndo(D.key ? 'editing ' + key.toLowerCase() : 'adding a drawing');
-  s.photos[key] = blob; delete s.photoCarried[key]; s.updated = Date.now(); touchProject();
+  s.photos[key] = blob; delete s.photoCarried[key];
+  s.drawData = {...(s.drawData || {}), [key]: {W: D.W, H: D.H, strokes: D.strokes, base}}; /* keeps every word editable later */
+  s.updated = Date.now(); touchProject();
   closeDrawing(); renderDrawings(s); updateLegend(); save();
   const tile = form.querySelector('.photo[data-name="' + key + '"]'); if (tile) { tile.scrollIntoView({block: 'center'}); flash([tile]); }
   status.textContent = (D.key ? key + ' saved.' : 'Drawing added.') + ' It prints on an extra page after this sheet.';
@@ -1988,7 +2078,50 @@ byId('addDrawing').onclick = () => openDrawing(null);
 form.addEventListener('click', e => { const d = e.target.closest('.dedit'); if (d) { e.preventDefault(); openDrawing(d.closest('.photo').dataset.name); } });
 window.addEventListener('resize', () => { if (!drawEl.hidden) { dFit(); dPlaceTyping(); dPlaceSel(); } });
 /* the drawing refits whenever its space changes: the keyboard, rotating the phone */
-if (window.ResizeObserver) new ResizeObserver(() => { if (!drawEl.hidden && D.W) { dFit(); dPlaceTyping(); dPlaceSel(); } }).observe(byId('dStage'));
+if (window.ResizeObserver) new ResizeObserver(() => { if (!drawEl.hidden && D.W) { dFit(); if (D.typing) dEnsureVisible(D.typing.x, D.typing.y); } }).observe(byId('dStage'));
+/* ---- pinch to zoom, two fingers to move around; one finger always draws ---- */
+const dTouches = new Map();
+const dStagePt = e => { const r = dStageEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function dGestureStart() {
+  if (D.cur) { /* the first finger had started a line: keep a real one, drop a stray dot */
+    const st = D.cur; D.cur = null;
+    if (Date.now() - (D.curAt || 0) > 350 && st.pts.length > 6) dChange([...D.strokes, st]);
+    D.pointer = null; dRedraw();
+  }
+  if (D.drag) { if (D.drag.moved) D.strokes = D.drag.before; D.drag = null; dRedraw(); }
+  const [a, b] = [...dTouches.values()].slice(-2), V = D.view, k = D.r0 * V.z, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  D.gesture = {ids: [...dTouches.keys()].slice(-2), d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z0: V.z, pinch: false, c: [(m[0] - V.x) / k, (m[1] - V.y) / k]};
+}
+function dGestureMove() {
+  const g = D.gesture, a = dTouches.get(g.ids[0]), b = dTouches.get(g.ids[1]); if (!a || !b) return;
+  const V = D.view, d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  if (!g.pinch && Math.abs(d / g.d0 - 1) > .12) { /* fingers spread or closed: zoom from here; otherwise the zoom stays put */
+    g.pinch = true; g.d0 = d; g.z0 = V.z; const k = D.r0 * V.z; g.c = [(m[0] - V.x) / k, (m[1] - V.y) / k];
+  }
+  if (g.pinch) V.z = Math.max(1, Math.min(6, g.z0 * d / g.d0));
+  const k = D.r0 * V.z; V.x = m[0] - g.c[0] * k; V.y = m[1] - g.c[1] * k; dApplyView();
+}
+dStageEl.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || e.target.closest('.dsize, .dzoom, .dselbar')) return;
+  dTouches.set(e.pointerId, dStagePt(e));
+  if (dTouches.size >= 2 && !D.gesture) { dGestureStart(); e.stopPropagation(); e.preventDefault(); }
+}, true);
+window.addEventListener('pointermove', e => {
+  if (!dTouches.has(e.pointerId)) return;
+  dTouches.set(e.pointerId, dStagePt(e)); if (D.gesture) dGestureMove();
+}, true);
+const dTouchEnd = e => {
+  if (!dTouches.delete(e.pointerId)) return;
+  if (D.gesture && D.gesture.ids.includes(e.pointerId)) { D.gesture = null; D.gestureEnd = Date.now(); }
+};
+window.addEventListener('pointerup', dTouchEnd, true); window.addEventListener('pointercancel', dTouchEnd, true);
+drawEl.addEventListener('gesturestart', e => e.preventDefault()); /* iPhone: no page zoom while drawing */
+dStageEl.addEventListener('wheel', e => { /* trackpad / mouse: pinch or ⌘-scroll zooms, scrolling moves around */
+  e.preventDefault(); const [mx, my] = dStagePt(e);
+  if (e.ctrlKey || e.metaKey) dZoomAt(D.view.z * Math.exp(-e.deltaY * .01), mx, my);
+  else if (D.view.z > 1) { D.view.x -= e.deltaX; D.view.y -= e.deltaY; dApplyView(); }
+}, {passive: false});
+byId('dZoom').onclick = () => { D.view.z = 1; dApplyView(); };
 /* While drawing, ⌘Z / ⇧⌘Z undo strokes, not the notes */
 window.addEventListener('keydown', e => {
   if (drawEl.hidden || e.target === dTextBox) return;
@@ -2053,7 +2186,7 @@ form.addEventListener('click', e => {
   tile.classList.remove('asking');
   if (rm.classList.contains('rmno')) return;
   const name = tile.dataset.name, s = shot(); pushUndo(isDrawing(name) ? 'removing a drawing' : 'removing a photo');
-  delete s.photos[name]; delete s.photoCarried[name]; s.updated = Date.now(); touchProject();
+  delete s.photos[name]; delete s.photoCarried[name]; if (s.drawData?.[name]) { s.drawData = {...s.drawData}; delete s.drawData[name]; } s.updated = Date.now(); touchProject();
   if (isExtra(name)) { renumberExtras(s); renderExtras(s); } else if (isDrawing(name)) { renumberDrawings(s); renderDrawings(s); } else setPhoto(name, null);
   updateLegend(); save();
 });
@@ -2092,6 +2225,7 @@ byId('carry').onclick = () => {
     n.values[k] = v; n.carried[k] = true;
   }
   for (const [k, f] of Object.entries(s.photos)) { if (f) { n.photos[k] = f; n.photoCarried[k] = true; } }
+  n.drawData = {...(s.drawData || {})};
   n.bcam = !!s.bcam; n.cams = camCount(s); n.camNames = {...(s.camNames || {})}; n.camColors = {...(s.camColors || {})};
   const from = cur + 1;
   addShot(n); touchProject(); /* new shots always go at the end of the day */
@@ -2727,7 +2861,7 @@ byId('backup').onclick = async () => {
         if (!seen.has(f)) { const id = 'p' + seen.size; seen.set(f, id); assets[id] = await toDataUrl(f); } /* carried photos are stored once */
         photos[k] = 'asset:' + seen.get(f);
       }
-      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, camColors:s.camColors || {}, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
+      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, camColors:s.camColors || {}, drawData:s.drawData || {}, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
     }
     const json = JSON.stringify({app:'vfx-shot-notes', format:3, exported:new Date().toISOString(), projects:lib.projects, shots:out, assets});
     const r = await saveFile(new Blob([json], {type:'application/json'}), 'VFX_Shot_Notes_backup_' + stamp() + '_' + lib.projects.length + '-projects.json', 'application/json');
@@ -2751,7 +2885,7 @@ byId('restoreFile').addEventListener('change', async e => {
       ? (assetBlobs[v] || (assetBlobs[v] = fromDataUrl((d.assets || {})[v.slice(6)])))
       : fromDataUrl(v);
     const list = d.shots.map(s => ({id: s.id || newId(), projectId: s.projectId || null, created: s.created || Date.now(), updated: s.updated || s.created || Date.now(),
-      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0, camNames: s.camNames || {}, camColors: s.camColors || {},
+      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0, camNames: s.camNames || {}, camColors: s.camColors || {}, drawData: s.drawData || {},
       photos: Object.fromEntries(Object.entries(s.photos || {}).map(([k, v]) => [k, toBlob(v)]))}));
     incoming = {projects: [], shots: []};
     if (Array.isArray(d.projects) && d.projects.length) { incoming.projects = d.projects.map(p => ({...p})); incoming.shots = list; }

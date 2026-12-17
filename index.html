@@ -444,6 +444,11 @@ body.levelmode .undogroup,body.levelmode #kb,body.levelmode #updateBar{display:n
   #level #lvStart{grid-area:hint}
 }
 /* ===== v47: level, numbers first ===== */
+/* v48: Hold reading = big red circle under the number (turns with it) */
+.lvheroin .lvhold{margin-top:12px;width:78px;height:78px;min-height:0;padding:0;border-radius:50%;border:4px solid #fff;background:#d0312d;color:#fff;
+  font:800 15px var(--sans);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 0 2px #d0312d,0 8px 20px -6px rgba(160,20,20,.6);display:grid;place-items:center}
+.lvheroin .lvhold:active{transform:scale(.94)}
+.lvheroin .lvhold[aria-pressed="true"]{background:#fff;color:#d0312d;font-size:13px}
 .lvhero{flex:1 1 auto;min-height:180px;width:100%;max-width:520px;display:grid;place-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .lvheroin{display:grid;justify-items:center;line-height:1;transition:transform .25s}
 .lvheroin small{font:800 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -730,7 +735,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 47 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 48 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -744,7 +749,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 47</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 48</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1601,11 +1606,11 @@ lvEl.innerHTML =
     '<span class="seg lvmode" role="group" aria-label="How the phone sits"><button type="button" data-lvmode="handle" aria-pressed="true">Along the handle</button><button type="button" data-lvmode="back" aria-pressed="false">Upright on back</button></span>' +
     '<p class="lvhint" id="lvHint"></p>' +
     '<button type="button" id="lvStart" class="primary" hidden>Start level</button>' +
-    '<div class="lvhero" id="lvHero"><div class="lvheroin" id="lvBig"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span></div></div>' +
+    '<div class="lvhero" id="lvHero"><div class="lvheroin" id="lvBig"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span><button type="button" id="lvFreeze" class="lvhold" aria-pressed="false">Hold</button></div></div>' +
     '<div class="lvread"><div class="lvmini"><div class="lvdial" aria-hidden="true"><span class="lvring"></span><span class="lvbubble" id="lvBubble"></span></div></div>' +
       '<div><small>Dutch</small><b id="lvRoll">–</b><span id="lvRollDir">&nbsp;</span></div>' +
       '<div><small>Heading</small><b id="lvHead">–</b><span id="lvHeadDir">&nbsp;</span></div></div>' +
-    '<div class="lvopts"><button type="button" id="lvFreeze">Hold reading</button><button type="button" id="lvAddDutch" aria-pressed="false">+ Dutch</button><button type="button" id="lvAddHead" aria-pressed="false">+ Heading</button></div>' +
+    '<div class="lvopts"><button type="button" id="lvAddDutch" aria-pressed="false">+ Dutch</button><button type="button" id="lvAddHead" aria-pressed="false">+ Heading</button></div>' +
     '<p class="lvhint">Fills the box with: <span class="lvwill" id="lvWill">–</span></p>' +
   '</div>';
 document.body.appendChild(lvEl);
@@ -1647,7 +1652,7 @@ const v3 = {dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b
 function lvFitHero() {
   const hero = byId('lvHero'), side = Math.abs(LV.rot) % 180 === 90;
   const W = hero.clientWidth, H = hero.clientHeight; if (!W || !H) return;
-  const along = (side ? H : W) * .9, across = (side ? W : H) * .9, n = Math.max(4, byId('lvTilt').textContent.length);
+  const along = (side ? H : W) * .9, across = (side ? W : H) * .9 - 96, /* room for the Hold button */ n = Math.max(4, byId('lvTilt').textContent.length);
   const f = Math.max(28, Math.min(150, along / (n * .62), across / 1.75));
   byId('lvTilt').style.fontSize = f + 'px'; byId('lvTiltDir').style.fontSize = Math.max(14, f * .3) + 'px';
 }
@@ -1692,7 +1697,7 @@ async function lvStart() {
 function openLevel(box) {
   const s = shot(), i = CAMS.findIndex(([, kp]) => kp + 'Tilt' === box.name);
   LV.box = box; LV.frozen = false; LV.have = false; LV.heading = null;
-  lvEl.classList.remove('frozen'); byId('lvFreeze').textContent = 'Hold reading';
+  lvEl.classList.remove('frozen'); byId('lvFreeze').textContent = 'Hold'; byId('lvFreeze').setAttribute('aria-pressed', 'false');
   byId('lvTitle').textContent = 'Level · ' + camLabel(s, Math.max(0, i)) + ' cam';
   lvEl.querySelectorAll('[data-lvmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lvmode === LV.mode));
   byId('lvAddDutch').setAttribute('aria-pressed', LV.addDutch); byId('lvAddHead').setAttribute('aria-pressed', LV.addHeading);
@@ -1714,7 +1719,7 @@ lvEl.addEventListener('click', e => {
   const m = e.target.closest('[data-lvmode]');
   if (m) { LV.mode = m.dataset.lvmode; LV.have = false; try { localStorage.setItem('vfx-level-mode', LV.mode); } catch {} lvEl.querySelectorAll('[data-lvmode]').forEach(b => b.setAttribute('aria-pressed', b === m)); byId('lvHint').textContent = LV_HINT[LV.mode]; lvShow(); }
 });
-byId('lvFreeze').onclick = () => { LV.frozen = !LV.frozen; lvEl.classList.toggle('frozen', LV.frozen); byId('lvFreeze').textContent = LV.frozen ? 'Release' : 'Hold reading'; };
+byId('lvFreeze').onclick = () => { LV.frozen = !LV.frozen; lvEl.classList.toggle('frozen', LV.frozen); byId('lvFreeze').textContent = LV.frozen ? 'Release' : 'Hold'; byId('lvFreeze').setAttribute('aria-pressed', LV.frozen); };
 byId('lvAddDutch').onclick = () => { LV.addDutch = !LV.addDutch; byId('lvAddDutch').setAttribute('aria-pressed', LV.addDutch); lvShow(); };
 byId('lvAddHead').onclick = () => { LV.addHeading = !LV.addHeading; byId('lvAddHead').setAttribute('aria-pressed', LV.addHeading); lvShow(); };
 /* Press and hold (half a second, without sliding) on a Tilt box opens the level */

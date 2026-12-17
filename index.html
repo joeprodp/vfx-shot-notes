@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VFX Shot Notes</title>
 <meta name="description" content="On-set VFX shot notes: one page per setup, carry-forward, searchable shot directory, PDF export.">
-<meta name="theme-color" content="#2b4566">
+<meta name="theme-color" content="#0b2447">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shot Notes">
@@ -16,21 +16,22 @@
 <style>
 /* Layout: one US Legal portrait sheet (8.5 x 14 in) per shot setup, following the Notability template: form sections stacked on top, 2 x 2 photo references below */
 :root{
-  --bg:#dfe5ea; --sheet:#ffffff; --fg:#17232c; --title:#2b4566; --muted:#4f6474;
-  --field:#eef2f5; --field-focus:#ffffff; --line:#a9b7c2; --rule:#7f93a4; --accent:#1f6f9a; --warn:#a4471a;
-  --carried:#4a5fc1; --carried-field:#eceffb;
+  --bg:#e8eef6; --sheet:#ffffff; --fg:#0f1b2d; --title:#0f2f63; --muted:#5b6b80;
+  --field:#f2f6fb; --field-focus:#ffffff; --line:#c8d4e3; --rule:#dbe3ee; --accent:#1d5fd1; --warn:#c2410c;
+  --carried:#4b55c9; --carried-field:#eef0fd;
+  --accent-strong:#164bb0; --btn:#1d5fd1; --bar1:#123a7a; --bar2:#0b2447; --bar-accent:#1d5fd1; --glow:rgba(29,95,209,.16); --card-edge:rgba(15,47,99,.07);
   --cam-a:#c8372d; --cam-b:#2a6fc4; --cam-c:#23874f; --cam-d:#7d4bc0;
   --sans:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0d1317; --sheet:#151d23; --fg:#dde6ec; --title:#a9c4e2; --muted:#93a7b5;
-  --field:#1d2930; --field-focus:#24343d; --line:#3a4d59; --rule:#56707f; --accent:#5ab6e0; --warn:#e48a5c;
-  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; --cam-d:#c39bff; color-scheme:dark}}
+  --bg:#070d18; --sheet:#0f1828; --fg:#e3ebf7; --title:#bcd3ff; --muted:#8fa2bd;
+  --field:#16223a; --field-focus:#1c2b47; --line:#2a3b5a; --rule:#22324f; --accent:#5b9bff; --warn:#f08a5d;
+  --carried:#a5b1ff; --carried-field:#1b2242; --accent-strong:#3b82f6; --btn:#2f6fe0; --bar1:#163f86; --bar2:#0a1a36; --bar-accent:#1d5fd1; --glow:rgba(59,130,246,.2); --card-edge:rgba(120,160,255,.1); --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; --cam-d:#c39bff; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0d1317; --sheet:#151d23; --fg:#dde6ec; --title:#a9c4e2; --muted:#93a7b5;
-  --field:#1d2930; --field-focus:#24343d; --line:#3a4d59; --rule:#56707f; --accent:#5ab6e0; --warn:#e48a5c;
-  --carried:#9eaeff; --carried-field:#1f2638; --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; --cam-d:#c39bff; color-scheme:dark}
+  --bg:#070d18; --sheet:#0f1828; --fg:#e3ebf7; --title:#bcd3ff; --muted:#8fa2bd;
+  --field:#16223a; --field-focus:#1c2b47; --line:#2a3b5a; --rule:#22324f; --accent:#5b9bff; --warn:#f08a5d;
+  --carried:#a5b1ff; --carried-field:#1b2242; --accent-strong:#3b82f6; --btn:#2f6fe0; --bar1:#163f86; --bar2:#0a1a36; --bar-accent:#1d5fd1; --glow:rgba(59,130,246,.2); --card-edge:rgba(120,160,255,.1); --cam-a:#ff7b70; --cam-b:#6fb1ff; --cam-c:#5fd394; --cam-d:#c39bff; color-scheme:dark}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
 img{max-width:100%}[hidden]{display:none!important}
@@ -222,7 +223,7 @@ mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;p
   .cg-l{font-size:10px;padding-right:4px}
 }
 /* Export: fixed sheet width, light palette, no controls */
-body.exporting{--sheet:#ffffff;--fg:#17232c;--title:#2b4566;--muted:#4f6474;--field:#eef2f5;--line:#a9b7c2;--rule:#7f93a4;--carried:#4a5fc1;--carried-field:#eceffb}
+body.exporting{--sheet:#ffffff;--fg:#0f1b2d;--title:#0f2f63;--muted:#5b6b80;--field:#f2f6fb;--line:#c8d4e3;--rule:#dbe3ee;--carried:#4b55c9;--carried-field:#eef0fd;--warn:#c2410c;--cam-a:#c8372d;--cam-b:#2a6fc4;--cam-c:#23874f;--cam-d:#7d4bc0}
 body.exporting main{width:816px;max-width:none;padding:24px 26px;border-radius:0}
 body.exporting .row{grid-template-columns:var(--cols)}
 body.exporting .photos{grid-template-columns:1fr 1fr}
@@ -312,6 +313,114 @@ body.exporting .undogroup{display:none}
 .rename{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rename input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:9px 12px;border-radius:4px}
 .dirsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+/* ===== Blue theme (v37): navy app bar, blue accents, rounded cards ===== */
+body{background:var(--bg);background-image:radial-gradient(1200px 420px at 50% -120px,var(--glow),transparent 70%);background-repeat:no-repeat;font-feature-settings:"ss01","cv11"}
+/* App bar: the shot controls sit on a navy card */
+.toolbar{background:linear-gradient(135deg,var(--bar1),var(--bar2));border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 10px 28px -12px rgba(8,26,60,.55),inset 0 1px 0 rgba(255,255,255,.08);gap:10px 14px}
+.toolbar .projname{color:#fff;font-size:19px;font-weight:700;letter-spacing:-.01em;padding:2px 2px 0}
+.toolbar button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:600}
+.toolbar button:hover{background:rgba(255,255,255,.16)}
+.toolbar button:active:not(:disabled){background:rgba(255,255,255,.24)}
+.toolbar .count{color:#fff}
+.toolbar button.tri{background:#fff;border-color:#fff;color:var(--bar-accent)}
+.toolbar button.tri:disabled{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.35)}
+.toolbar button.carry{background:#fff;border-color:#fff;color:var(--bar-accent)}
+.toolbar button.primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+.toolbar button.danger{background:#fff;border-color:#fff;color:var(--warn)}
+.toolbar .pdfmenu{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);border-radius:12px}
+.toolbar #confirm{color:#fff}
+.toolbar .menu button,.toolbar .menu button:hover{background:transparent;border:0;color:var(--fg);font-weight:500}
+.toolbar .menu button:hover{background:var(--field)}
+.toolbar .menu button.danger{color:var(--warn)}
+.menu{border-radius:14px;border-color:var(--line);box-shadow:0 16px 40px -10px rgba(8,26,60,.4)}
+.menu button{border-radius:8px}
+#status{color:var(--muted);padding:0 4px}
+
+/* Buttons */
+button,.restore{border-radius:10px;font-weight:600;transition:background-color .12s,box-shadow .12s,transform .08s}
+button{background:var(--sheet);border-color:var(--line);color:var(--fg)}
+button:hover{background:var(--field)}
+button.primary{background:var(--btn);border-color:var(--btn);color:#fff;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--btn) 70%,transparent)}
+button.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+button.danger{background:var(--sheet)}
+.restore{background:var(--sheet)}
+.linkbtn{border-radius:999px;padding:4px 11px}
+.linkbtn:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+/* Cards */
+main,#dir,#projects,#settings{border-radius:18px;box-shadow:0 1px 2px rgba(10,30,60,.06),0 12px 32px -14px rgba(10,30,60,.28);border:1px solid var(--card-edge)}
+/* Sheet header: a blue band with the title */
+.titlebar{background:linear-gradient(120deg,var(--bar2),var(--bar1) 55%,var(--accent));border:0;border-radius:12px;padding:14px 16px 12px;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.titlebar h1{color:#fff;font-weight:700;font-size:24px;letter-spacing:-.015em;line-height:1.15}
+.titlebar .sheetno{color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 10px;letter-spacing:.06em}
+.legend{margin-top:8px}
+/* Section headings: small caps with a blue tick */
+h2,h3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--title);margin:22px 0 6px;border:0;padding:0}
+h2::before,h3::before{content:"";flex:none;width:4px;height:15px;border-radius:2px;background:var(--accent)}
+h2:first-of-type{margin-top:16px}
+.sethead::before{display:none}
+.cap{color:var(--muted);font-weight:700;letter-spacing:.01em}
+/* Fields */
+.box{border-color:var(--line);background:var(--field)}
+.box:focus{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.cell>.box:only-of-type{border-radius:0}
+.row>.cell:first-child .box{border-top-left-radius:8px;border-bottom-left-radius:8px}
+.row>.cell:last-child .box{border-top-right-radius:8px;border-bottom-right-radius:8px}
+.row.wrap .cell .box,.log .box{border-radius:0!important}
+label.cell.row>.box{border-radius:8px}
+.photo{border-radius:12px;border:1.5px dashed var(--line);background:var(--field)}
+.photo.has{border-style:solid}
+.photo .ph{color:var(--accent);opacity:.8}
+.photo .rm{border-radius:999px;background:rgba(255,255,255,.92);color:#1a2433;border-color:transparent}
+.photo .tag{border-top-right-radius:8px}
+.campill{border-radius:999px;padding:2px 9px}
+.addextra{color:var(--accent)}
+
+/* Projects screen */
+.brand{display:flex;align-items:center;gap:12px;margin:-2px 0 16px}
+.brand svg{width:44px;height:44px;flex:none;border-radius:11px;box-shadow:0 6px 16px -6px rgba(8,30,80,.6)}
+.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--title)}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.dirhead{border-bottom:1px solid var(--rule)}
+.dirhead h1{font-weight:800;letter-spacing:-.02em;color:var(--title)}
+.sheetno{color:var(--accent)}
+.dirsub{color:var(--accent)}
+.search,.newproj input,.rename input,.movepanel select,.movepanel input{border-radius:12px;background:var(--field);border-color:var(--line)}
+.search:focus,.newproj input:focus{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.newproj button{border-radius:12px;white-space:nowrap}
+.pcard,.item{border-radius:14px;border-color:var(--line);background:var(--sheet);transition:background-color .12s,box-shadow .12s}
+.pcard{padding:14px 16px;position:relative;overflow:hidden}
+.pcard::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-52%);font:400 26px var(--sans);color:var(--line)}
+.p-count{margin-right:18px;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:999px;padding:4px 10px;align-self:center}
+.pcard:hover,.item:hover{background:var(--field)}
+.pcard.last,.item.current{box-shadow:inset 4px 0 0 var(--accent)}
+.thumb{border-radius:8px;border-color:var(--line)}
+.folder{border-radius:14px;overflow:hidden}
+.foldrow{border-radius:0}
+.foldhead .chev{color:var(--accent)}
+.fmeta{color:var(--accent)}
+.section-label{color:var(--accent);border-top-color:var(--rule)}
+.restoreask{border-radius:12px}
+#updateBar{border-radius:14px}
+
+/* Floating controls in the theme blue */
+.undobar{border-color:var(--accent);box-shadow:0 8px 22px -6px rgba(8,30,80,.45)}
+.undobar button+button{border-left-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+#kb{background:linear-gradient(135deg,var(--accent),var(--bar2));border-color:transparent;box-shadow:0 8px 22px -6px rgba(8,30,80,.55)}
+
+/* PDF export keeps the light blue look */
+body.exporting{--bar1:#123a7a;--bar2:#0b2447;--accent:#1d5fd1;--accent-strong:#164bb0;--card-edge:transparent}
+body.exporting main{box-shadow:none;border:0;border-radius:0}
+body.exporting .titlebar{background:#0f3270;border-radius:6px}
+body.exporting .box{border-radius:0!important}
+body.exporting .photo{border-radius:6px;border-style:solid}
+@media(max-width:640px){
+  .toolbar{border-radius:14px;padding:10px;margin-left:-4px;margin-right:-4px}
+  .titlebar{padding:12px 12px 11px}
+  .titlebar h1{font-size:17px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .titlebar .sheetno{font-size:10.5px;padding:3px 8px;letter-spacing:.03em}
+  main,#dir,#projects,#settings{border-radius:16px}
+}
 </style>
 </head>
 <body>
@@ -359,6 +468,7 @@ body.exporting .undogroup{display:none}
 
 <!-- Projects: the top level -->
 <section id="projects" aria-label="Projects">
+  <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bf5"/><stop offset="1" stop-color="#0b2447"/></linearGradient></defs><rect width="512" height="512" rx="0" fill="url(#bg-g)"/><rect x="126" y="214" width="260" height="176" rx="22" fill="#fff"/><g transform="translate(126 196) rotate(-12)"><rect y="-46" width="262" height="46" rx="12" fill="#fff"/><path fill="#154db8" d="M20-46h24L20 0H-4zM66-46h24L66 0H42zM112-46h24l-24 46H88zM158-46h24l-24 46h-24zM204-46h24l-24 46h-24zM250-46h12v20l-10 26h-24z"/></g><circle cx="140" cy="200" r="9" fill="#fff"/><path d="M196 244h-30v30M316 244h30v30M196 360h-30v-30M316 360h30v-30M240 302h32M256 286v32" fill="none" stroke="#154db8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>VFX Shot Notes</b><small>On-set VFX notes</small></div></div>
   <div class="dirhead"><h1>Projects</h1><span id="projCount" class="sheetno"></span></div>
   <p id="projHint" class="libnote" style="margin-top:8px"></p>
   <form id="newProj" class="newproj" autocomplete="off">
@@ -382,7 +492,7 @@ body.exporting .undogroup{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 36 · updated Dec 8, 2026</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 37 · updated Dec 17, 2026</p>
 </section>
 
 <!-- One project's directory of shots -->

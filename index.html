@@ -93,11 +93,10 @@ body.exporting #kb{display:none}
 /* A and B always; C and D appear when added (or when they hold values) */
 .camgrid{--lw:minmax(96px,150px)}
 /* More than four cameras: the grid and the take log scroll sideways, labels stay put */
-#camera,#takes{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#camera,#takes{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .camgrid.many{grid-template-columns:var(--lwm,130px) repeat(var(--n),minmax(104px,1fr));min-width:calc(var(--lwm,130px) + var(--n) * 104px)}
 .camgrid.many .cg-l,.camgrid.many .cg-h:first-child{position:sticky;left:0;z-index:3;background:var(--sheet)}
-.log.many>.row>.cell:first-child,.log.many>.head>.cap:first-child{position:sticky;left:0;z-index:3;background:var(--sheet)}
-.log.many>.row{min-width:calc(56px + var(--n) * 86px + 240px)}
+.log.many .row{min-width:calc(56px + var(--n) * 86px + 240px)}
 .camnote{margin:2px 0 6px;font-size:12px;color:var(--muted);font-style:italic}
 .camnote b{color:var(--accent);font-style:normal}
 .cammore{display:inline-flex;gap:6px}
@@ -341,12 +340,19 @@ body.exporting .undogroup{display:none}
 /* ===== v42 ===== */
 @media(max-width:640px){.log .box{font-size:15px;padding-left:6px;padding-right:6px}}
 /* The take log scrolls inside its own box once it's taller than about six takes; headings stay on top */
-#takes{max-height:320px;overflow:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
-#takes .head{position:sticky;top:0;z-index:4;background:var(--sheet)}
-#takes .head>.cap:first-child{z-index:5}
+/* One direction per box, so a swipe never drifts diagonally:
+   #takes scrolls only sideways (headings ride along); .logbody inside it scrolls only up and down */
+#takes{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;border-bottom:1px solid var(--line)}
+#takes .logbody{width:100%;max-height:280px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+/* With many cameras the Take column stays in view while the log slides sideways */
+#takes.many .logbody{width:calc(56px + var(--n) * 86px + 240px)}
+.log.many .row>.cell:first-child,.log.many .head>.cap:first-child{position:relative;z-index:3;background:var(--sheet);transform:translateX(var(--sx,0px));will-change:transform}
+.log.many .row>.cell:first-child .box{background:var(--field)}
 .logfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
 .logfoot .libnote{font-size:12px}
-body.exporting #takes{max-height:none;overflow:visible;border-bottom:0}
+body.exporting #takes{overflow:visible;border-bottom:0}
+body.exporting #takes .logbody{max-height:none;overflow:visible;width:auto}
+body.exporting .log .row>.cell:first-child,body.exporting .log .head>.cap:first-child{transform:none}
 body.exporting .logfoot{display:none}
 body:not(.exporting) .takenote{display:none}
 
@@ -436,8 +442,7 @@ body.drawingmode .undogroup,body.drawingmode #kb,body.drawingmode #updateBar{dis
 body.camsonly #shot>*:not(.camsec),body.camsonly .legend{display:none!important}
 body.camsonly .cammore,body.camsonly .camnote{display:none!important}
 body.camsonly .log .row>.cell:last-child,body.camsonly .log .head>.cap:last-child{display:none}
-body.exporting .camgrid.many,body.exporting .log.many>.row>.cell:first-child,.log.many>.head>.cap:first-child{position:sticky;left:0;z-index:3;background:var(--sheet)}
-.log.many>.row{min-width:0}
+body.exporting .camgrid.many,body.exporting .log .row{min-width:0}
 body.exporting #camera,body.exporting #takes{overflow:visible}
 body:not(.exporting) .camnote.pdfonly{display:none}
 body.exporting .camnote.screenonly{display:none}
@@ -642,7 +647,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 44 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 45 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -656,7 +661,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 44</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 45</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -814,7 +819,7 @@ const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
     }).join('') + '</div>';
 byId('takes').innerHTML =
   '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
-  Array.from({length:TAKE_ROWS}, (_, i) => takeRowHtml(i)).join('');
+  '<div class="logbody" id="takeBody">' + Array.from({length:TAKE_ROWS}, (_, i) => takeRowHtml(i)).join('') + '</div>';
 byId('acq').innerHTML =
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Clean plate','Clean plate'],['Color chart','Color chart'],['HDRI / 360°','HDRI']]) +
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Element passes','Element passes'],['Scan / photogrammetry','Scan'],['Ref stills / video','Ref stills']]);
@@ -1163,7 +1168,7 @@ const takeRowCount = s => { const u = takesUsed(s); return Math.min(MAX_TAKES, M
 let takeRowsShown = TAKE_ROWS;
 function ensureTakeRows(n) {
   const have = byId('takes').querySelectorAll('.row[data-row]').length; if (n <= have) return;
-  byId('takes').insertAdjacentHTML('beforeend', Array.from({length: n - have}, (_, k) => takeRowHtml(have + k)).join(''));
+  byId('takeBody').insertAdjacentHTML('beforeend', Array.from({length: n - have}, (_, k) => takeRowHtml(have + k)).join(''));
   boxes = [...form.querySelectorAll('.box')];
   boxes.forEach(b => { if (b.hasAttribute('inputmode') && b.dataset.num === undefined) { b.dataset.num = ''; b.inputMode = 'decimal'; } });
 }
@@ -1176,6 +1181,8 @@ function showTakes(s, n = takeRowCount(s)) {
   const note = byId('takeNote'); note.hidden = !(exp && last > TAKE_ROWS);
   if (!note.hidden) note.innerHTML = '<b>Takes ' + (TAKE_ROWS + 1) + '–' + last + '</b> continue in the take log at the end of this shot’s pages.';
 }
+/* Keep the Take column in view while the log slides sideways */
+byId('takes').addEventListener('scroll', () => byId('takes').style.setProperty('--sx', byId('takes').scrollLeft + 'px'), {passive: true});
 /* Typing in the last row opens a fresh one under it, so there's always a row ready */
 form.addEventListener('input', ({target}) => {
   if (target.dataset?.take === undefined || !target.value) return;

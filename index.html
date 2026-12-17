@@ -642,7 +642,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 43 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 44 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -656,7 +656,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 43</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 44</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1353,6 +1353,17 @@ async function exportSheet(indices, filename) {
   const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
   try {
     status.textContent = 'Building the spreadsheet…';
+    /* one cell style per camera colour: filled, bold, white or dark text like the app's camera tags */
+    const xlFills = [], xlXfs = [], xlStyles = new Map();
+    const camStyle = hex => {
+      hex = (hex || '#5b6b7f').toUpperCase();
+      if (!xlStyles.has(hex)) {
+        xlFills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + hex.slice(1) + '"/><bgColor indexed="64"/></patternFill></fill>');
+        xlXfs.push('<xf numFmtId="0" fontId="' + (camInk(hex) === '#fff' ? 6 : 7) + '" fillId="' + (3 + xlFills.length) + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>');
+        xlStyles.set(hex, 8 + xlXfs.length);
+      }
+      return xlStyles.get(hex);
+    };
     const list = indices.map(i => shots[i]).filter(Boolean), proj = project()?.name || 'VFX Shot Notes';
     const rows = [], merges = [], pics = [], ncol = XL_COLS.length, last = colName(ncol - 1);
     const cell = (ref, st, val) => val === undefined || val === null || val === '' ? '<c r="' + ref + '" s="' + st + '"/>' :
@@ -1387,7 +1398,8 @@ async function exportSheet(indices, filename) {
         const vals = [first ? (v('Scene') ? 'Sc ' + v('Scene') : '') : '', v(kp + 'Camera roll') || camLabel(s, i) + ' cam', first ? v('Shot') : '', '', first ? notes : '',
           v(kp + 'Lens'), v(kp + 'FPS'), v(kp + 'T-stop'), v(kp + 'Subject distance'), ht, v(kp + 'WB'), v(kp + 'Shutter'), v(kp + 'ISO'), first ? time : '', v(kp + 'Filters'), ''];
         const sty = [5, 5, 6, 5, 4, 5, 5, 5, 5, 5, 5, 5, 5, 7, 5, 5];
-        addRow(r => vals.map((x, c) => cell(colName(c) + r, sty[c], x)).join(''), each);
+        const camSty = camStyle(camColor(s, i));
+        addRow(r => vals.map((x, c) => cell(colName(c) + r, c === 1 ? camSty : sty[c], x)).join(''), each);
       });
       if (cams.length > 1) for (const c of [0, 2, 3, 4, 13]) merges.push(colName(c) + r0 + ':' + colName(c) + (r0 + cams.length - 1));
       if (thumb) pics.push({row: r0, ...thumb, px: picPx, pxH: picH});
@@ -1441,13 +1453,13 @@ async function exportSheet(indices, filename) {
       pics.forEach((p, j) => files.push(['xl/media/image' + (j + 1) + '.jpeg', p.data]));
     }
     /* Takes tab: one row per take, a clip column for every camera name used in this export */
-    const names = [];
+    const names = [], nameColor = {};
     for (const s of list) for (const r of takesUsed(s)) for (let i = 0; i < camCount(s); i++)
-      if ((s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim() && !names.includes(camLabel(s, i))) names.push(camLabel(s, i));
+      if ((s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim() && !names.includes(camLabel(s, i))) { names.push(camLabel(s, i)); nameColor[camLabel(s, i)] = camColor(s, i); }
     const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take', 8], ...names.map(n => [n + ' clip', 12]), ['Purpose / settings / issues', 60]];
     const trows = [], tl = colName(tcols.length - 1);
     const tAdd = (cells, ht) => { const r = trows.length + 1; trows.push('<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells(r) + '</row>'); };
-    tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, 2, h)).join(''), 30);
+    tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, c >= 4 && c < 4 + names.length ? camStyle(nameColor[names[c - 4]]) : 2, h)).join(''), 30);
     for (const s of list) {
       const v = k => (s.values[k] || '').trim(), dayList = list.filter(x => dayKey(x) === dayKey(s));
       const sd = dayList.map(x => (x.values['Shoot day'] || '').trim()).find(Boolean), dt = dayList.map(x => (x.values.Date || '').trim()).find(Boolean) || new Date(s.created).toLocaleDateString('en-US', {month:'2-digit', day:'2-digit', year:'2-digit'});
@@ -1471,6 +1483,11 @@ async function exportSheet(indices, filename) {
     files[2][1] = files[2][1].replace('</sheets>', '<sheet name="Takes" sheetId="2" r:id="rId3"/></sheets>')
       .replace('</definedNames>', '<definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Takes!$A$1:$' + tl + '$' + trows.length + '</definedName><definedName name="_xlnm.Print_Titles" localSheetId="1">Takes!$1:$1</definedName></definedNames>');
     files[3][1] = files[3][1].replace('</Relationships>', '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>');
+    files[4][1] = files[4][1]
+      .replace('<fonts count="6">', '<fonts count="8">')
+      .replace('</fonts>', '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF1A1A1A"/><name val="Arial"/></font></fonts>')
+      .replace('<fills count="4">', '<fills count="' + (4 + xlFills.length) + '">').replace('</fills>', xlFills.join('') + '</fills>')
+      .replace('<cellXfs count="9">', '<cellXfs count="' + (9 + xlXfs.length) + '">').replace('</cellXfs>', xlXfs.join('') + '</cellXfs>');
     const r = await deliver(zipStore(files), filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     status.textContent = r === 'shared' ? 'Spreadsheet sent.' : r === 'cancelled' ? 'Spreadsheet not sent.' :
       r === 'ready' ? 'Spreadsheet ready. Tap Share spreadsheet to send it to Numbers, Excel, Files or AirDrop.' : 'Spreadsheet saved to your downloads.';

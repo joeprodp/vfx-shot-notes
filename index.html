@@ -325,6 +325,19 @@ body.exporting .undogroup{display:none}
 .rename input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:9px 12px;border-radius:4px}
 .dirsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 
+/* ===== v43 ===== */
+/* Camera colours come from the shot (name or the user's pick), set inline as --c0; dark mode lightens them */
+[data-cam],[data-cam] .campill{--c:var(--c0,var(--accent))}
+[data-cam] .campill{color:var(--ct,#fff)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body:not(.exporting) :is([data-cam],[data-cam] .campill){--c:color-mix(in srgb,var(--c0,var(--accent)) 72%,#fff)}}
+:root[data-theme="dark"] body:not(.exporting) :is([data-cam],[data-cam] .campill){--c:color-mix(in srgb,var(--c0,var(--accent)) 72%,#fff)}
+.camcolors{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;margin-top:2px}
+.camcolors .cclabel{font:600 12px var(--sans);color:var(--muted);text-transform:none;letter-spacing:0}
+.camcolors button{width:30px;height:30px;min-height:0;min-width:0;padding:0;border-radius:50%;background:var(--sw);border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line)}
+.camcolors button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+.camcolors button.ccauto{width:auto;padding:0 10px;border-radius:999px;background:var(--field);border:1px solid var(--line);box-shadow:none;font:700 12px var(--sans);color:var(--fg);text-transform:none;letter-spacing:0}
+.camcolors button.ccauto[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:var(--btn)}
+
 /* ===== v42 ===== */
 @media(max-width:640px){.log .box{font-size:15px;padding-left:6px;padding-right:6px}}
 /* The take log scrolls inside its own box once it's taller than about six takes; headings stay on top */
@@ -629,7 +642,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 42 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 43 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -643,7 +656,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 42</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 43</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -710,7 +723,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <form id="shot" autocomplete="off">
   <h2>Shot details</h2>
   <div id="details"></div>
-  <h2 class="camtitle camsec">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ Add cam</button><span id="camName" class="camask camname" hidden><span id="camNameLbl">New camera</span><input id="camNameIn" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Camera name"><span class="camsuf">cam</span><button type="button" id="camNameOk" class="linkbtn">Add</button><button type="button" id="camNameNo" class="linkbtn">Cancel</button><span id="camNameMsg" class="camnamemsg"></span></span><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button><span id="camAsk" class="camask" hidden><span id="camAskMsg"></span><button type="button" id="camAskYes" class="linkbtn danger">Remove</button><button type="button" id="camAskNo" class="linkbtn">Keep</button></span></span></h2>
+  <h2 class="camtitle camsec">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ Add cam</button><span id="camName" class="camask camname" hidden><span id="camNameLbl">New camera</span><input id="camNameIn" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Camera name"><span class="camsuf">cam</span><button type="button" id="camNameOk" class="linkbtn">Add</button><button type="button" id="camNameNo" class="linkbtn">Cancel</button><span id="camNameMsg" class="camnamemsg"></span><span class="camcolors" id="camColors"></span></span><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button><span id="camAsk" class="camask" hidden><span id="camAskMsg"></span><button type="button" id="camAskYes" class="linkbtn danger">Remove</button><button type="button" id="camAskNo" class="linkbtn">Keep</button></span></span></h2>
   <p id="camNote" class="camnote camsec" hidden></p>
   <div id="camera" class="camsec"></div>
   <h2 class="camsec">Take and clip log</h2>
@@ -773,6 +786,13 @@ const CAMS = [...LETTERS].map((L, i) => [L, i ? L + ' ' : '', i ? 'f-' + L.toLow
 const camCls = i => 'cam-' + (i < 12 ? LETTERS[i] : 'EFGHIJKL'[(i - 12) % 8]).toLowerCase();
 /* A camera's name on this shot: the user's own (G, VA…) or its letter */
 const camLabel = (s, i) => (s?.camNames?.[i] || LETTERS[i]);
+/* Colours: the traditional A red, B blue, C yellow, D green go with the name; past that it's the user's pick */
+const CAM_TRAD = {A: '#d0312d', B: '#2a6fc4', C: '#e8b100', D: '#23874f'};
+const CAM_OTHERS = ['#7d4bc0', '#e8731c', '#0b8380', '#c0306f', '#8b5a2b', '#3f51b5', '#5c7a10', '#5b6b7f'];
+const CAM_SWATCHES = [['#d0312d','Red'],['#2a6fc4','Blue'],['#e8b100','Yellow'],['#23874f','Green'],['#7d4bc0','Purple'],['#e8731c','Orange'],['#0b8380','Teal'],['#c0306f','Pink'],['#8b5a2b','Brown'],['#5b6b7f','Grey']];
+const camDefaultColor = (name, i) => CAM_TRAD[name] || CAM_OTHERS[Math.max(0, i - 4) % CAM_OTHERS.length];
+const camColor = (s, i) => s?.camColors?.[i] || camDefaultColor(camLabel(s, i), i);
+const camInk = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 165 ? '#1a1a1a' : '#fff'; };
 const camRange = (s, a, b) => {
   const names = Array.from({length: b - a + 1}, (_, k) => camLabel(s, a + k));
   if (names.every((x, k) => x === LETTERS[a + k])) return a === b ? LETTERS[a] : LETTERS[a] + (b === a + 1 ? ' and ' : '–') + LETTERS[b];
@@ -901,7 +921,7 @@ const project = () => lib.projects.find(p => p.id === curProject);
 const projShots = id => lib.shots.filter(s => s.projectId === id).sort((a, b) => (a.created || 0) - (b.created || 0));
 /* ---------- Undo: snapshots of the library taken before each change (this session only) ---------- */
 const undoStack = [], redoStack = []; let lastTypeKey = '', lastTypeAt = 0;
-const copyShot = s => ({...s, camNames: {...(s.camNames || {})}, values: {...s.values}, carried: {...s.carried}, photos: {...s.photos}, photoCarried: {...s.photoCarried}});
+const copyShot = s => ({...s, camNames: {...(s.camNames || {})}, camColors: {...(s.camColors || {})}, values: {...s.values}, carried: {...s.carried}, photos: {...s.photos}, photoCarried: {...s.photoCarried}});
 const snap = label => ({label, projects: lib.projects.map(p => ({...p})), shots: lib.shots.map(copyShot), curProject, cur, curByProject: {...curByProject}});
 function pushUndo(label) {
   undoStack.push(snap(label)); redoStack.length = 0; /* a new change clears Redo */
@@ -1094,6 +1114,8 @@ function showCams(s) {
   byId('addCam').hidden = n >= MAXC;
   byId('rmCam').hidden = n <= 2; byId('rmCam').textContent = '− ' + camLabel(s, n - 1) + ' cam';
   for (let i = 0; i < MAXC; i++) {
+    const col = camColor(s, i), ink = camInk(col);
+    form.querySelectorAll('[data-cam="' + i + '"]').forEach(el => { if (el.style.getPropertyValue('--c0') !== col) { el.style.setProperty('--c0', col); el.style.setProperty('--ct', ink); } });
     const L = camLabel(s, i), g = form.querySelector('#camgrid .cg-h[data-cam="' + i + '"] .campill'), t = form.querySelector('#takes .head .cap[data-cam="' + i + '"] .campill');
     if (g.dataset.label !== L) { g.dataset.label = L; g.innerHTML = esc(L) + '<span class="pcam"> cam</span>'; g.setAttribute('aria-label', 'Rename ' + L + ' cam'); }
     t.innerHTML = esc(L) + '<span class="pw"> clip</span>';
@@ -1192,13 +1214,25 @@ let camNaming = null; /* {mode: 'add' | 'rename', i} while the name box is open 
 function openCamName(mode, i) {
   const s = shot(), n = camCount(s), used = new Set(Array.from({length: n}, (_, k) => camLabel(s, k).toUpperCase()));
   camNaming = {mode, i};
-  byId('camNameLbl').textContent = mode === 'add' ? 'New camera' : 'Rename ' + camLabel(s, i) + ' cam to';
+  byId('camNameLbl').textContent = mode === 'add' ? 'New camera' : camLabel(s, i) + ' cam: name';
   byId('camNameOk').textContent = mode === 'add' ? 'Add' : 'Save';
   byId('camNameIn').value = mode === 'add' ? ([...LETTERS].find(L => !used.has(L)) || '') : camLabel(s, i);
   byId('camNameMsg').textContent = '';
+  camNaming.color = mode === 'add' ? '' : (s.camColors?.[i] || '');
+  renderCamColors();
   byId('addCam').hidden = byId('rmCam').hidden = byId('camAsk').hidden = true; byId('camName').hidden = false;
   const inp = byId('camNameIn'); inp.focus(); inp.select();
 }
+function renderCamColors() {
+  if (!camNaming) return;
+  const s = shot(), i = camNaming.mode === 'add' ? camCount(s) : camNaming.i;
+  const name = byId('camNameIn').value.trim().toUpperCase(), auto = camDefaultColor(name || LETTERS[i], i);
+  byId('camColors').innerHTML = '<span class="cclabel">Colour</span><button type="button" class="ccauto" data-cc="" aria-pressed="' + !camNaming.color + '" title="' + (CAM_TRAD[name] ? 'Traditional ' + name + ' cam colour' : 'Default colour') + '" style="--sw:' + auto + '"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + auto + ';margin-right:5px;vertical-align:-1px"></span>Auto</button>' +
+    CAM_SWATCHES.map(([c, n]) => '<button type="button" data-cc="' + c + '" style="--sw:' + c + '" aria-label="' + n + '" aria-pressed="' + (camNaming.color === c) + '"></button>').join('');
+}
+byId('camColors').addEventListener('pointerdown', e => { if (e.target.closest('[data-cc]')) e.preventDefault(); }); /* keep the name box focused */
+byId('camColors').addEventListener('click', e => { const b = e.target.closest('[data-cc]'); if (!b || !camNaming) return; camNaming.color = b.dataset.cc; renderCamColors(); });
+byId('camNameIn').addEventListener('input', renderCamColors); /* Auto follows the name: type C and it's yellow */
 function closeCamName() { camNaming = null; byId('camName').hidden = true; hideCamAsk(); }
 function commitCamName() {
   if (!camNaming) return;
@@ -1207,17 +1241,20 @@ function commitCamName() {
   if (!name) { byId('camNameMsg').textContent = 'Type a name, like C, G or VA.'; return; }
   if (!/^[A-Z0-9]{1,4}$/.test(name)) { byId('camNameMsg').textContent = 'Use up to 4 letters or numbers.'; return; }
   for (let k = 0; k < n; k++) if (k !== i && camLabel(s, k).toUpperCase() === name) { byId('camNameMsg').textContent = name + ' cam is already on this shot.'; return; }
+  const color = camNaming.color || '', colorChanged = color !== (s.camColors?.[i] || '');
   if (camNaming.mode === 'add') {
     if (n >= MAXC) return closeCamName();
     pushUndo('adding ' + name + ' cam'); s.cams = n + 1;
   } else {
-    if (name === camLabel(s, i)) return closeCamName();
-    pushUndo('renaming ' + camLabel(s, i) + ' cam to ' + name);
+    if (name === camLabel(s, i) && !colorChanged) return closeCamName();
+    pushUndo(name === camLabel(s, i) ? 'changing ' + name + ' cam colour' : 'renaming ' + camLabel(s, i) + ' cam to ' + name);
   }
   s.camNames = {...(s.camNames || {})};
   if (name === LETTERS[i]) delete s.camNames[i]; else s.camNames[i] = name;
+  s.camColors = {...(s.camColors || {})};
+  if (color) s.camColors[i] = color; else delete s.camColors[i];
   s.updated = Date.now(); touchProject(); closeCamName(); showCams(s); save();
-  status.textContent = mode === 'add' ? name + ' cam added.' : 'Renamed to ' + name + ' cam.';
+  status.textContent = mode === 'add' ? name + ' cam added.' : name + ' cam saved.';
   const f = byId(CAMS[i][2] + 'camera-roll'); if (f) { f.focus({preventScroll: true}); f.scrollIntoView({block:'nearest', inline:'nearest'}); }
 }
 byId('addCam').onclick = () => openCamName('add');
@@ -1241,6 +1278,7 @@ byId('camAskYes').onclick = () => {
   pushUndo('removing ' + L + ' cam'); /* its boxes are cleared; Undo brings them back */
   for (const k of Object.keys(s.values)) if (camKeyOf(k, n - 1)) { delete s.values[k]; delete s.carried[k]; }
   if (s.camNames) { s.camNames = {...s.camNames}; delete s.camNames[n - 1]; }
+  if (s.camColors) { s.camColors = {...s.camColors}; delete s.camColors[n - 1]; }
   s.cams = n - 1; s.updated = Date.now(); touchProject(); render(); save();
   status.textContent = L + ' cam removed from this shot. Undo brings it back.';
 };
@@ -1730,7 +1768,7 @@ byId('carry').onclick = () => {
     n.values[k] = v; n.carried[k] = true;
   }
   for (const [k, f] of Object.entries(s.photos)) { if (f) { n.photos[k] = f; n.photoCarried[k] = true; } }
-  n.bcam = !!s.bcam; n.cams = camCount(s); n.camNames = {...(s.camNames || {})};
+  n.bcam = !!s.bcam; n.cams = camCount(s); n.camNames = {...(s.camNames || {})}; n.camColors = {...(s.camColors || {})};
   const from = cur + 1;
   addShot(n); touchProject(); /* new shots always go at the end of the day */
   go(shots.length - 1);
@@ -2016,7 +2054,7 @@ async function exportShots(indices, filename) {
       const toIn = px * r, x0 = (8.5 - w) / 2, t1 = form.querySelector('.photo[data-name="Photo 1"]').getBoundingClientRect(), t2 = form.querySelector('.photo[data-name="Photo 2"]').getBoundingClientRect();
       const tile = {w: t1.width * toIn, h: t1.height * toIn, gap: (t2.left - t1.right) * toIn, x: [x0 + (t1.left - base.left) * toIn, x0 + (t2.left - base.left) * toIn]};
       data.images.push({type:'sheet', shot:k});
-      data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
+      data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, camColors:s.camColors || {}, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
       if (extraKeys(s).length) { const names = await extraPages(pdf, s, cur, m, tile, 'extra' + k); pages++; names.forEach(name => data.images.push({type:'extra', shot:k, name})); }
       if (drawKeys(s).length) { const names = await drawingPages(pdf, s, cur, m, 'draw' + k); pages++; names.forEach(name => data.images.push({type:'drawing', shot:k, name})); }
       if (takesUsed(s).some(r => r > TAKE_ROWS)) { await takesPages(pdf, s, cur, m); pages++; }
@@ -2099,7 +2137,7 @@ byId('importPdf').addEventListener('change', async e => {
     for (let k = 0; k < got.data.shots.length; k++) {
       const src = got.data.shots[k];
       if (src.id && known.has(src.id)) { skipped++; continue; }
-      const s = {id: src.id || newId(), bcam: !!src.bcam, cams: src.cams || 0, camNames: src.camNames || {}, projectId: curProject, created: now(), updated: Date.now(), values: src.values || {}, carried: src.carried || {}, photoCarried: src.photoCarried || {}, photos: {}};
+      const s = {id: src.id || newId(), bcam: !!src.bcam, cams: src.cams || 0, camNames: src.camNames || {}, camColors: src.camColors || {}, projectId: curProject, created: now(), updated: Date.now(), values: src.values || {}, carried: src.carried || {}, photoCarried: src.photoCarried || {}, photos: {}};
       for (const [n, rect] of Object.entries(src.photoRects || {})) if (sheetImg[k]) { try { s.photos[n] = await cropTo(sheetImg[k], rect); } catch {} }
       for (const [n, b] of extraImg[k] || []) s.photos[n] = b;
       lib.shots.push(normalizePhotos(s)); added++;
@@ -2365,7 +2403,7 @@ byId('backup').onclick = async () => {
         if (!seen.has(f)) { const id = 'p' + seen.size; seen.set(f, id); assets[id] = await toDataUrl(f); } /* carried photos are stored once */
         photos[k] = 'asset:' + seen.get(f);
       }
-      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
+      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, camColors:s.camColors || {}, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
     }
     const json = JSON.stringify({app:'vfx-shot-notes', format:3, exported:new Date().toISOString(), projects:lib.projects, shots:out, assets});
     const r = await saveFile(new Blob([json], {type:'application/json'}), 'VFX_Shot_Notes_backup_' + stamp() + '_' + lib.projects.length + '-projects.json', 'application/json');
@@ -2389,7 +2427,7 @@ byId('restoreFile').addEventListener('change', async e => {
       ? (assetBlobs[v] || (assetBlobs[v] = fromDataUrl((d.assets || {})[v.slice(6)])))
       : fromDataUrl(v);
     const list = d.shots.map(s => ({id: s.id || newId(), projectId: s.projectId || null, created: s.created || Date.now(), updated: s.updated || s.created || Date.now(),
-      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0, camNames: s.camNames || {},
+      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0, camNames: s.camNames || {}, camColors: s.camColors || {},
       photos: Object.fromEntries(Object.entries(s.photos || {}).map(([k, v]) => [k, toBlob(v)]))}));
     incoming = {projects: [], shots: []};
     if (Array.isArray(d.projects) && d.projects.length) { incoming.projects = d.projects.map(p => ({...p})); incoming.shots = list; }

@@ -325,6 +325,27 @@ body.exporting .undogroup{display:none}
 .rename input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:9px 12px;border-radius:4px}
 .dirsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 
+/* ===== v40 ===== */
+/* Camera names: + Add cam asks for a name; tap a camera's label to rename it */
+button.campill{min-height:0;border:0;cursor:pointer;box-shadow:none;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+button.campill:hover{background:var(--c);filter:brightness(1.08)}
+button.camren::after{content:" ✎";font-weight:400;opacity:.8}
+body.exporting button.camren::after{content:""}
+.camname input{width:70px;min-height:34px;padding:4px 8px;border:1.5px solid var(--accent);border-radius:8px;background:var(--field-focus);color:var(--fg);font:700 16px var(--mono);text-transform:uppercase;text-align:center}
+.camname .camsuf{font:700 12px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.camnamemsg{flex-basis:100%;font-size:12px;color:var(--warn)}
+.camnamemsg:empty{display:none}
+@media(max-width:640px){
+  .camgrid .cg-h{padding:0 2px 3px;justify-content:center}
+  .camgrid .cg-h .campill{padding:2px 7px;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body:not(.exporting) .camgrid .pcam{display:none}
+}
+
+.pdfmenu .fmtseg{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+.toolbar .pdfmenu .fmtseg button{background:transparent;border:0;color:#fff;min-height:36px}
+.toolbar .pdfmenu .fmtseg button[aria-pressed="true"]{background:#fff;color:var(--bar-accent)}
+.pdfmenu{row-gap:6px}
+
 /* ===== v39 ===== */
 /* System settings: the gear on the Projects screen */
 .brand .gear{margin-left:auto;width:46px;height:46px;min-height:0;padding:0;border-radius:14px;display:grid;place-items:center;color:var(--title);background:var(--field);border:1px solid var(--line)}
@@ -533,6 +554,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="blank" type="button" title="New Blank: a new empty shot">New Blank</button>
     <span id="confirm" hidden><button id="confirmYes" class="danger" type="button">Delete this shot</button> <button id="confirmNo" type="button">Keep</button></span>
     <span id="pdfMenu" class="pdfmenu" hidden>
+      <span class="seg fmtseg" role="group" aria-label="Export format"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">Spreadsheet</button></span>
       <button id="pdfOne" class="primary" type="button">This shot</button>
       <button id="pdfDay" class="primary" type="button">This day</button>
       <button id="pdfAll" class="primary" type="button">Whole project</button>
@@ -541,7 +563,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="sharePdf" class="primary" type="button" hidden>Share PDF</button>
     <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions">☰</button>
       <span id="menu" class="menu" role="menu" hidden>
-        <button id="pdf" type="button" role="menuitem">Save PDF…</button>
+        <button id="pdf" type="button" role="menuitem">Export…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
@@ -583,7 +605,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 39 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 40 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -597,7 +619,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 39</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 40</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -664,7 +686,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <form id="shot" autocomplete="off">
   <h2>Shot details</h2>
   <div id="details"></div>
-  <h2 class="camtitle camsec">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ C cam</button><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button><span id="camAsk" class="camask" hidden><span id="camAskMsg"></span><button type="button" id="camAskYes" class="linkbtn danger">Remove</button><button type="button" id="camAskNo" class="linkbtn">Keep</button></span></span></h2>
+  <h2 class="camtitle camsec">Camera and lens <span class="cammore"><button type="button" id="addCam" class="linkbtn">+ Add cam</button><span id="camName" class="camask camname" hidden><span id="camNameLbl">New camera</span><input id="camNameIn" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Camera name"><span class="camsuf">cam</span><button type="button" id="camNameOk" class="linkbtn">Add</button><button type="button" id="camNameNo" class="linkbtn">Cancel</button><span id="camNameMsg" class="camnamemsg"></span></span><button type="button" id="rmCam" class="linkbtn" hidden>− C cam</button><span id="camAsk" class="camask" hidden><span id="camAskMsg"></span><button type="button" id="camAskYes" class="linkbtn danger">Remove</button><button type="button" id="camAskNo" class="linkbtn">Keep</button></span></span></h2>
   <p id="camNote" class="camnote camsec" hidden></p>
   <div id="camera" class="camsec"></div>
   <h2 class="camsec">Take and clip log</h2>
@@ -723,11 +745,17 @@ const SHARED_FIELDS = [['Resolution / mode','Resolution','decimal'],['Framing','
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', MAXC = LETTERS.length, PDF_CAMS = 4;
 const CAMS = [...LETTERS].map((L, i) => [L, i ? L + ' ' : '', i ? 'f-' + L.toLowerCase() + '-' : 'f-']);
 const camCls = i => 'cam-' + (i < 12 ? LETTERS[i] : 'EFGHIJKL'[(i - 12) % 8]).toLowerCase();
-const camRange = (a, b) => a === b ? LETTERS[a] : LETTERS[a] + (b === a + 1 ? ' and ' : '–') + LETTERS[b];
+/* A camera's name on this shot: the user's own (G, VA…) or its letter */
+const camLabel = (s, i) => (s?.camNames?.[i] || LETTERS[i]);
+const camRange = (s, a, b) => {
+  const names = Array.from({length: b - a + 1}, (_, k) => camLabel(s, a + k));
+  if (names.every((x, k) => x === LETTERS[a + k])) return a === b ? LETTERS[a] : LETTERS[a] + (b === a + 1 ? ' and ' : '–') + LETTERS[b];
+  return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+};
 const PLACEHOLDER = {'Camera roll': L => L + '001', 'Lens': () => 'mm'}; /* format hints, like ZoeLog's: never saved, never printed */
 const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
-  '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h ' + camCls(i) + '" data-cam="' + i + '"><span class="campill ' + camCls(i) + '">' + L + ' cam</span>' + '</span>').join('') +
+  '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h ' + camCls(i) + '" data-cam="' + i + '"><button type="button" class="campill camren ' + camCls(i) + '" data-ren="' + i + '" aria-label="Rename ' + L + ' cam">' + L + ' cam</button>' + '</span>').join('') +
   CAM_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
     CAMS.map(([L, kp, ip], i) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' ' + camCls(i) + (r === 0 ? ' toprow' : '') + '" data-cam="' + i, L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
   SHARED_FIELDS.map(([cap, name, mode]) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
@@ -847,7 +875,7 @@ const project = () => lib.projects.find(p => p.id === curProject);
 const projShots = id => lib.shots.filter(s => s.projectId === id).sort((a, b) => (a.created || 0) - (b.created || 0));
 /* ---------- Undo: snapshots of the library taken before each change (this session only) ---------- */
 const undoStack = [], redoStack = []; let lastTypeKey = '', lastTypeAt = 0;
-const copyShot = s => ({...s, values: {...s.values}, carried: {...s.carried}, photos: {...s.photos}, photoCarried: {...s.photoCarried}});
+const copyShot = s => ({...s, camNames: {...(s.camNames || {})}, values: {...s.values}, carried: {...s.carried}, photos: {...s.photos}, photoCarried: {...s.photoCarried}});
 const snap = label => ({label, projects: lib.projects.map(p => ({...p})), shots: lib.shots.map(copyShot), curProject, cur, curByProject: {...curByProject}});
 function pushUndo(label) {
   undoStack.push(snap(label)); redoStack.length = 0; /* a new change clears Redo */
@@ -1036,16 +1064,22 @@ function camView(from, to) {
 function showCams(s) {
   const n = camCount(s);
   camView(0, document.body.classList.contains('exporting') ? Math.min(n, PDF_CAMS) : n);
-  byId('addCam').hidden = n >= MAXC; byId('addCam').textContent = '+ ' + (LETTERS[n] || '') + ' cam';
-  byId('rmCam').hidden = n <= 2; byId('rmCam').textContent = '− ' + LETTERS[n - 1] + ' cam';
+  byId('addCam').hidden = n >= MAXC;
+  byId('rmCam').hidden = n <= 2; byId('rmCam').textContent = '− ' + camLabel(s, n - 1) + ' cam';
+  for (let i = 0; i < MAXC; i++) {
+    const L = camLabel(s, i), g = form.querySelector('#camgrid .cg-h[data-cam="' + i + '"] .campill'), t = form.querySelector('#takes .head .cap[data-cam="' + i + '"] .campill');
+    if (g.dataset.label !== L) { g.dataset.label = L; g.innerHTML = esc(L) + '<span class="pcam"> cam</span>'; g.setAttribute('aria-label', 'Rename ' + L + ' cam'); }
+    t.innerHTML = esc(L) + '<span class="pw"> clip</span>';
+    const roll = byId(CAMS[i][2] + 'camera-roll'); if (roll) roll.placeholder = L + '001';
+  }
   const note = byId('camNote'), over = n > PDF_CAMS;
   note.hidden = !over;
   if (over) {
     const exp = document.body.classList.contains('exporting');
     note.className = 'camnote camsec';
     const pagesN = Math.ceil(Math.ceil((n - PDF_CAMS) / PDF_CAMS) / 2), where = pagesN > 1 ? 'this shot’s last ' + pagesN + ' pages' : 'this shot’s last page';
-    note.innerHTML = exp ? '<b>' + camRange(PDF_CAMS, n - 1) + ' cam' + (n - PDF_CAMS > 1 ? 's' : '') + '</b> don’t fit on this page: they’re on ' + where + '.'
-      : n + ' cameras: swipe the grid and the take log sideways to see them all. In the PDF, ' + camRange(PDF_CAMS, n - 1) + ' cam' + (n - PDF_CAMS > 1 ? 's go' : ' goes') + ' on ' + where + '.';
+    note.innerHTML = exp ? '<b>' + camRange(s, PDF_CAMS, n - 1) + ' cam' + (n - PDF_CAMS > 1 ? 's' : '') + '</b> don’t fit on this page: they’re on ' + where + '.'
+      : n + ' cameras: swipe the grid and the take log sideways to see them all. In the PDF, ' + camRange(s, PDF_CAMS, n - 1) + ' cam' + (n - PDF_CAMS > 1 ? 's go' : ' goes') + ' on ' + where + '.';
   }
 }
 function renderExtras(s) {
@@ -1089,23 +1123,59 @@ function updateLegend() {
   byId('legend').hidden = !(Object.keys(s.carried).some(k => s.values[k]) || Object.keys(s.photoCarried).some(k => s.photos[k]));
 }
 
-byId('addCam').onclick = () => {
-  const s = shot(), n = camCount(s); if (n >= MAXC) return;
-  pushUndo('adding ' + LETTERS[n] + ' cam'); s.cams = n + 1; s.updated = Date.now(); touchProject(); showCams(s); save();
-  const f = byId('f-' + LETTERS[n].toLowerCase() + '-camera-roll'); f.focus(); f.scrollIntoView({block:'nearest', inline:'nearest'});
-};
-function hideCamAsk() { byId('camAsk').hidden = true; const n = camCount(shot() || {}); byId('rmCam').hidden = n <= 2; byId('addCam').hidden = n >= MAXC; }
+let camNaming = null; /* {mode: 'add' | 'rename', i} while the name box is open */
+function openCamName(mode, i) {
+  const s = shot(), n = camCount(s), used = new Set(Array.from({length: n}, (_, k) => camLabel(s, k).toUpperCase()));
+  camNaming = {mode, i};
+  byId('camNameLbl').textContent = mode === 'add' ? 'New camera' : 'Rename ' + camLabel(s, i) + ' cam to';
+  byId('camNameOk').textContent = mode === 'add' ? 'Add' : 'Save';
+  byId('camNameIn').value = mode === 'add' ? ([...LETTERS].find(L => !used.has(L)) || '') : camLabel(s, i);
+  byId('camNameMsg').textContent = '';
+  byId('addCam').hidden = byId('rmCam').hidden = byId('camAsk').hidden = true; byId('camName').hidden = false;
+  const inp = byId('camNameIn'); inp.focus(); inp.select();
+}
+function closeCamName() { camNaming = null; byId('camName').hidden = true; hideCamAsk(); }
+function commitCamName() {
+  if (!camNaming) return;
+  const s = shot(), n = camCount(s), name = byId('camNameIn').value.trim().toUpperCase().replace(/\s+/g, '');
+  const mode = camNaming.mode, i = mode === 'add' ? n : camNaming.i;
+  if (!name) { byId('camNameMsg').textContent = 'Type a name, like C, G or VA.'; return; }
+  if (!/^[A-Z0-9]{1,4}$/.test(name)) { byId('camNameMsg').textContent = 'Use up to 4 letters or numbers.'; return; }
+  for (let k = 0; k < n; k++) if (k !== i && camLabel(s, k).toUpperCase() === name) { byId('camNameMsg').textContent = name + ' cam is already on this shot.'; return; }
+  if (camNaming.mode === 'add') {
+    if (n >= MAXC) return closeCamName();
+    pushUndo('adding ' + name + ' cam'); s.cams = n + 1;
+  } else {
+    if (name === camLabel(s, i)) return closeCamName();
+    pushUndo('renaming ' + camLabel(s, i) + ' cam to ' + name);
+  }
+  s.camNames = {...(s.camNames || {})};
+  if (name === LETTERS[i]) delete s.camNames[i]; else s.camNames[i] = name;
+  s.updated = Date.now(); touchProject(); closeCamName(); showCams(s); save();
+  status.textContent = mode === 'add' ? name + ' cam added.' : 'Renamed to ' + name + ' cam.';
+  const f = byId(CAMS[i][2] + 'camera-roll'); if (f) { f.focus({preventScroll: true}); f.scrollIntoView({block:'nearest', inline:'nearest'}); }
+}
+byId('addCam').onclick = () => openCamName('add');
+byId('camNameOk').onclick = commitCamName;
+byId('camNameNo').onclick = closeCamName;
+byId('camNameIn').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commitCamName(); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeCamName(); }
+});
+form.addEventListener('click', e => { const b = e.target.closest('[data-ren]'); if (b) { e.preventDefault(); openCamName('rename', +b.dataset.ren); } });
+function hideCamAsk() { byId('camAsk').hidden = true; if (camNaming) { camNaming = null; byId('camName').hidden = true; } const n = camCount(shot() || {}); byId('rmCam').hidden = n <= 2; byId('addCam').hidden = n >= MAXC; }
 byId('rmCam').onclick = () => {
-  const s = shot(), n = camCount(s), L = LETTERS[n - 1]; if (n <= 2) return;
+  const s = shot(), n = camCount(s), L = camLabel(s, n - 1); if (n <= 2) return;
   const filled = Object.entries(s.values).filter(([k, v]) => camKeyOf(k, n - 1) && String(v).trim()).length;
   byId('camAskMsg').textContent = 'Remove ' + L + ' cam' + (filled ? ' and its ' + filled + (filled === 1 ? ' entry' : ' entries') : '') + '?';
   byId('rmCam').hidden = byId('addCam').hidden = true; byId('camAsk').hidden = false; byId('camAskNo').focus({preventScroll:true});
 };
 byId('camAskNo').onclick = hideCamAsk;
 byId('camAskYes').onclick = () => {
-  const s = shot(), n = camCount(s), L = LETTERS[n - 1]; byId('camAsk').hidden = true; if (n <= 2) return hideCamAsk();
+  const s = shot(), n = camCount(s), L = camLabel(s, n - 1); byId('camAsk').hidden = true; if (n <= 2) return hideCamAsk();
   pushUndo('removing ' + L + ' cam'); /* its boxes are cleared; Undo brings them back */
   for (const k of Object.keys(s.values)) if (camKeyOf(k, n - 1)) { delete s.values[k]; delete s.carried[k]; }
+  if (s.camNames) { s.camNames = {...s.camNames}; delete s.camNames[n - 1]; }
   s.cams = n - 1; s.updated = Date.now(); touchProject(); render(); save();
   status.textContent = L + ' cam removed from this shot. Undo brings it back.';
 };
@@ -1119,6 +1189,160 @@ function setTheme(t) {
 }
 document.querySelectorAll('.themeseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTheme(b.dataset.theme); }));
 setTheme(themeNow());
+
+/* ---------- Spreadsheet export: one row per camera, grouped by shoot day, like an on-set VFX log ---------- */
+const XL_COLS = [['Scene',10],['Camera',13],['Shot',11],['Set Ref',24],['VFX Notes',52],['Lens',16],['FPS',8],['T Stop',8],['Focus',11],
+  ['Camera Height',17],['WB',9],['Shutter',9],['ISO',9],['Time',10],['Filters',15],['LUT',14]];
+const xmlEsc = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName = i => String.fromCharCode(65 + i);
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zipStore(files) { /* a plain (stored) zip: xlsx files are zips; the photos inside are already compressed */
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  for (const [name, data0] of files) {
+    const data = typeof data0 === 'string' ? enc.encode(data0) : data0, nm = enc.encode(name), crc = crc32(data);
+    const head = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nm.length), ...u16(0)];
+    parts.push(new Uint8Array(head), nm, data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nm);
+    off += head.length + nm.length + data.length;
+  }
+  const cd = central.reduce((n, a) => n + a.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cd), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...central, end], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function thumbJpeg(blob, max = 480) {
+  const u = URL.createObjectURL(blob), im = new Image();
+  try {
+    im.src = u; await im.decode();
+    const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc);
+    const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+    return {data: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height};
+  } catch { return null; } finally { URL.revokeObjectURL(u); }
+}
+/* Everything that isn't a per-camera setting goes into VFX Notes, the way the log keeps it */
+function xlNotes(s) {
+  const v = k => (s.values[k] || '').trim(), out = [], n = camCount(s);
+  if (v('Shot description')) out.push(v('Shot description'));
+  if (v('Location')) out.push('Location: ' + v('Location'));
+  const takes = [];
+  for (let r = 1; r <= TAKE_ROWS; r++) {
+    const clips = CAMS.slice(0, n).map(([L, kp], i) => v(kp + 'Roll / clip ' + r) && camLabel(s, i) + ' ' + v(kp + 'Roll / clip ' + r)).filter(Boolean);
+    const line = [v('Take ' + r) && 'Tk ' + v('Take ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
+    if (line) takes.push(line);
+  }
+  if (takes.length) out.push(takes.join('\n'));
+  const acq = [['Clean plate','Clean plate'],['Color chart','Color chart'],['HDRI','HDRI'],['Element passes','Element passes'],['Scan','Scan / photogrammetry'],['Ref stills','Ref stills / video']]
+    .filter(([k]) => v(k)).map(([k, label]) => label + ': ' + v(k));
+  if (acq.length) out.push(acq.join('\n'));
+  const fmt = [v('Resolution'), v('Framing') && 'framed ' + v('Framing')].filter(Boolean).join(', ');
+  if (fmt) out.push(fmt);
+  if (v('notes')) out.push(v('notes'));
+  const pics = extraKeys(s).length + drawKeys(s).length;
+  if (pics) out.push('+ ' + pics + ' more photo' + (pics > 1 ? 's / drawings' : ' / drawing') + ' in the PDF');
+  return out.join('\n\n');
+}
+const xlLines = (t, width) => String(t || '').split('\n').reduce((n, p) => n + Math.max(1, Math.ceil(p.length / Math.max(4, width * 1.15))), 0);
+async function exportSheet(indices, filename) {
+  const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
+  try {
+    status.textContent = 'Building the spreadsheet…';
+    const list = indices.map(i => shots[i]).filter(Boolean), proj = project()?.name || 'VFX Shot Notes';
+    const rows = [], merges = [], pics = [], ncol = XL_COLS.length, last = colName(ncol - 1);
+    const cell = (ref, st, val) => val === undefined || val === null || val === '' ? '<c r="' + ref + '" s="' + st + '"/>' :
+      typeof val === 'number' ? '<c r="' + ref + '" s="' + st + '"><v>' + val + '</v></c>' :
+      '<c r="' + ref + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(val) + '</t></is></c>';
+    const addRow = (cells, ht) => { const r = rows.length + 1; rows.push('<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells(r) + '</row>'); return r; };
+    addRow(r => cell('A' + r, 1, proj + ' – On-Set VFX Log') + cell('H' + r, 8, 'Exported from VFX Shot Notes · ' + new Date().toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'})), 26);
+    merges.push('A1:G1', 'H1:' + last + '1');
+    addRow(r => XL_COLS.map(([h], c) => cell(colName(c) + r, 2, h)).join(''), 30);
+    let day = null;
+    for (const s of list) {
+      const v = k => (s.values[k] || '').trim(), dk = dayKey(s);
+      if (dk !== day) {
+        day = dk;
+        const sameDay = list.filter(x => dayKey(x) === dk), sd = sameDay.map(x => (x.values['Shoot day'] || '').trim()).find(Boolean);
+        const dt = sameDay.map(x => (x.values.Date || '').trim()).find(Boolean) || new Date(s.created).toLocaleDateString('en-US', {month:'2-digit', day:'2-digit', year:'2-digit'});
+        const r = addRow(rr => cell('A' + rr, 3, (sd ? 'Day ' + sd + ' – ' : '') + dt) + XL_COLS.slice(1).map((_, c) => cell(colName(c + 1) + rr, 3)).join(''), 22);
+        merges.push('A' + r + ':' + last + r);
+      } else addRow(r => '', 8); /* spacer between setups */
+      const cams = Array.from({length: camCount(s)}, (_, i) => i).filter(i => i === 0 || camHas(s, i));
+      const notes = xlNotes(s), notesLines = xlLines(notes, XL_COLS[4][1]);
+      const photoKey = [...PHOTO_NAMES, ...extraKeys(s), ...drawKeys(s)].find(k => s.photos[k]);
+      const thumb = photoKey ? await thumbJpeg(s.photos[photoKey]) : null;
+      const picPx = 168, picH = thumb ? Math.round(picPx * thumb.h / thumb.w) : 0;
+      const need = Math.max(notesLines * 13 + 10, thumb ? picH * .75 + 12 : 0, 30); /* points for the whole shot */
+      const each = Math.max(30, Math.ceil(need / cams.length)), t = new Date(s.created);
+      const time = (t.getHours() * 60 + t.getMinutes()) / 1440;
+      const r0 = rows.length + 1;
+      cams.forEach((i, k) => {
+        const [L, kp] = CAMS[i], first = k === 0;
+        const ht = [v(kp + 'Height'), v(kp + 'Tilt') && 'Tilt ' + v(kp + 'Tilt'), v(kp + 'Background distance') && 'BG ' + v(kp + 'Background distance')].filter(Boolean).join(', ');
+        const vals = [first ? (v('Scene') ? 'Sc ' + v('Scene') : '') : '', v(kp + 'Camera roll') || camLabel(s, i) + ' cam', first ? v('Shot') : '', '', first ? notes : '',
+          v(kp + 'Lens'), v(kp + 'FPS'), v(kp + 'T-stop'), v(kp + 'Subject distance'), ht, v(kp + 'WB'), v(kp + 'Shutter'), v(kp + 'ISO'), first ? time : '', v(kp + 'Filters'), ''];
+        const sty = [5, 5, 6, 5, 4, 5, 5, 5, 5, 5, 5, 5, 5, 7, 5, 5];
+        addRow(r => vals.map((x, c) => cell(colName(c) + r, sty[c], x)).join(''), each);
+      });
+      if (cams.length > 1) for (const c of [0, 2, 3, 4, 13]) merges.push(colName(c) + r0 + ':' + colName(c) + (r0 + cams.length - 1));
+      if (thumb) pics.push({row: r0, ...thumb, px: picPx, pxH: picH});
+    }
+    const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:' + last + rows.length + '"/>' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="15"/><cols>' + XL_COLS.map(([, w], c) => '<col min="' + (c + 1) + '" max="' + (c + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+      '<sheetData>' + rows.join('') + '</sheetData>' +
+      (merges.length ? '<mergeCells count="' + merges.length + '">' + merges.map(m => '<mergeCell ref="' + m + '"/>').join('') + '</mergeCells>' : '') +
+      '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>' +
+      '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>' + (pics.length ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
+    const EMU = 9525;
+    const drawing = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      pics.map((p, j) => '<xdr:oneCellAnchor><xdr:from><xdr:col>3</xdr:col><xdr:colOff>' + 4 * EMU + '</xdr:colOff><xdr:row>' + (p.row - 1) + '</xdr:row><xdr:rowOff>' + 4 * EMU + '</xdr:rowOff></xdr:from>' +
+        '<xdr:ext cx="' + p.px * EMU + '" cy="' + p.pxH * EMU + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (j + 2) + '" name="Set ref ' + (j + 1) + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+        '<xdr:blipFill><a:blip r:embed="rId' + (j + 1) + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + p.px * EMU + '" cy="' + p.pxH * EMU + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>').join('') + '</xdr:wsDr>';
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="h:mm AM/PM"/></numFmts>' +
+      '<fonts count="6"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="16"/><color rgb="FF0F2F63"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>' +
+      '<font><b/><sz val="12"/><color rgb="FF0F2F63"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><i/><sz val="9"/><color rgb="FF5B6B80"/><name val="Arial"/></font></fonts>' +
+      '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F3270"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE7F8"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFB7C6DA"/></left><right style="thin"><color rgb="FFB7C6DA"/></right><top style="thin"><color rgb="FFB7C6DA"/></top><bottom style="thin"><color rgb="FFB7C6DA"/></bottom><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+      '<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const files = [
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + (pics.length ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '</Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="VFX Log" sheetId="1" r:id="rId1"/></sheets>' +
+        '<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">\'VFX Log\'!$1:$2</definedName></definedNames></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', styles],
+      ['xl/worksheets/sheet1.xml', sheet]];
+    if (pics.length) {
+      files.push(['xl/worksheets/_rels/sheet1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>']);
+      files.push(['xl/drawings/drawing1.xml', drawing]);
+      files.push(['xl/drawings/_rels/drawing1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        pics.map((p, j) => '<Relationship Id="rId' + (j + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image' + (j + 1) + '.jpeg"/>').join('') + '</Relationships>']);
+      pics.forEach((p, j) => files.push(['xl/media/image' + (j + 1) + '.jpeg', p.data]));
+    }
+    const r = await deliver(zipStore(files), filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    status.textContent = r === 'shared' ? 'Spreadsheet sent.' : r === 'cancelled' ? 'Spreadsheet not sent.' :
+      r === 'ready' ? 'Spreadsheet ready. Tap Share spreadsheet to send it to Numbers, Excel, Files or AirDrop.' : 'Spreadsheet saved to your downloads.';
+  } catch (e) {
+    status.textContent = 'Could not build the spreadsheet. Try again in a moment.';
+  } finally { btns.forEach(b => b.disabled = false); }
+}
 
 /* ---------- System settings (gear on the Projects screen) ---------- */
 byId('sysBtn').onclick = () => { byId('updStatus').textContent = ''; setView('system'); };
@@ -1353,7 +1577,7 @@ byId('carry').onclick = () => {
     n.values[k] = v; n.carried[k] = true;
   }
   for (const [k, f] of Object.entries(s.photos)) { if (f) { n.photos[k] = f; n.photoCarried[k] = true; } }
-  n.bcam = !!s.bcam; n.cams = camCount(s);
+  n.bcam = !!s.bcam; n.cams = camCount(s); n.camNames = {...(s.camNames || {})};
   const from = cur + 1;
   addShot(n); touchProject(); /* new shots always go at the end of the day */
   go(shots.length - 1);
@@ -1393,7 +1617,7 @@ async function deliver(blob, filename, mime = 'application/pdf') {
     try { await navigator.share({files:[file], title:filename}); return 'shared'; }
     catch (e) {
       if (e && e.name === 'AbortError') return 'cancelled';
-      pendingFile = file; byId(mime === 'application/pdf' ? 'sharePdf' : 'shareBackup').hidden = false;
+      pendingFile = file; if (mime !== 'application/json') byId('sharePdf').textContent = mime === 'application/pdf' ? 'Share PDF' : 'Share spreadsheet'; byId(mime === 'application/json' ? 'shareBackup' : 'sharePdf').hidden = false;
       return 'ready'; /* share needs a fresh tap */
     }
   }
@@ -1556,7 +1780,7 @@ async function camPages(pdf, s, m, scale, alias) {
   try {
     for (let a = PDF_CAMS; a < n; a += PDF_CAMS) {
       const b = Math.min(n, a + PDF_CAMS);
-      camView(a, b); h1.textContent = 'More cameras · ' + camRange(a, b - 1);
+      camView(a, b); h1.textContent = 'More cameras · ' + camRange(s, a, b - 1);
       byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length + ' · cont.';
       const el = byId('sheet'), canvas = await html2canvas(el, {scale:2.5, backgroundColor:'#ffffff', windowWidth:900, onclone: keepLineBreaks});
       const r = scale, w = canvas.width * r, h = canvas.height * r; /* same size as the sheet */
@@ -1600,7 +1824,7 @@ async function exportShots(indices, filename) {
       const toIn = px * r, x0 = (8.5 - w) / 2, t1 = form.querySelector('.photo[data-name="Photo 1"]').getBoundingClientRect(), t2 = form.querySelector('.photo[data-name="Photo 2"]').getBoundingClientRect();
       const tile = {w: t1.width * toIn, h: t1.height * toIn, gap: (t2.left - t1.right) * toIn, x: [x0 + (t1.left - base.left) * toIn, x0 + (t2.left - base.left) * toIn]};
       data.images.push({type:'sheet', shot:k});
-      data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
+      data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
       if (extraKeys(s).length) { const names = await extraPages(pdf, s, cur, m, tile, 'extra' + k); pages++; names.forEach(name => data.images.push({type:'extra', shot:k, name})); }
       if (drawKeys(s).length) { const names = await drawingPages(pdf, s, cur, m, 'draw' + k); pages++; names.forEach(name => data.images.push({type:'drawing', shot:k, name})); }
       if (camCount(s) > PDF_CAMS) { await camPages(pdf, s, m, r, 'cams' + k); pages++; for (let a = PDF_CAMS; a < camCount(s); a += PDF_CAMS) data.images.push({type:'cams', shot:k}); }
@@ -1631,9 +1855,12 @@ byId('pdf').onclick = () => {
   byId('pdfMenu').hidden = false; byId('pdf').classList.add('menu-open');
 };
 byId('pdfCancel').onclick = closePdfMenu;
-byId('pdfOne').onclick = () => { closePdfMenu(); exportShots([cur], nameFor(shot())); };
-byId('pdfDay').onclick = () => { closePdfMenu(); const ix = dayIndices(); exportShots(ix, nameFor(shots[ix[0]], '_' + dayKey(shot()) + '_' + ix.length + '-shots')); };
-byId('pdfAll').onclick = () => { closePdfMenu(); const ix = shots.map((s, i) => [s, i]).filter(([s]) => hasContent(s)).map(([, i]) => i); const use = ix.length ? ix : [cur]; exportShots(use, nameFor(shots[use[0]], '_all-' + use.length + '-shots')); };
+let exportFmt = 'pdf';
+document.querySelectorAll('.fmtseg button').forEach(b => b.onclick = e => { e.stopPropagation(); exportFmt = b.dataset.fmt; document.querySelectorAll('.fmtseg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+const exportAs = (ix, name) => exportFmt === 'xlsx' ? exportSheet(ix, name.replace(/\.pdf$/, '.xlsx')) : exportShots(ix, name);
+byId('pdfOne').onclick = () => { closePdfMenu(); exportAs([cur], nameFor(shot())); };
+byId('pdfDay').onclick = () => { closePdfMenu(); const ix = dayIndices(); exportAs(ix, nameFor(shots[ix[0]], '_' + dayKey(shot()) + '_' + ix.length + '-shots')); };
+byId('pdfAll').onclick = () => { closePdfMenu(); const ix = shots.map((s, i) => [s, i]).filter(([s]) => hasContent(s)).map(([, i]) => i); const use = ix.length ? ix : [cur]; exportAs(use, nameFor(shots[use[0]], '_all-' + use.length + '-shots')); };
 
 /* ---------- Import shots from a PDF made by this app ---------- */
 function readPdf(buf) {
@@ -1679,7 +1906,7 @@ byId('importPdf').addEventListener('change', async e => {
     for (let k = 0; k < got.data.shots.length; k++) {
       const src = got.data.shots[k];
       if (src.id && known.has(src.id)) { skipped++; continue; }
-      const s = {id: src.id || newId(), bcam: !!src.bcam, cams: src.cams || 0, projectId: curProject, created: now(), updated: Date.now(), values: src.values || {}, carried: src.carried || {}, photoCarried: src.photoCarried || {}, photos: {}};
+      const s = {id: src.id || newId(), bcam: !!src.bcam, cams: src.cams || 0, camNames: src.camNames || {}, projectId: curProject, created: now(), updated: Date.now(), values: src.values || {}, carried: src.carried || {}, photoCarried: src.photoCarried || {}, photos: {}};
       for (const [n, rect] of Object.entries(src.photoRects || {})) if (sheetImg[k]) { try { s.photos[n] = await cropTo(sheetImg[k], rect); } catch {} }
       for (const [n, b] of extraImg[k] || []) s.photos[n] = b;
       lib.shots.push(normalizePhotos(s)); added++;
@@ -1945,7 +2172,7 @@ byId('backup').onclick = async () => {
         if (!seen.has(f)) { const id = 'p' + seen.size; seen.set(f, id); assets[id] = await toDataUrl(f); } /* carried photos are stored once */
         photos[k] = 'asset:' + seen.get(f);
       }
-      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
+      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
     }
     const json = JSON.stringify({app:'vfx-shot-notes', format:3, exported:new Date().toISOString(), projects:lib.projects, shots:out, assets});
     const r = await saveFile(new Blob([json], {type:'application/json'}), 'VFX_Shot_Notes_backup_' + stamp() + '_' + lib.projects.length + '-projects.json', 'application/json');
@@ -1969,7 +2196,7 @@ byId('restoreFile').addEventListener('change', async e => {
       ? (assetBlobs[v] || (assetBlobs[v] = fromDataUrl((d.assets || {})[v.slice(6)])))
       : fromDataUrl(v);
     const list = d.shots.map(s => ({id: s.id || newId(), projectId: s.projectId || null, created: s.created || Date.now(), updated: s.updated || s.created || Date.now(),
-      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0,
+      values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0, camNames: s.camNames || {},
       photos: Object.fromEntries(Object.entries(s.photos || {}).map(([k, v]) => [k, toBlob(v)]))}));
     incoming = {projects: [], shots: []};
     if (Array.isArray(d.projects) && d.projects.length) { incoming.projects = d.projects.map(p => ({...p})); incoming.shots = list; }

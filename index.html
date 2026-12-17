@@ -325,6 +325,18 @@ body.exporting .undogroup{display:none}
 .rename input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:9px 12px;border-radius:4px}
 .dirsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 
+/* ===== v42 ===== */
+@media(max-width:640px){.log .box{font-size:15px;padding-left:6px;padding-right:6px}}
+/* The take log scrolls inside its own box once it's taller than about six takes; headings stay on top */
+#takes{max-height:320px;overflow:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
+#takes .head{position:sticky;top:0;z-index:4;background:var(--sheet)}
+#takes .head>.cap:first-child{z-index:5}
+.logfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.logfoot .libnote{font-size:12px}
+body.exporting #takes{max-height:none;overflow:visible;border-bottom:0}
+body.exporting .logfoot{display:none}
+body:not(.exporting) .takenote{display:none}
+
 /* ===== v40 ===== */
 /* Camera names: + Add cam asks for a name; tap a camera's label to rename it */
 button.campill{min-height:0;border:0;cursor:pointer;box-shadow:none;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase}
@@ -617,7 +629,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 41 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 42 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -631,7 +643,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 41</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 42</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -703,6 +715,8 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   <div id="camera" class="camsec"></div>
   <h2 class="camsec">Take and clip log</h2>
   <div id="takes" class="log camsec"></div>
+  <div class="logfoot camsec"><button type="button" id="addTake" class="linkbtn">+ Add take</button><span id="takeInfo" class="libnote"></span></div>
+  <p id="takeNote" class="camnote takenote camsec" hidden></p>
   <h2>VFX acquisition and card / clip references</h2>
   <div id="acq"></div>
   <h2>Post and VFX notes</h2>
@@ -772,15 +786,15 @@ byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
     CAMS.map(([L, kp, ip], i) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' ' + camCls(i) + (r === 0 ? ' toprow' : '') + '" data-cam="' + i, L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
   SHARED_FIELDS.map(([cap, name, mode]) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
     camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
-const TAKE_ROWS = 4;
-byId('takes').innerHTML =
-  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
-  Array.from({length:TAKE_ROWS}, (_, i) =>
-    '<div class="row">' +
+const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the log itself grows as you go */
+const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
     [['Take','numeric',''], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
       return '<label class="cell' + cls + '" for="' + id + '"><input class="box" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></label>';
-    }).join('') + '</div>').join('');
+    }).join('') + '</div>';
+byId('takes').innerHTML =
+  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
+  Array.from({length:TAKE_ROWS}, (_, i) => takeRowHtml(i)).join('');
 byId('acq').innerHTML =
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Clean plate','Clean plate'],['Color chart','Color chart'],['HDRI / 360°','HDRI']]) +
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Element passes','Element passes'],['Scan / photogrammetry','Scan'],['Ref stills / video','Ref stills']]);
@@ -817,7 +831,7 @@ function renumberExtras(s) {
   keys.forEach((k, i) => { photos['Extra ' + (i + 1)] = s.photos[k]; if (s.photoCarried[k]) carried['Extra ' + (i + 1)] = true; });
   s.photos = photos; s.photoCarried = carried;
 }
-const boxes = [...form.querySelectorAll('.box')];
+let boxes = [...form.querySelectorAll('.box')];
 
 /* Number-first boxes: open on the number pad, with a floating ABC / 123 switch at the bottom-left */
 boxes.filter(b => b.hasAttribute('inputmode')).forEach(b => { b.dataset.num = ''; b.inputMode = 'decimal'; });
@@ -1068,10 +1082,11 @@ function camView(from, to) {
   const many = k > PDF_CAMS && !document.body.classList.contains('exporting');
   const g = byId('camgrid'), t = byId('takes');
   g.style.setProperty('--n', k); t.style.setProperty('--n', k);
-  g.classList.toggle('many', many); t.classList.toggle('many', many);
+  const narrow = matchMedia('(max-width: 640px)').matches, logMany = many || (narrow && k >= 3 && !document.body.classList.contains('exporting'));
+  g.classList.toggle('many', many); t.classList.toggle('many', logMany);
   const only = document.body.classList.contains('camsonly');
-  t.style.setProperty('--cols', only ? '10fr' + ' 22fr'.repeat(k) : many ? '56px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
-    k <= 2 ? '10fr 15fr 15fr 60fr' : k === 3 ? '10fr 14fr 14fr 14fr 48fr' : '9fr' + ' 12fr'.repeat(k) + ' 43fr');
+  t.style.setProperty('--cols', only ? '10fr' + ' 22fr'.repeat(k) : logMany ? '56px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
+    k <= 2 ? (narrow ? 'minmax(44px,9fr) 19fr 19fr 53fr' : 'minmax(48px,10fr) 15fr 15fr 60fr') : k === 3 ? '10fr 14fr 14fr 14fr 48fr' : '9fr' + ' 12fr'.repeat(k) + ' 43fr');
 }
 function showCams(s) {
   const n = camCount(s);
@@ -1114,13 +1129,51 @@ function renderDrawings(s) {
   byId('dhead').textContent = keys.length ? 'Drawings · ' + keys.length : '';
   keys.forEach(k => setPhoto(k, s.photos[k], s.photoCarried[k]));
 }
+/* ---------- Takes: as many as the setup needs ---------- */
+const TAKE_KEY = /^(Take|(?:[A-Z] )?Roll \/ clip|Purpose \/ settings \/ issues) (\d+)$/;
+const isTakeKey = k => TAKE_KEY.test(k);
+function takesUsed(s) { /* row numbers (1-based) that hold anything, in order */
+  const rows = new Set();
+  for (const [k, v] of Object.entries(s.values || {})) { const m = k.match(TAKE_KEY); if (m && String(v).trim()) rows.add(+m[2]); }
+  return [...rows].sort((a, b) => a - b);
+}
+const takeRowCount = s => { const u = takesUsed(s); return Math.min(MAX_TAKES, Math.max(TAKE_ROWS, (u.length ? u[u.length - 1] : 0) + 1)); };
+let takeRowsShown = TAKE_ROWS;
+function ensureTakeRows(n) {
+  const have = byId('takes').querySelectorAll('.row[data-row]').length; if (n <= have) return;
+  byId('takes').insertAdjacentHTML('beforeend', Array.from({length: n - have}, (_, k) => takeRowHtml(have + k)).join(''));
+  boxes = [...form.querySelectorAll('.box')];
+  boxes.forEach(b => { if (b.hasAttribute('inputmode') && b.dataset.num === undefined) { b.dataset.num = ''; b.inputMode = 'decimal'; } });
+}
+function showTakes(s, n = takeRowCount(s)) {
+  const exp = document.body.classList.contains('exporting'), used = takesUsed(s), last = used.length ? used[used.length - 1] : 0;
+  n = Math.max(n, TAKE_ROWS); ensureTakeRows(n); takeRowsShown = n;
+  byId('takes').querySelectorAll('.row[data-row]').forEach(r => { r.hidden = +r.dataset.row >= (exp ? TAKE_ROWS : n); });
+  byId('takeInfo').textContent = used.length ? used.length + (used.length === 1 ? ' take' : ' takes') + (n > 6 ? ' · scroll the log to see them all' : '') : '';
+  byId('addTake').hidden = n >= MAX_TAKES;
+  const note = byId('takeNote'); note.hidden = !(exp && last > TAKE_ROWS);
+  if (!note.hidden) note.innerHTML = '<b>Takes ' + (TAKE_ROWS + 1) + '–' + last + '</b> continue in the take log at the end of this shot’s pages.';
+}
+/* Typing in the last row opens a fresh one under it, so there's always a row ready */
+form.addEventListener('input', ({target}) => {
+  if (target.dataset?.take === undefined || !target.value) return;
+  const r = +(target.name.match(/(\d+)$/) || [])[1];
+  const s = shot();
+  if (r >= takeRowsShown && takeRowsShown < MAX_TAKES) { showTakes(s, r + 1); showCams(s); }
+  else setTimeout(() => { if (shot() === s) showTakes(s, takeRowsShown); }, 0); /* after the value is stored: refresh the take count */
+});
+byId('addTake').onclick = () => {
+  const s = shot(), n = Math.min(MAX_TAKES, takeRowsShown + 1); showTakes(s, n); showCams(s);
+  const first = byId('t-take-' + (n - 1)); if (first) { first.focus({preventScroll: true}); first.closest('.row').scrollIntoView({block: 'nearest'}); }
+};
 function render() {
   const s = shot(); if (!s) return;
+  ensureTakeRows(takeRowCount(s));
   boxes.forEach(el => {
     el.value = s.values[el.name] ?? '';
     el.classList.toggle('carried', !!(s.carried[el.name] && el.value));
   });
-  renderExtras(s); renderDrawings(s); showCams(s); form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); hideCamAsk();
+  renderExtras(s); renderDrawings(s); showTakes(s); showCams(s); form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); hideCamAsk();
   PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
   byId('count').innerHTML = '<span class="cw">Shot </span>' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
@@ -1239,8 +1292,9 @@ function xlNotes(s) {
   const v = k => (s.values[k] || '').trim(), out = [], n = camCount(s);
   if (v('Shot description')) out.push(v('Shot description'));
   if (v('Location')) out.push('Location: ' + v('Location'));
-  const takes = [];
-  for (let r = 1; r <= TAKE_ROWS; r++) {
+  const takes = [], used = takesUsed(s);
+  if (used.length > 6) takes.push(used.length + ' takes – see the Takes tab');
+  else for (const r of used) {
     const clips = CAMS.slice(0, n).map(([L, kp], i) => v(kp + 'Roll / clip ' + r) && camLabel(s, i) + ' ' + v(kp + 'Roll / clip ' + r)).filter(Boolean);
     const line = [v('Take ' + r) && 'Tk ' + v('Take ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
     if (line) takes.push(line);
@@ -1348,6 +1402,37 @@ async function exportSheet(indices, filename) {
         pics.map((p, j) => '<Relationship Id="rId' + (j + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image' + (j + 1) + '.jpeg"/>').join('') + '</Relationships>']);
       pics.forEach((p, j) => files.push(['xl/media/image' + (j + 1) + '.jpeg', p.data]));
     }
+    /* Takes tab: one row per take, a clip column for every camera name used in this export */
+    const names = [];
+    for (const s of list) for (const r of takesUsed(s)) for (let i = 0; i < camCount(s); i++)
+      if ((s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim() && !names.includes(camLabel(s, i))) names.push(camLabel(s, i));
+    const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take', 8], ...names.map(n => [n + ' clip', 12]), ['Purpose / settings / issues', 60]];
+    const trows = [], tl = colName(tcols.length - 1);
+    const tAdd = (cells, ht) => { const r = trows.length + 1; trows.push('<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells(r) + '</row>'); };
+    tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, 2, h)).join(''), 30);
+    for (const s of list) {
+      const v = k => (s.values[k] || '').trim(), dayList = list.filter(x => dayKey(x) === dayKey(s));
+      const sd = dayList.map(x => (x.values['Shoot day'] || '').trim()).find(Boolean), dt = dayList.map(x => (x.values.Date || '').trim()).find(Boolean) || new Date(s.created).toLocaleDateString('en-US', {month:'2-digit', day:'2-digit', year:'2-digit'});
+      for (const r of takesUsed(s)) {
+        const byName = {}; for (let i = 0; i < camCount(s); i++) byName[camLabel(s, i)] = v(CAMS[i][1] + 'Roll / clip ' + r);
+        const vals = [(sd ? 'Day ' + sd + ' – ' : '') + dt, v('Scene') ? 'Sc ' + v('Scene') : '', v('Shot'), v('Take ' + r), ...names.map(n => byName[n] || ''), v('Purpose / settings / issues ' + r)];
+        const lines = xlLines(vals[vals.length - 1], 60);
+        tAdd(rr => vals.map((x, c) => cell(colName(c) + rr, c === vals.length - 1 ? 4 : 5, x)).join(''), Math.max(18, lines * 13 + 6));
+      }
+    }
+    if (trows.length === 1) tAdd(r => cell('A' + r, 4, 'No takes logged in these shots.'));
+    const sheet2 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:' + tl + trows.length + '"/>' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="15"/><cols>' + tcols.map(([, w], c) => '<col min="' + (c + 1) + '" max="' + (c + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+      '<sheetData>' + trows.join('') + '</sheetData><autoFilter ref="A1:' + tl + trows.length + '"/>' +
+      '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+    files.push(['xl/worksheets/sheet2.xml', sheet2]);
+    files[0][1] = files[0][1].replace('</Types>', '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+    files[2][1] = files[2][1].replace('</sheets>', '<sheet name="Takes" sheetId="2" r:id="rId3"/></sheets>')
+      .replace('</definedNames>', '<definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">Takes!$A$1:$' + tl + '$' + trows.length + '</definedName><definedName name="_xlnm.Print_Titles" localSheetId="1">Takes!$1:$1</definedName></definedNames>');
+    files[3][1] = files[3][1].replace('</Relationships>', '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>');
     const r = await deliver(zipStore(files), filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     status.textContent = r === 'shared' ? 'Spreadsheet sent.' : r === 'cancelled' ? 'Spreadsheet not sent.' :
       r === 'ready' ? 'Spreadsheet ready. Tap Share spreadsheet to send it to Numbers, Excel, Files or AirDrop.' : 'Spreadsheet saved to your downloads.';
@@ -1641,7 +1726,7 @@ byId('carry').onclick = () => {
   pushUndo('New Fill');
   const s = shot(), n = emptyShot();
   for (const [k, v] of Object.entries(s.values)) {
-    if (!v || form.elements.namedItem(k)?.dataset.take !== undefined) continue; /* takes start fresh */
+    if (!v || isTakeKey(k)) continue; /* takes start fresh */
     n.values[k] = v; n.carried[k] = true;
   }
   for (const [k, f] of Object.entries(s.photos)) { if (f) { n.photos[k] = f; n.photoCarried[k] = true; } }
@@ -1823,6 +1908,45 @@ async function drawingPages(pdf, s, i, m, alias) {
   }
   return added;
 }
+/* Takes past the four on the sheet: a table at the end of the shot's pages, every camera's clip in one column */
+const takeClips = (s, r) => Array.from({length: camCount(s)}, (_, i) => [camLabel(s, i), (s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim()]).filter(([, x]) => x).map(([L, x]) => L + ' ' + x).join('  ·  ');
+async function takesPages(pdf, s, i, m) {
+  const v = k => (s.values[k] || '').trim(), rows = takesUsed(s).filter(r => r > TAKE_ROWS), cw = 8.5 - 2 * m;
+  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
+  const colW = [.75, 2.45, cw - .75 - 2.45], heads = ['Take', 'Clips (by camera)', 'Purpose / settings / issues'], pad = .07, lh = .17;
+  let y = 14, page = 0, shade = false;
+  const header = () => {
+    pdf.addPage([8.5,14], 'portrait');
+    pdf.setFillColor(15, 50, 112); pdf.roundedRect(m, m, cw, .5, .06, .06, 'F');
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.setTextColor(255, 255, 255);
+    pdf.text('Take log' + (page ? ' (cont.)' : '') + ' · takes ' + (TAKE_ROWS + 1) + '–' + rows[rows.length - 1], m + .16, m + .33);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9);
+    pdf.text(('Sheet ' + (i + 1) + ' of ' + shots.length).toUpperCase(), 8.5 - m - .16, m + .32, {align: 'right'});
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12); pdf.setTextColor(15, 47, 99);
+    pdf.text(pdf.splitTextToSize(title, cw - .1)[0], m + .05, m + .82);
+    y = m + 1.0; page++;
+    pdf.setFillColor(15, 50, 112); pdf.rect(m, y, cw, .3, 'F');
+    pdf.setFontSize(9); pdf.setTextColor(255, 255, 255);
+    let x = m; heads.forEach((h, c) => { pdf.text(h.toUpperCase(), x + pad, y + .19); x += colW[c]; });
+    y += .3;
+  };
+  header();
+  for (const r of rows) {
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10);
+    const cells = [v('Take ' + r) || '–', takeClips(s, r), v('Purpose / settings / issues ' + r)].map((t, c) => pdf.splitTextToSize(String(t), colW[c] - 2 * pad));
+    const h = Math.max(...cells.map(l => l.length)) * lh + .14;
+    if (y + h > 14 - m) header();
+    if (shade) { pdf.setFillColor(242, 246, 251); pdf.rect(m, y, cw, h, 'F'); } shade = !shade;
+    pdf.setDrawColor(200, 212, 227); pdf.setLineWidth(.01);
+    let x = m;
+    cells.forEach((lines, c) => {
+      pdf.setFont('helvetica', c === 0 ? 'bold' : 'normal'); pdf.setTextColor(15, 27, 45);
+      lines.forEach((ln, k) => pdf.text(ln, x + pad, y + .19 + k * lh));
+      pdf.rect(x, y, colW[c], h, 'S'); x += colW[c];
+    });
+    y += h;
+  }
+}
 /* Every exported PDF carries its shots' data as a small attachment, so another copy of the app can import it */
 function attachData(pdf, payload) {
   const bytes = unescape(encodeURIComponent(payload)); /* UTF-8 as a byte string */
@@ -1859,7 +1983,7 @@ async function camPages(pdf, s, m, scale, alias) {
       y += h + .2;
     }
   } finally {
-    document.body.classList.remove('camsonly'); byId('camsTitle').hidden = true; h1.textContent = oldH1; showCams(s);
+    document.body.classList.remove('camsonly'); byId('camsTitle').hidden = true; h1.textContent = oldH1; showTakes(s); showCams(s);
   }
 }
 async function exportShots(indices, filename) {
@@ -1895,6 +2019,7 @@ async function exportShots(indices, filename) {
       data.shots.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photoRects});
       if (extraKeys(s).length) { const names = await extraPages(pdf, s, cur, m, tile, 'extra' + k); pages++; names.forEach(name => data.images.push({type:'extra', shot:k, name})); }
       if (drawKeys(s).length) { const names = await drawingPages(pdf, s, cur, m, 'draw' + k); pages++; names.forEach(name => data.images.push({type:'drawing', shot:k, name})); }
+      if (takesUsed(s).some(r => r > TAKE_ROWS)) { await takesPages(pdf, s, cur, m); pages++; }
       if (camCount(s) > PDF_CAMS) { await camPages(pdf, s, m, r, 'cams' + k); pages++; for (let a = PDF_CAMS; a < camCount(s); a += PDF_CAMS) data.images.push({type:'cams', shot:k}); }
     }
     attachData(pdf, JSON.stringify(data));
@@ -2071,7 +2196,7 @@ function renderDir() {
       const pic = [...PHOTO_NAMES, ...OLD_PHOTOS, ...extraKeys(s), ...drawKeys(s)].map(k => s.photos[k]).find(Boolean);
       let thumb = '<span class="thumb">No photo</span>';
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
-      const takes = Array.from({length:TAKE_ROWS}, (_, r) => v('Take ' + (r + 1)) || v('Roll / clip ' + (r + 1))).filter(Boolean).length;
+      const takes = takesUsed(s).length;
       const ab = k => { const xs = CAMS.slice(0, camCount(s)).map(([, kp]) => v(kp + k)); while (xs.length > 1 && !xs[xs.length - 1]) xs.pop(); return xs.length > 1 ? xs.map(x => x || '–').join(' / ') : xs[0]; };
       const chips = [['Lens', ab('Lens')], ['T', ab('T-stop')], ['ISO', ab('ISO')], ['Cam', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || '']]
         .filter(([, x]) => x).map(([k, x]) => '<span><b>' + k + '</b>' + hl(String(x), q) + '</span>').join('');

@@ -400,6 +400,35 @@ body.view-system .toolbar{display:none}
 body.exporting .addrow,body.exporting .addnote{display:none}
 /* Drawing editor: full screen, simple tools */
 body.drawingmode{overflow:hidden}
+/* Level: full screen, big numbers, a bubble */
+body.levelmode{overflow:hidden}
+body.levelmode .undogroup,body.levelmode #kb,body.levelmode #updateBar{display:none!important}
+#level{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#level[hidden]{display:none}
+#level .lvbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
+.lvmode{display:flex;width:100%;max-width:420px}
+.lvmode button{flex:1}
+.lvdial{position:relative;width:min(62vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--sheet) 0 60%,var(--field) 61%);border:2px solid var(--line);box-shadow:inset 0 2px 10px rgba(8,26,60,.12)}
+.lvdial::before,.lvdial::after{content:"";position:absolute;background:var(--line)}
+.lvdial::before{left:50%;top:8%;bottom:8%;width:1.5px;transform:translateX(-50%)}
+.lvdial::after{top:50%;left:8%;right:8%;height:1.5px;transform:translateY(-50%)}
+.lvring{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border-radius:50%;border:2px solid var(--accent);transform:translate(-50%,-50%);opacity:.6}
+.lvbubble{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border-radius:50%;background:var(--accent);box-shadow:0 4px 12px -2px rgba(8,30,80,.5);transform:translate(-50%,-50%);transition:background-color .2s}
+.lvbubble.ok{background:#16a34a}
+.lvread{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
+.lvread div{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.lvread small{display:block;font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lvread b{display:block;font:800 26px var(--sans);font-variant-numeric:tabular-nums;color:var(--title);line-height:1.15}
+.lvread span{display:block;font:600 12px var(--sans);color:var(--muted)}
+.lvread .lvtilt b{font-size:34px;color:var(--accent)}
+.lvopts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lvopts button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.lvhint{font-size:13px;color:var(--muted);text-align:center;max-width:420px;margin:0}
+.lvwill{font:700 15px var(--mono);color:var(--fg)}
+#lvStart{min-height:48px;padding:10px 22px;font-size:16px}
+#level.frozen .lvbubble{opacity:.5}
+/* hint in the Tilt boxes; no iOS text callout on a long press there */
+input[data-level]{-webkit-touch-callout:none}
 body.drawingmode .undogroup,body.drawingmode #kb,body.drawingmode #updateBar{display:none!important}
 #draw{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
@@ -647,7 +676,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 45 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 46 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -661,7 +690,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 45</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 46</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -803,7 +832,7 @@ const camRange = (s, a, b) => {
   if (names.every((x, k) => x === LETTERS[a + k])) return a === b ? LETTERS[a] : LETTERS[a] + (b === a + 1 ? ' and ' : '–') + LETTERS[b];
   return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
 };
-const PLACEHOLDER = {'Camera roll': L => L + '001', 'Lens': () => 'mm'}; /* format hints, like ZoeLog's: never saved, never printed */
+const PLACEHOLDER = {'Camera roll': L => L + '001', 'Lens': () => 'mm', 'Tilt': () => 'hold ◎'}; /* format hints, like ZoeLog's: never saved, never printed */
 const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
   '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h ' + camCls(i) + '" data-cam="' + i + '"><button type="button" class="campill camren ' + camCls(i) + '" data-ren="' + i + '" aria-label="Rename ' + L + ' cam">' + L + ' cam</button>' + '</span>').join('') +
@@ -1506,6 +1535,118 @@ async function exportSheet(indices, filename) {
 /* ---------- System settings (gear on the Projects screen) ---------- */
 byId('sysBtn').onclick = () => { byId('updStatus').textContent = ''; setView('system'); };
 byId('sysBack').onclick = () => showProjects();
+
+/* ---------- Level: press and hold a Tilt / direction box ---------- */
+form.querySelectorAll('input').forEach(b => { if (/^(?:[A-Z] )?Tilt$/.test(b.name)) b.dataset.level = ''; });
+const LV = {box: null, mode: 'flat', on: false, frozen: false, tilt: 0, roll: 0, heading: null, have: false, addDutch: false, addHeading: false};
+const lvEl = document.createElement('div');
+lvEl.id = 'level'; lvEl.hidden = true; lvEl.setAttribute('role', 'dialog'); lvEl.setAttribute('aria-label', 'Level');
+lvEl.innerHTML =
+  '<div class="dbar"><button type="button" id="lvCancel">Cancel</button><h2 id="lvTitle">Level</h2><button type="button" id="lvUse" class="primary" disabled>Use</button></div>' +
+  '<div class="lvbody">' +
+    '<span class="seg lvmode" role="group" aria-label="How the phone sits"><button type="button" data-lvmode="flat" aria-pressed="true">Flat on top</button><button type="button" data-lvmode="back" aria-pressed="false">Upright on back</button></span>' +
+    '<p class="lvhint" id="lvHint"></p>' +
+    '<button type="button" id="lvStart" class="primary" hidden>Start level</button>' +
+    '<div class="lvdial" aria-hidden="true"><span class="lvring"></span><span class="lvbubble" id="lvBubble"></span></div>' +
+    '<div class="lvread"><div class="lvtilt"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span></div>' +
+      '<div><small>Dutch</small><b id="lvRoll">–</b><span id="lvRollDir">&nbsp;</span></div>' +
+      '<div><small>Heading</small><b id="lvHead">–</b><span id="lvHeadDir">&nbsp;</span></div></div>' +
+    '<div class="lvopts"><button type="button" id="lvFreeze">Hold reading</button><button type="button" id="lvAddDutch" aria-pressed="false">+ Dutch</button><button type="button" id="lvAddHead" aria-pressed="false">+ Heading</button></div>' +
+    '<p class="lvhint">Fills the box with: <span class="lvwill" id="lvWill">–</span></p>' +
+  '</div>';
+document.body.appendChild(lvEl);
+const LV_HINT = {flat: 'Lay the phone flat on top of the camera, top edge pointing toward the lens.',
+  back: 'Stand the phone upright against the back of the camera, screen facing you.'};
+const compass = d => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d / 45) % 8];
+const fmt1 = v => (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
+function lvText() {
+  const t = LV.tilt, r = LV.roll, parts = [Math.abs(t) < .25 ? '0° level' : fmt1(t) + '° ' + (t > 0 ? 'up' : 'down')];
+  if (LV.addDutch) parts.push(Math.abs(r) < .25 ? 'no dutch' : 'dutch ' + fmt1(r) + '° ' + (r > 0 ? 'R' : 'L'));
+  if (LV.addHeading && LV.heading != null) parts.push(Math.round(LV.heading) + '° ' + compass(LV.heading));
+  return parts.join(', ');
+}
+function lvShow() {
+  const t = LV.tilt, r = LV.roll;
+  byId('lvTilt').textContent = LV.have ? fmt1(t) + '°' : '–';
+  byId('lvTiltDir').textContent = !LV.have ? ' ' : Math.abs(t) < .25 ? 'level' : t > 0 ? 'up' : 'down';
+  byId('lvRoll').textContent = LV.have ? fmt1(r) + '°' : '–';
+  byId('lvRollDir').textContent = !LV.have ? ' ' : Math.abs(r) < .25 ? 'level' : r > 0 ? 'right side down' : 'left side down';
+  byId('lvHead').textContent = LV.heading == null ? '–' : Math.round(LV.heading) + '°';
+  byId('lvHeadDir').textContent = LV.heading == null ? 'not available' : compass(LV.heading);
+  const k = 42 / 15, clamp = v => Math.max(-42, Math.min(42, v)); /* 15° reaches the edge of the dial */
+  const bub = byId('lvBubble');
+  bub.style.transform = 'translate(calc(-50% + ' + clamp(r * k) + '%), calc(-50% + ' + clamp(-t * k) + '%))';
+  bub.classList.toggle('ok', LV.have && Math.abs(t) < .5 && Math.abs(r) < .5);
+  byId('lvWill').textContent = LV.have ? lvText() : '–';
+  byId('lvUse').disabled = !LV.have;
+}
+function lvOrient(e) {
+  if (LV.frozen || e.beta == null) return;
+  const b = e.beta * Math.PI / 180, g = (e.gamma || 0) * Math.PI / 180;
+  const U = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)]; /* "up" in the phone's own axes */
+  const deg = x => x * 180 / Math.PI;
+  let tilt, roll;
+  if (LV.mode === 'flat') { tilt = deg(Math.asin(Math.max(-1, Math.min(1, U[1])))); roll = -deg(Math.atan2(U[0], U[2])); }
+  else { tilt = deg(Math.asin(Math.max(-1, Math.min(1, -U[2])))); roll = -deg(Math.atan2(U[0], U[1])); }
+  const a = LV.have ? .25 : 1; /* smooth out hand shake */
+  LV.tilt += (tilt - LV.tilt) * a; LV.roll += (roll - LV.roll) * a; LV.have = true;
+  const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? (360 - e.alpha) % 360 : null);
+  if (h != null) LV.heading = h;
+  lvShow();
+}
+function lvListen(on) {
+  if (on && !LV.on) { window.addEventListener('deviceorientation', lvOrient); LV.on = true; }
+  if (!on && LV.on) { window.removeEventListener('deviceorientation', lvOrient); LV.on = false; }
+}
+async function lvStart() {
+  const D = window.DeviceOrientationEvent;
+  if (!D) { byId('lvHint').textContent = 'This device has no motion sensor. Use the level on an iPhone or iPad.'; return; }
+  if (typeof D.requestPermission === 'function') {
+    try { if (await D.requestPermission() !== 'granted') { byId('lvHint').textContent = 'Motion access was declined. To use the level, allow Motion & Orientation Access in Settings › Safari (or reinstall the Home Screen app), then try again.'; return; } }
+    catch { byId('lvStart').hidden = false; return; }
+  }
+  byId('lvStart').hidden = true; byId('lvHint').textContent = LV_HINT[LV.mode]; lvListen(true);
+  setTimeout(() => { if (!LV.have && !lvEl.hidden) byId('lvHint').textContent = 'No reading yet. This works on an iPhone or iPad; computers have no level sensor.'; }, 2500);
+}
+function openLevel(box) {
+  const s = shot(), i = CAMS.findIndex(([, kp]) => kp + 'Tilt' === box.name);
+  LV.box = box; LV.frozen = false; LV.have = false; LV.heading = null;
+  lvEl.classList.remove('frozen'); byId('lvFreeze').textContent = 'Hold reading';
+  byId('lvTitle').textContent = 'Level · ' + camLabel(s, Math.max(0, i)) + ' cam';
+  lvEl.querySelectorAll('[data-lvmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lvmode === LV.mode));
+  byId('lvAddDutch').setAttribute('aria-pressed', LV.addDutch); byId('lvAddHead').setAttribute('aria-pressed', LV.addHeading);
+  box.blur(); document.body.classList.add('levelmode'); lvEl.hidden = false;
+  byId('lvHint').textContent = LV_HINT[LV.mode]; lvShow();
+  /* iPhone asks permission for motion only after a tap, so a hold shows a Start button first */
+  if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' && !LV.granted) byId('lvStart').hidden = false;
+  else lvStart();
+}
+function closeLevel() { lvListen(false); lvEl.hidden = true; document.body.classList.remove('levelmode'); LV.box = null; }
+byId('lvStart').onclick = async () => { LV.granted = true; await lvStart(); };
+byId('lvCancel').onclick = closeLevel;
+byId('lvUse').onclick = () => {
+  const box = LV.box; if (!box || !LV.have) return;
+  box.value = lvText(); box.dispatchEvent(new Event('input', {bubbles: true})); /* saved like typing; one Undo removes it */
+  closeLevel(); flash([box]); status.textContent = 'Tilt filled from the level: ' + box.value + '.';
+};
+lvEl.addEventListener('click', e => {
+  const m = e.target.closest('[data-lvmode]');
+  if (m) { LV.mode = m.dataset.lvmode; LV.have = false; lvEl.querySelectorAll('[data-lvmode]').forEach(b => b.setAttribute('aria-pressed', b === m)); byId('lvHint').textContent = LV_HINT[LV.mode]; lvShow(); }
+});
+byId('lvFreeze').onclick = () => { LV.frozen = !LV.frozen; lvEl.classList.toggle('frozen', LV.frozen); byId('lvFreeze').textContent = LV.frozen ? 'Release' : 'Hold reading'; };
+byId('lvAddDutch').onclick = () => { LV.addDutch = !LV.addDutch; byId('lvAddDutch').setAttribute('aria-pressed', LV.addDutch); lvShow(); };
+byId('lvAddHead').onclick = () => { LV.addHeading = !LV.addHeading; byId('lvAddHead').setAttribute('aria-pressed', LV.addHeading); lvShow(); };
+/* Press and hold (half a second, without sliding) on a Tilt box opens the level */
+let lvTimer = null, lvAt = null;
+form.addEventListener('pointerdown', e => {
+  const box = e.target.closest?.('input[data-level]'); if (!box) return;
+  lvAt = [e.clientX, e.clientY]; clearTimeout(lvTimer);
+  lvTimer = setTimeout(() => { lvTimer = null; openLevel(box); }, 550);
+});
+const lvCancelHold = e => { if (!lvTimer) return; if (e.type === 'pointermove' && Math.hypot(e.clientX - lvAt[0], e.clientY - lvAt[1]) < 10) return; clearTimeout(lvTimer); lvTimer = null; };
+['pointerup', 'pointercancel', 'pointermove'].forEach(t => form.addEventListener(t, lvCancelHold));
+window.addEventListener('scroll', () => { clearTimeout(lvTimer); lvTimer = null; }, {passive: true});
+form.addEventListener('contextmenu', e => { if (e.target.closest?.('input[data-level]')) e.preventDefault(); });
 
 /* ---------- Drawing: a simple sketch pad for set diagrams ---------- */
 const DRAW_COLORS = [['#111111','Black'],['#d92d20','Red'],['#1d5fd1','Blue'],['#16a34a','Green'],['#f59e0b','Orange']];

@@ -305,7 +305,21 @@ body.exporting .undogroup{display:none}
 .menuwrap{position:relative}
 #menuBtn{font-size:18px;line-height:1;padding:8px 13px;display:inline-flex;align-items:center;gap:6px}
 #menuBtn .mword{font-size:15px;font-weight:700}
-#searchBtn{padding:8px 11px;display:inline-grid;place-items:center}
+#searchBtn{padding:8px 11px;display:inline-flex;align-items:center;gap:5px}
+#searchBtn .mword{font-size:15px;font-weight:700}
+@media (max-width:440px){ /* New Fill · New Blank · Search · Menu on one line on a phone */
+  .toolbar .actions{gap:6px}
+  .toolbar .actions>#carry,.toolbar .actions>#blank{padding-left:7px;padding-right:7px;font-size:14px}
+  .toolbar .actions #searchBtn,.toolbar .actions #menuBtn{padding-left:7px;padding-right:7px;gap:4px}
+  .toolbar .actions .mword{font-size:14px}
+  .toolbar .actions #searchBtn svg{width:17px;height:17px}
+  #menuBtn{font-size:15px}
+}
+@media (max-width:383px){
+  .toolbar .actions{gap:5px}
+  .toolbar .actions>#carry,.toolbar .actions>#blank,.toolbar .actions .mword{font-size:13px}
+  .toolbar .actions>#carry,.toolbar .actions>#blank,.toolbar .actions #searchBtn,.toolbar .actions #menuBtn{padding-left:6px;padding-right:6px}
+}
 #searchBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 #searchMenu{min-width:210px}
 .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;display:grid;gap:2px;padding:6px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -787,7 +801,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
       <button id="pdfCancel" type="button">Cancel</button>
     </span>
     <button id="sharePdf" class="primary" type="button" hidden>Share PDF</button>
-    <span class="menuwrap"><button id="searchBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+    <span class="menuwrap"><button id="searchBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="mword">Search</span></button>
       <span id="searchMenu" class="menu" role="menu" hidden>
         <button id="findNote" type="button" role="menuitem">Search this note…</button>
         <button id="findProj" type="button" role="menuitem">Search this project…</button>
@@ -837,7 +851,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 72 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 73 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -851,7 +865,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 72</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 73</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

@@ -900,6 +900,8 @@ body.exporting *,body.exporting *::before,body.exporting *::after{animation:none
 body.exporting #sheet .box{box-shadow:none!important}
 /* v85: the level screen can't be text-selected (the finger from the hold is still down when it opens) */
 #level,#level *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* v86: while waiting for permission the whole level screen is the start button */
+#level:has(#lvStart:not([hidden])) .lvhero{cursor:pointer;outline:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:-8px}
 </style>
 </head>
 <body>
@@ -981,7 +983,7 @@ body.exporting #sheet .box{box-shadow:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 85 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 86 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -998,7 +1000,7 @@ body.exporting #sheet .box{box-shadow:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 85</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 86</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1885,7 +1887,7 @@ lvEl.innerHTML =
   '<div class="lvbody">' +
     '<span class="seg lvmode" role="group" aria-label="How the phone sits"><button type="button" data-lvmode="handle" aria-pressed="true">Along the handle</button><button type="button" data-lvmode="back" aria-pressed="false">Upright on back</button></span>' +
     '<p class="lvhint" id="lvHint"></p>' +
-    '<button type="button" id="lvStart" class="primary" hidden>Start level</button>' +
+    '<button type="button" id="lvStart" class="primary" hidden>Tap anywhere to start</button>' +
     '<div class="lvhero" id="lvHero"><div class="lvheroin" id="lvBig"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span><button type="button" id="lvFreeze" class="lvhold" aria-pressed="false">Hold</button></div></div>' +
     '<div class="lvread"><div class="lvmini"><div class="lvdial" aria-hidden="true"><span class="lvring"></span><span class="lvbubble" id="lvBubble"></span></div></div>' +
       '<div><small>Dutch</small><b id="lvRoll">–</b><span id="lvRollDir">&nbsp;</span></div>' +
@@ -1938,6 +1940,7 @@ function lvFitHero() {
 }
 if (window.ResizeObserver) new ResizeObserver(() => { if (!lvEl.hidden) lvFitHero(); }).observe(byId('lvHero'));
 function lvOrient(e) {
+  if (e.beta != null) LV.sensed = true; /* the sensor works this launch: no need to ask again */
   if (LV.frozen || e.beta == null) return;
   const b = e.beta * Math.PI / 180, g = (e.gamma || 0) * Math.PI / 180;
   const U = [-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)]; /* "up" in the phone's own axes */
@@ -1968,7 +1971,7 @@ function lvListen(on) {
 async function lvStart() {
   const D = window.DeviceOrientationEvent;
   if (!D) { byId('lvHint').textContent = 'This device has no motion sensor. Use the level on a phone or tablet.'; return; }
-  if (typeof D.requestPermission === 'function') {
+  if (typeof D.requestPermission === 'function' && !LV.sensed) {
     try { if (await D.requestPermission() !== 'granted') { LV.granted = false; byId('lvHint').textContent = 'Motion access was declined. To use the level, allow Motion & Orientation Access in Settings › Safari (or reinstall the Home Screen app), then try again.'; return; } }
     catch { LV.granted = false; byId('lvStart').hidden = false; return; } /* not from a tap: Start level asks instead */
   }
@@ -1986,11 +1989,17 @@ function openLevel(box) {
   byId('lvHint').textContent = LV_HINT[LV.mode]; lvShow();
   /* iPhone asks permission for motion only from a tap: lifting the finger that made the hold counts,
      so the question comes up as you let go (once per launch); Start level stays as a fallback */
-  if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' && !LV.granted) { byId('lvStart').hidden = false; LV.askOnLift = true; }
+  if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' && !LV.granted && !LV.sensed) { byId('lvStart').hidden = false; LV.askOnLift = true; }
   else lvStart();
 }
 function closeLevel() { LV.askOnLift = false; lvListen(false); lvEl.hidden = true; document.body.classList.remove('levelmode'); LV.box = null; }
 byId('lvStart').onclick = async () => { LV.askOnLift = false; LV.granted = true; await lvStart(); };
+/* v86: while waiting for motion permission, a tap anywhere on the level screen asks iPhone; the reading starts the moment you Allow */
+lvEl.addEventListener('click', e => {
+  if (byId('lvStart').hidden || e.target.closest('#lvCancel, #lvUse, [data-lvmode]')) return;
+  e.stopPropagation(); e.preventDefault(); /* this first tap only starts the level (it doesn't press Hold or the add buttons) */
+  LV.askOnLift = false; LV.granted = true; lvStart();
+}, true);
 const lvLift = () => { if (!LV.askOnLift || lvEl.hidden) return; LV.askOnLift = false; LV.granted = true; lvStart(); };
 document.addEventListener('touchend', lvLift, true); document.addEventListener('pointerup', lvLift, true);
 byId('lvCancel').onclick = () => { const box = LV.box, y = LV.scrollY || 0; closeLevel(); window.scrollTo(0, y); };

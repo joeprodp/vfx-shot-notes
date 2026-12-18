@@ -96,7 +96,7 @@ body.exporting #kb{display:none}
 #camera,#takes{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .camgrid.many{grid-template-columns:var(--lwm,130px) repeat(var(--n),minmax(104px,1fr));min-width:calc(var(--lwm,130px) + var(--n) * 104px)}
 .camgrid.many .cg-l,.camgrid.many .cg-h:first-child{position:sticky;left:0;z-index:3;background:var(--sheet)}
-.log.many .row{min-width:calc(56px + var(--n) * 86px + 240px)}
+.log.many .row{min-width:calc(120px + var(--n) * 86px)} /* Take + TC + clip columns; the notes run on their own line */
 .camnote{margin:2px 0 6px;font-size:12px;color:var(--muted);font-style:italic}
 .camnote b{color:var(--accent);font-style:normal}
 .cammore{display:inline-flex;gap:6px}
@@ -1031,7 +1031,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 101 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 102 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1048,7 +1048,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 101</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 102</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

@@ -1029,7 +1029,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 103 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 104 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1046,7 +1046,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 103</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 104</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1516,7 +1516,7 @@ const CAM_NAMES = new Set([...CAM_FIELDS.map(f => f[1]), 'Roll / clip']);
 const camKeyOf = (k, i) => i && k.startsWith(LETTERS[i] + ' ') && CAM_NAMES.has(k.slice(2).replace(/ \d+$/, ''));
 const camHas = (s, i) => Object.entries(s.values || {}).some(([k, v]) => camKeyOf(k, i) && String(v).trim());
 function camCount(s) {
-  let n = Math.max(2, Math.min(MAXC, s.cams || 0));
+  let n = s.cams ? Math.max(1, Math.min(MAXC, s.cams)) : 2; /* new shots start with A and B; any cam but A can be removed */
   for (let i = MAXC - 1; i >= n; i--) if (camHas(s, i)) { n = i + 1; break; }
   return n;
 }
@@ -1534,13 +1534,13 @@ function camView(from, to) {
   /* On screen each take's Purpose / settings / issues is a full-width line under its clips; the PDF keeps it as the last column */
   if (!ex && !only) t.style.setProperty('--cols', logMany ? '48px 64px repeat(' + k + ', 72px) 1fr' : '48px 64px' + ' minmax(72px,110px)'.repeat(k) + ' 1fr'); /* compact clip columns; spare width stays empty */
   else t.style.setProperty('--cols', only ? '10fr 14fr' + ' 22fr'.repeat(k) : logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
-    k <= 2 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 17fr 17fr 43fr' : 'minmax(48px,9fr) minmax(64px,11fr) 14fr 14fr 52fr') : k === 3 ? '9fr 11fr 13fr 13fr 13fr 41fr' : '8fr 10fr' + ' 11fr'.repeat(k) + ' 38fr');
+    k === 1 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 24fr 53fr' : 'minmax(48px,9fr) minmax(64px,11fr) 18fr 62fr') : k <= 2 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 17fr 17fr 43fr' : 'minmax(48px,9fr) minmax(64px,11fr) 14fr 14fr 52fr') : k === 3 ? '9fr 11fr 13fr 13fr 13fr 41fr' : '8fr 10fr' + ' 11fr'.repeat(k) + ' 38fr');
 }
 function showCams(s) {
   const n = camCount(s);
   camView(0, document.body.classList.contains('exporting') ? Math.min(n, PDF_CAMS) : n);
   byId('addCam').hidden = n >= MAXC;
-  byId('rmCam').hidden = n <= 2; byId('rmCam').textContent = '− ' + camLabel(s, n - 1) + ' cam';
+  byId('rmCam').hidden = n <= 1; byId('rmCam').textContent = '− ' + camLabel(s, n - 1) + ' cam';
   for (let i = 0; i < MAXC; i++) {
     const col = camColor(s, i), ink = camInk(col);
     form.querySelectorAll('[data-cam="' + i + '"]').forEach(el => { if (el.style.getPropertyValue('--c0') !== col) { el.style.setProperty('--c0', col); el.style.setProperty('--ct', ink); } });
@@ -1701,16 +1701,16 @@ byId('camNameIn').addEventListener('keydown', e => {
   else if (e.key === 'Escape') { e.preventDefault(); closeCamName(); }
 });
 form.addEventListener('click', e => { const b = e.target.closest('[data-ren]'); if (b) { e.preventDefault(); openCamName('rename', +b.dataset.ren); } });
-function hideCamAsk() { byId('camAsk').hidden = true; if (camNaming) { camNaming = null; byId('camName').hidden = true; } const n = camCount(shot() || {}); byId('rmCam').hidden = n <= 2; byId('addCam').hidden = n >= MAXC; }
+function hideCamAsk() { byId('camAsk').hidden = true; if (camNaming) { camNaming = null; byId('camName').hidden = true; } const n = camCount(shot() || {}); byId('rmCam').hidden = n <= 1; byId('addCam').hidden = n >= MAXC; }
 byId('rmCam').onclick = () => {
-  const s = shot(), n = camCount(s), L = camLabel(s, n - 1); if (n <= 2) return;
+  const s = shot(), n = camCount(s), L = camLabel(s, n - 1); if (n <= 1) return;
   const filled = Object.entries(s.values).filter(([k, v]) => camKeyOf(k, n - 1) && String(v).trim()).length;
   byId('camAskMsg').textContent = 'Remove ' + L + ' cam' + (filled ? ' and its ' + filled + (filled === 1 ? ' entry' : ' entries') : '') + '?';
   byId('rmCam').hidden = byId('addCam').hidden = true; byId('camAsk').hidden = false; byId('camAskNo').focus({preventScroll:true});
 };
 byId('camAskNo').onclick = hideCamAsk;
 byId('camAskYes').onclick = () => {
-  const s = shot(), n = camCount(s), L = camLabel(s, n - 1); byId('camAsk').hidden = true; if (n <= 2) return hideCamAsk();
+  const s = shot(), n = camCount(s), L = camLabel(s, n - 1); byId('camAsk').hidden = true; if (n <= 1) return hideCamAsk();
   pushUndo('removing ' + L + ' cam'); /* its boxes are cleared; Undo brings them back */
   for (const k of Object.keys(s.values)) if (camKeyOf(k, n - 1)) { delete s.values[k]; delete s.carried[k]; }
   if (s.camNames) { s.camNames = {...s.camNames}; delete s.camNames[n - 1]; }

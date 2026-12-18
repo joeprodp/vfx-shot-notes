@@ -1070,7 +1070,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 118 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 119 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1087,7 +1087,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 118</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 119</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1411,6 +1411,16 @@ function applySnap(u, verb) {
   if (curProject) { refreshShots(); cur = Math.max(0, Math.min(u.cur, shots.length - 1)); }
   save(); showUndo();
   const msg = verb + ': ' + u.label + '.';
+  /* v119: from the Projects page, go to the shot this undo/redo changed and show the box */
+  if (view === 'projects') {
+    const same = (a, b) => JSON.stringify(a || {}) === JSON.stringify(b || {});
+    const hit = lib.shots.find(x => { const o = old.get(x.id); return !o || !same(o.values, x.values) || (o.cams || 0) !== (x.cams || 0) || !same(o.camNames, x.camNames)
+      || [...new Set([...Object.keys(o.photos || {}), ...Object.keys(x.photos || {})])].some(k => (o.photos || {})[k] !== (x.photos || {})[k]); });
+    if (hit && lib.projects.find(p => p.id === hit.projectId)) {
+      openProject(hit.projectId, projShots(hit.projectId).indexOf(hit)); status.textContent = msg;
+      requestAnimationFrame(() => requestAnimationFrame(() => showChange(old.get(hit.id)))); return;
+    }
+  }
   if (!curProject || view === 'projects') { showProjects(); byId('libStatus').textContent = msg; }
   else if (view === 'dir') { renderDir(); byId('moveStatus').textContent = msg; }
   else if (view === 'settings') { openSettings(); byId('dirStatus').textContent = msg; }
@@ -3857,7 +3867,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 118'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 119'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

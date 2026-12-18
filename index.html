@@ -993,7 +993,7 @@ body.exporting #sheet .box{box-shadow:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 89 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 90 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1010,7 +1010,7 @@ body.exporting #sheet .box{box-shadow:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 89</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 90</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1229,15 +1229,15 @@ let boxes = [...form.querySelectorAll('.box')];
 boxes.filter(b => b.hasAttribute('inputmode')).forEach(b => { b.dataset.num = ''; b.inputMode = 'decimal'; });
 const kb = document.createElement('button');
 kb.type = 'button'; kb.id = 'kb'; kb.tabIndex = -1;
-const hasLetters = v => /[^0-9.,\/:°'"\-\s+x×%]/.test(v);
+const hasLetters = v => /[^0-9.,\/:°'"\-\s+x×%]/.test(String(v).replace(/^tc(?=\d)/i, '')); /* a 'tc' time stamp still opens the number pad */
 function setKbLabel(el) { kb.textContent = el.inputMode === 'text' ? '123' : 'ABC'; kb.setAttribute('aria-label', el.inputMode === 'text' ? 'Switch to number pad' : 'Switch to letters'); }
-/* Timecode box (the A clip column, used for rough time of day): an empty box fills with the device's hour and minute, e.g. 14.16 */
+/* Timecode box (the A clip column, used for rough time of day): an empty box fills with the device's hour and minute, e.g. tc14:16 */
 const isTcBox = el => /^Roll \/ clip \d+$/.test(el?.name || '');
 form.addEventListener('focusin', e => {
   const el = e.target;
   if (!isTcBox(el) || el.value) return;
   const d = new Date(), p2 = n => String(n).padStart(2, '0');
-  el.value = p2(d.getHours()) + '.' + p2(d.getMinutes());
+  el.value = 'tc' + p2(d.getHours()) + ':' + p2(d.getMinutes());
   el.dispatchEvent(new Event('input', {bubbles: true})); /* saved like typing, and one Undo removes it */
   const end = () => { try { el.setSelectionRange(el.value.length, el.value.length); } catch {} };
   end(); setTimeout(end, 0); setTimeout(end, 80); /* after the tap places its own cursor */

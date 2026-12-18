@@ -1059,7 +1059,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 115 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 116 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1076,7 +1076,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 115</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 116</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3832,6 +3832,14 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
+const APP_VERSION = 'App version 116'.slice(12); /* kept in step by the version bump */
+/* the version of the app the service worker now running would load (it answers from v116 on) */
+const swVersion = () => new Promise(res => {
+  const c = navigator.serviceWorker?.controller; if (!c) return res(null);
+  const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data?.version || null);
+  try { c.postMessage({ask: 'version'}, [ch.port2]); } catch { res(null); }
+  setTimeout(() => res(null), 2000);
+});
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   let swReg = null, updateWaiting = false;
@@ -3841,10 +3849,16 @@ if ('serviceWorker' in navigator) {
     if (byId('updateBar')) return;
     const bar = document.createElement('div');
     bar.id = 'updateBar'; bar.setAttribute('role', 'status');
-    bar.innerHTML = '<span class="umsg">Update ready<small>Reload to use the new version</small></span><button type="button" class="primary">Reload</button><button type="button" class="udismiss" aria-label="Not now">×</button>';
+    bar.innerHTML = '<span class="umsg"><span class="uhead">Update ready</span><small>Reload to use the new version</small></span><button type="button" class="primary">Reload</button><button type="button" class="udismiss" aria-label="Not now">×</button>';
     bar.querySelector('.primary').onclick = () => location.reload();
     bar.querySelector('.udismiss').onclick = () => bar.remove();
     document.body.appendChild(bar);
+    /* name the versions: the new one from the update's own file, ours from this page */
+    swVersion().then(next => {
+      if (!next || next === APP_VERSION) return;
+      bar.querySelector('.uhead').textContent = 'Version ' + next + ' is ready';
+      bar.querySelector('small').textContent = 'You’re on ' + APP_VERSION + ' · Reload to update';
+    }).catch(() => {});
   };
   const checkForUpdates = async (manual) => {
     if (!swReg) return;

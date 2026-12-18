@@ -805,7 +805,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <input id="newProjName" placeholder="New project name, e.g. BIGFOOT" aria-label="New project name" enterkeyhint="done">
     <button class="primary" type="submit">+ New project</button>
   </form>
-  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="projSearch" class="search" type="text" inputmode="search" autocapitalize="off" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
+  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="projSearch" class="search" type="search" autocapitalize="off" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
   <p id="projFilter" class="filternote" role="status" hidden></p>
   <div id="projList" class="plist"></div>
 
@@ -823,7 +823,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 68 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 69 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -837,7 +837,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 68</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 69</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -852,7 +852,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <section id="dir" aria-label="All shots">
   <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">All shots</div><h1 id="dirTitle">Project</h1></div><span id="dirCount" class="sheetno"></span></div>
   <div class="projtools"><button id="settingsBtn" type="button">Project settings</button> <button id="selBtn" type="button">Move notes</button> <button id="foldAll" class="linkbtn" type="button">Open all days</button></div>
-  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="search" class="search" type="text" inputmode="search" autocapitalize="off" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></div>
+  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="search" class="search" type="search" autocapitalize="off" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></div>
   <p id="dirFilter" class="filternote" role="status" hidden></p>
   <p id="moveStatus" class="libnote" role="status" style="margin-top:8px"></p>
   <div id="dirList"></div>
@@ -901,7 +901,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <main id="sheet">
   <!-- Search this note: same look and place as the project search; stays in view while you scroll -->
   <div id="findBar" class="findbar" role="search" hidden>
-    <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="findIn" class="search" type="text" inputmode="search" autocapitalize="off" placeholder="this note" aria-label="Search this note" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sclear" id="findClear" aria-label="Clear search" hidden>×</button></div>
+    <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="findIn" class="search" type="search" autocapitalize="off" placeholder="this note" aria-label="Search this note" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sclear" id="findClear" aria-label="Clear search" hidden>×</button></div>
     <div class="findrow">
       <span id="findCount" class="findcount" aria-live="polite"></span>
       <button type="button" id="findPrev" class="findnav" aria-label="Previous match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
@@ -2903,7 +2903,7 @@ byId('back').onclick = () => closeDir();
 byId('search').addEventListener('input', renderDir);
 byId('search').addEventListener('keydown', e => {
   if (selecting) return;
-  if (e.key === 'Enter') { const first = byId('dirList').querySelector('.item'), q = byId('search').value.trim(); if (first) { byId('search').blur(); closeDir(+first.dataset.i); if (q) openFind(q, false); } }
+  if (e.key === 'Enter') { e.preventDefault(); byId('search').blur(); } /* the keyboard's search key = the ✓: keyboard away, results stay */
   if (e.key === 'Escape') closeDir();
 });
 byId('foldAll').onclick = () => {
@@ -3169,7 +3169,7 @@ byId('findNote').onclick = () => openFind(undefined, true);
 byId('findProj').onclick = () => { closeMenu(); const q = byId('findBar').hidden ? '' : byId('findIn').value.trim(); closeFind(); openDir(q); byId('search').focus({preventScroll: true}); };
 byId('findIn').addEventListener('input', () => findRun(false));
 byId('findIn').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); if (F.hits.length > 1) findStep(e.shiftKey ? -1 : 1); else byId('findIn').blur(); }
+  if (e.key === 'Enter') { e.preventDefault(); byId('findIn').blur(); } /* the keyboard's search key = the ✓ */
   if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
 });
 byId('findPrev').onclick = () => findStep(-1);

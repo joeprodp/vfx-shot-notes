@@ -880,6 +880,21 @@ html.bigtext .pcard .p-meta,html.bigtext .libnote,html.bigtext #status{font-size
 html.sun{--bg:#ffffff;--sheet:#ffffff;--fg:#000000;--title:#00204f;--muted:#1f3346;--field:#ffffff;--field-focus:#fffbe6;--line:#5f7891;--rule:#5f7891;--accent:#003f9e;--carried:#2a2fa8;--carried-field:#f2f3ff;--bar1:#0a3d8f;--bar2:#021a40;--hl:#c9a52a;--hl-ink:#000;--hl-line:#7a5d00}
 html.sun body:not(.exporting) #sheet .box,html.sun #projects :is(.pcard,.newproj input,.search){border-color:#5f7891!important}
 html.sun #sheet .cap,html.sun .cg-l{color:#000}
+/* ===== v83: Storage & data ===== */
+.storeinfo{margin:6px 0 10px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--field)}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-top:1px solid var(--line);font-size:14px;color:var(--fg)}
+.srow:first-child{border-top:0}
+.srow b{font-weight:700;text-align:right}
+.srow.good b{color:#1d7a43}
+.srow.warn b{color:var(--warn)}
+.warnnote{margin:0;padding:9px 12px;border-top:1px solid var(--line);color:var(--warn)}
+.storebtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.storebtns [hidden]{display:none}
+.storewhere summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0}
+.storewhere p{margin:6px 0}
+.backupnag{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--hl-soft);border:1.5px solid var(--hl-line);color:var(--fg);font:600 14px var(--sans)}
+.backupnag[hidden]{display:none}
+.backupnag span{flex:1 1 220px}
 </style>
 </head>
 <body>
@@ -953,6 +968,7 @@ html.sun #sheet .cap,html.sun .cg-l{color:#000}
     <span class="restore">Restore from backup<input type="file" id="restoreFile" accept=".json,application/json" aria-label="Choose a backup file to restore"></span>
     <span id="lastBackup" class="libnote"></span>
   </div>
+  <div id="backupNag" class="backupnag" hidden><span id="backupNagMsg"></span><button type="button" id="backupNagGo" class="primary">Back up now</button><button type="button" id="backupNagLater" class="linkbtn">Later</button></div>
   <div id="restoreAsk" class="restoreask" hidden>
     <span id="restoreMsg"></span>
     <button id="restoreMerge" class="primary" type="button">Add to my shots</button>
@@ -960,7 +976,7 @@ html.sun #sheet .cap,html.sun .cg-l{color:#000}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 82 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 83 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -977,14 +993,20 @@ html.sun #sheet .cap,html.sun .cg-l{color:#000}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 82</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 83</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
   </div>
   <div class="setblock" style="border-bottom:0">
-    <h2 class="sethead">Your data</h2>
-    <p class="libnote">Notes, photos and drawings are saved on this device only. Use Back up all projects on the Projects screen to keep a copy.</p>
+    <h2 class="sethead">Storage &amp; data</h2>
+    <div id="storeInfo" class="storeinfo"></div>
+    <div class="storebtns"><button type="button" id="storeBackup" class="primary">Back up now</button><button type="button" id="storeKeep">Keep permanently</button></div>
+    <details class="storewhere"><summary>Where is my data?</summary>
+      <p class="libnote">Everything (notes, take logs, photos and drawings) is kept on this iPhone only, in the private storage iOS gives this app's web address (joeprodp.github.io). It's the iPhone's built-in database for web apps, so there's no folder you can open in the Files app, and nothing is sent to a server, iCloud or anyone else.</p>
+      <p class="libnote">Photos are full copies (deleting one from your Photos app changes nothing here). Drawings are kept as a picture plus their editable lines and words.</p>
+      <p class="libnote"><b>Deleting the Home Screen icon, or clearing Safari's website data, erases all of it.</b> A backup is one file with everything in it, photos and drawings included. Keep it somewhere safe, such as iCloud Drive, and Restore from backup brings it all back, even on another phone.</p>
+    </details>
   </div>
 </section>
 
@@ -1845,7 +1867,7 @@ async function exportSheet(indices, filename) {
 }
 
 /* ---------- System settings (gear on the Projects screen) ---------- */
-byId('sysBtn').onclick = () => { byId('updStatus').textContent = ''; setView('system'); };
+byId('sysBtn').onclick = () => { byId('updStatus').textContent = ''; setView('system'); showStorage(); };
 byId('sysBack').onclick = () => showProjects();
 
 /* ---------- Level: press and hold a Tilt / direction box ---------- */
@@ -3174,7 +3196,7 @@ function fromDataUrl(url) {
   return new Blob([a], {type: mime});
 }
 const stamp = (d = new Date()) => { const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()); };
-function showLastBackup() { byId('lastBackup').textContent = lastBackup ? 'Last backup: ' + when(lastBackup) : 'No backup yet'; }
+function showLastBackup() { byId('lastBackup').textContent = lastBackup ? 'Last backup: ' + when(lastBackup) : 'No backup yet'; if (typeof showBackupNag === 'function') showBackupNag(); if (document.body.classList.contains('view-system')) showStorage(); }
 byId('backup').onclick = async () => {
   const btn = byId('backup'), ls = byId('libStatus');
   btn.disabled = true; ls.textContent = 'Preparing backup…';
@@ -3461,6 +3483,58 @@ pickBar.addEventListener('touchend', pickTap, {passive: false}); pickBar.addEven
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
   document.addEventListener('gesturestart', e => { if (!document.body.matches('.drawingmode, .levelmode')) e.preventDefault(); });
 }
+
+/* ===== v83: Storage & data, keep storage permanently, backup reminder ===== */
+const fmtBytes = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+const isHomeApp = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+async function keepStorage(ask) {
+  try {
+    if (!navigator.storage?.persisted) return null;
+    if (await navigator.storage.persisted()) return true;
+    return ask && navigator.storage.persist ? await navigator.storage.persist() : false;
+  } catch { return null; }
+}
+keepStorage(true); /* ask quietly at start; iPhone grants it to Home Screen apps */
+async function showStorage() {
+  const el = byId('storeInfo'); if (!el) return;
+  let photos = 0, drawings = 0, pBytes = 0, dBytes = 0;
+  for (const x of lib.shots) for (const [k, f] of Object.entries(x.photos || {})) {
+    if (!f) continue;
+    if (isDrawing(k)) { drawings++; dBytes += f.size || 0; } else { photos++; pBytes += f.size || 0; }
+  }
+  const notes = lib.shots.filter(hasContent).length;
+  let used = null, quota = null;
+  try { const e = await navigator.storage?.estimate?.(); if (e) { used = e.usage; quota = e.quota; } } catch {}
+  const kept = await keepStorage(false), home = isHomeApp();
+  const row = (k, v, cls = '') => '<div class="srow' + cls + '"><span>' + k + '</span><b>' + v + '</b></div>';
+  el.innerHTML =
+    row('Projects', lib.projects.length) +
+    row('Shots with notes', notes) +
+    row('Photos', photos + (photos ? ' · ' + fmtBytes(pBytes) : '')) +
+    row('Drawings', drawings + (drawings ? ' · ' + fmtBytes(dBytes) : '')) +
+    (used != null ? row('Space used', fmtBytes(used) + (quota ? ' of ' + fmtBytes(quota) + ' allowed' : '')) : '') +
+    row('Running as', home ? 'Home Screen app' : 'Safari tab', home ? '' : ' warn') +
+    row('Kept permanently', kept === true ? 'Yes' : kept === false ? 'Not yet' : 'Unknown', kept === true ? ' good' : ' warn') +
+    row('Last backup', lastBackup ? when(lastBackup) : 'Never', backupDue() ? ' warn' : ' good') +
+    (home ? '' : '<p class="libnote warnnote">Notes made in a Safari tab are kept apart from the Home Screen app, and Safari may clear them if the site isn\u2019t used for a while. Tap Share, then Add to Home Screen, and use that icon.</p>');
+  byId('storeKeep').hidden = kept === true || kept === null;
+}
+byId('storeKeep').onclick = async () => {
+  const ok = await keepStorage(true); showStorage();
+  byId('updStatus').textContent = ok ? 'This iPhone will keep the app\u2019s storage.' : 'iPhone didn\u2019t agree yet. It usually does once the app is on the Home Screen and used regularly.';
+};
+byId('storeBackup').onclick = () => byId('backup').click();
+/* Backup reminder on the Projects page: 7 days without a backup (and something to lose) */
+function backupDue() { return lib.shots.some(hasContent) && (!lastBackup || Date.now() - lastBackup > 7 * 864e5); }
+function showBackupNag() {
+  let later = 0; try { later = +localStorage.getItem('vfx-backup-later') || 0; } catch {}
+  const due = backupDue() && Date.now() - later > 864e5;
+  byId('backupNag').hidden = !due; if (!due) return;
+  const days = lastBackup ? Math.floor((Date.now() - lastBackup) / 864e5) : null;
+  byId('backupNagMsg').textContent = days == null ? 'No backup yet. Your notes and photos live only on this iPhone.' : 'Last backup ' + days + ' days ago. Back up to keep a copy of everything.';
+}
+byId('backupNagGo').onclick = () => byId('backup').click();
+byId('backupNagLater').onclick = () => { try { localStorage.setItem('vfx-backup-later', Date.now()); } catch {} byId('backupNag').hidden = true; };
 /* ---------- Menu and Undo controls ---------- */
 function closeMenu() { /* closes the ☰ Menu and the search list */
   byId('menu').hidden = byId('searchMenu').hidden = true;

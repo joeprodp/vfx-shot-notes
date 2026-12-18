@@ -328,11 +328,12 @@ body.exporting .undogroup{display:none}
 .searchwrap{position:relative;display:block;margin-top:12px}
 .searchwrap .search{margin-top:0;padding-left:112px;padding-right:44px}
 .searchwrap .search::-webkit-search-cancel-button{display:none}
-.slabel{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;pointer-events:none;
+.slabel{position:absolute;left:4px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:40px;padding:0 8px;border:0;border-radius:10px;background:transparent;box-shadow:none;cursor:pointer;
   font:800 14px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .slabel svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .searchwrap.on .search{font-weight:700;color:var(--fg);background:color-mix(in srgb,var(--btn) 24%,var(--field));box-shadow:inset 0 0 0 2px var(--accent)}
 .searchwrap.on .slabel{color:var(--accent)}
+.slabel:active{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .sclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:0;
   background:var(--accent);color:var(--sheet);font:700 20px/1 var(--sans);display:grid;place-items:center;box-shadow:none}
 .sclear[hidden]{display:none}
@@ -783,7 +784,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <input id="newProjName" placeholder="New project name, e.g. BIGFOOT" aria-label="New project name" enterkeyhint="done">
     <button class="primary" type="submit">+ New project</button>
   </form>
-  <label class="searchwrap" for="projSearch"><span class="slabel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</span><input id="projSearch" class="search" type="search" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></label>
+  <label class="searchwrap" for="projSearch"><button type="button" class="slabel" data-go="projSearch" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="projSearch" class="search" type="search" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></label>
   <p id="projFilter" class="filternote" role="status" hidden></p>
   <div id="projList" class="plist"></div>
 
@@ -801,7 +802,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 53 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 54 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -817,7 +818,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 53</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 54</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -832,7 +833,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <section id="dir" aria-label="All shots">
   <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">All shots</div><h1 id="dirTitle">Project</h1></div><span id="dirCount" class="sheetno"></span></div>
   <div class="projtools"><button id="settingsBtn" type="button">Project settings</button> <button id="selBtn" type="button">Move notes</button> <button id="foldAll" class="linkbtn" type="button">Open all days</button></div>
-  <label class="searchwrap" for="search"><span class="slabel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</span><input id="search" class="search" type="search" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></label>
+  <label class="searchwrap" for="search"><button type="button" class="slabel" data-go="search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="search" class="search" type="search" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></label>
   <p id="dirFilter" class="filternote" role="status" hidden></p>
   <p id="moveStatus" class="libnote" role="status" style="margin-top:8px"></p>
   <div id="dirList"></div>
@@ -2732,9 +2733,19 @@ function searchState(inputId, noteId, text) {
   note.innerHTML = '<span>' + esc(text) + ' <mark>' + esc(q) + '</mark></span><button type="button" data-clear="' + inputId + '">Show all</button>';
 }
 document.addEventListener('click', e => {
+  const go = e.target.closest('.slabel[data-go]');
+  if (go) { /* the magnifier: with words in the box, close the keyboard and show the results; empty, start typing */
+    e.preventDefault(); const inp = byId(go.dataset.go);
+    if (!inp.value.trim()) { inp.focus(); return; }
+    inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true}));
+    const note = byId(inp.id === 'search' ? 'dirFilter' : 'projFilter'); note.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return;
+  }
   const b = e.target.closest('.sclear, [data-clear]'); if (!b) return;
-  const inp = byId(b.dataset.for || b.dataset.clear); inp.value = ''; inp.dispatchEvent(new Event('input', {bubbles: true}));
+  e.preventDefault(); /* × or Show all: end the search, everything comes back */
+  const inp = byId(b.dataset.for || b.dataset.clear); inp.value = ''; inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true}));
 });
+/* the keyboard's Search key also closes the keyboard and shows the results */
+byId('projSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); byId('projSearch').blur(); } });
 byId('projList').addEventListener('click', e => {
   const c = e.target.closest('.pcard'); if (!c) return;
   const q = byId('projSearch').value.trim();

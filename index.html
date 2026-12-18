@@ -1053,6 +1053,12 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
 #projects .phead .newproj button.primary{background:#fff!important;color:var(--bar1)!important;border-color:#fff!important;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)!important}
 #projects .phead .slabel{color:var(--bar1)}
 #projects .phead .filternote{color:rgba(255,255,255,.85)}
+/* v132: pinstripes — every other camera-grid row and every other take a shade darker (screen only) */
+:root{--stripe:color-mix(in srgb,var(--field),var(--accent) 10%)}
+:root[data-theme="dark"]{--stripe:color-mix(in srgb,var(--field),#ffffff 5%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--stripe:color-mix(in srgb,var(--field),#ffffff 5%)}}
+body:not(.exporting) #camgrid .cgc.alt .box:not(.carried):not(:focus),body:not(.exporting) #takeBody .row:nth-child(even) .box:not(.carried):not(:focus){background:var(--stripe)}
+body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--stripe) 55%,transparent)}
 </style>
 </head>
 <body>
@@ -1138,7 +1144,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 131 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 132 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1155,7 +1161,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 131</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 132</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1326,10 +1332,10 @@ const PLACEHOLDER = {'Camera roll': L => 'e.g. ' + L + '001', 'Lens': () => 'mm'
 const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
   '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h ' + camCls(i) + '" data-cam="' + i + '"><button type="button" class="campill camren ' + camCls(i) + '" data-ren="' + i + '" aria-label="Rename ' + L + ' cam">' + L + ' cam</button>' + '</span>').join('') +
-  CAM_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
-    CAMS.map(([L, kp, ip], i) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' ' + camCls(i) + (r === 0 ? ' toprow' : '') + '" data-cam="' + i, L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
-  SHARED_FIELDS.map(([cap, name, mode]) => '<label class="cg-l" for="f-' + slug(name) + '">' + cap + '</label>' +
-    camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
+  CAM_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l' + (r % 2 ? ' alt' : '') + '" for="f-' + slug(name) + '">' + cap + '</label>' +
+    CAMS.map(([L, kp, ip], i) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' ' + camCls(i) + (r === 0 ? ' toprow' : '') + (r % 2 ? ' alt' : '') + '" data-cam="' + i, L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
+  SHARED_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l' + ((CAM_FIELDS.length + r) % 2 ? ' alt' : '') + '" for="f-' + slug(name) + '">' + cap + '</label>' +
+    camInput('f-' + slug(name), name, mode, cap, ' cg-shared' + ((CAM_FIELDS.length + r) % 2 ? ' alt' : ''), 'shared')).join('') + '</div>';
 const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the log itself grows as you go */
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
     [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', '', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','',' purpose']].map(([name, mode, cls]) => {
@@ -3964,7 +3970,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 131'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 132'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

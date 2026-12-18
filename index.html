@@ -332,6 +332,9 @@ body.exporting .undogroup{display:none}
 .searchwrap{position:relative;display:block;margin-top:12px}
 .searchwrap .search{margin-top:0;padding-left:88px;padding-right:44px}
 .searchwrap .search::-webkit-search-cancel-button{display:none}
+/* v68: plain text boxes with none of iPhone's own search-box trimmings (its magnifier, its clear button) */
+.searchwrap .search{-webkit-appearance:none;appearance:none}
+.searchwrap .search::-webkit-search-decoration,.searchwrap .search::-webkit-search-results-button,.searchwrap .search::-webkit-search-results-decoration{-webkit-appearance:none;display:none}
 .slabel{position:absolute;left:4px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:40px;padding:0 8px;border:0;border-radius:10px;background:transparent;box-shadow:none;pointer-events:none;
   font:800 14px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .slabel svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
@@ -802,7 +805,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <input id="newProjName" placeholder="New project name, e.g. BIGFOOT" aria-label="New project name" enterkeyhint="done">
     <button class="primary" type="submit">+ New project</button>
   </form>
-  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="projSearch" class="search" type="search" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
+  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="projSearch" class="search" type="text" inputmode="search" autocapitalize="off" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
   <p id="projFilter" class="filternote" role="status" hidden></p>
   <div id="projList" class="plist"></div>
 
@@ -820,7 +823,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 67 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 68 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -834,7 +837,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 67</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 68</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -849,7 +852,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <section id="dir" aria-label="All shots">
   <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">All shots</div><h1 id="dirTitle">Project</h1></div><span id="dirCount" class="sheetno"></span></div>
   <div class="projtools"><button id="settingsBtn" type="button">Project settings</button> <button id="selBtn" type="button">Move notes</button> <button id="foldAll" class="linkbtn" type="button">Open all days</button></div>
-  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="search" class="search" type="search" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></div>
+  <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="search" class="search" type="text" inputmode="search" autocapitalize="off" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></div>
   <p id="dirFilter" class="filternote" role="status" hidden></p>
   <p id="moveStatus" class="libnote" role="status" style="margin-top:8px"></p>
   <div id="dirList"></div>
@@ -898,7 +901,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <main id="sheet">
   <!-- Search this note: same look and place as the project search; stays in view while you scroll -->
   <div id="findBar" class="findbar" role="search" hidden>
-    <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="findIn" class="search" type="search" placeholder="this note" aria-label="Search this note" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sclear" id="findClear" aria-label="Clear search" hidden>×</button></div>
+    <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="findIn" class="search" type="text" inputmode="search" autocapitalize="off" placeholder="this note" aria-label="Search this note" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sclear" id="findClear" aria-label="Clear search" hidden>×</button></div>
     <div class="findrow">
       <span id="findCount" class="findcount" aria-live="polite"></span>
       <button type="button" id="findPrev" class="findnav" aria-label="Previous match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>

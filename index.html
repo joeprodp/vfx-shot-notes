@@ -989,11 +989,14 @@ body.exporting .ghost{display:none!important}
 @keyframes lvswap{0%{box-shadow:0 0 0 0 var(--hl)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--hl) 40%,transparent)}100%{box-shadow:0 2px 8px rgba(0,0,0,.25)}}
 /* v120: the sticky bar is All Projects · Scene · Shot, full text */
 .jumpbar.crumbs{align-items:center;gap:4px;padding:5px}
-.jumpbar.crumbs .crnav{flex:0 0 52px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--field);color:var(--accent)}
-.jumpbar.crumbs .crnav svg{width:20px;height:20px;fill:currentColor}
+.jumpbar.crumbs .crnav{flex:0 0 54px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--field);color:var(--accent)}
+.jumpbar.crumbs .crnav svg{width:28px;height:28px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .jumpbar.crumbs .crnav:active:not(:disabled){background:var(--hl);color:var(--hl-ink)}
 .jumpbar.crumbs .crnav:disabled{opacity:.3}
-.jumpbar.crumbs .crshot{text-align:center!important}
+.jumpbar.crumbs .crshot{text-align:center!important;background:var(--hl)!important;border-radius:11px!important;min-height:46px;padding:4px 10px!important}
+.jumpbar.crumbs .crshot:active{filter:brightness(.95)}
+.jumpbar.crumbs .crshot .jss>span{color:var(--hl-ink)!important;font-size:16px!important}
+.jumpbar.crumbs .crshot .jss b{color:var(--hl-ink)!important;opacity:.72}
 .jumpbar.crumbs .jss{align-items:center}
 .jumpbar.crumbs .crhome{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:4px 10px 4px 4px;color:var(--accent);font:700 14px var(--sans);border-right:1px solid var(--line);border-radius:10px 0 0 10px}
 .jumpbar.crumbs .crhome svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1085,7 +1088,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 121 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 122 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1102,7 +1105,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 121</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 122</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3885,7 +3888,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 121'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 122'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

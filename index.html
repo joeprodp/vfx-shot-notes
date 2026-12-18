@@ -831,10 +831,10 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
 #takes textarea.tbox{flex:1 1 auto;resize:none;overflow:hidden;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;min-height:42px}
 #takes .row>.cell:first-child textarea.tbox{overflow-wrap:break-word;padding-left:6px;padding-right:4px}
 /* floating messages */
-#status{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translate(-50%,-8px);width:max-content;max-width:min(92vw,560px);margin:0;
+#status{position:fixed;z-index:60;left:50%;top:auto;bottom:calc(86px + var(--kbd,0px) + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);width:max-content;max-width:min(92vw,560px);margin:0;
   padding:10px 16px;border-radius:14px;background:rgba(11,26,52,.94);color:#fff;font:600 14px/1.35 var(--sans);box-shadow:0 12px 30px -10px rgba(4,12,30,.6);
   opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
-#status.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#status.show{opacity:1;transform:translate(-50%,0)} /* taps go straight through to the page */
 body.exporting #status{display:none}
 .savedpill{position:fixed;z-index:29;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(22px + var(--kbd,0px) + env(safe-area-inset-bottom,0px));padding:6px 12px;border-radius:999px;
   background:var(--sheet);color:var(--muted);border:1px solid var(--line);font:700 12px var(--sans);box-shadow:0 6px 16px -8px rgba(8,26,60,.4);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -895,6 +895,9 @@ html.sun #sheet .cap,html.sun .cg-l{color:#000}
 .backupnag{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--hl-soft);border:1.5px solid var(--hl-line);color:var(--fg);font:600 14px var(--sans)}
 .backupnag[hidden]{display:none}
 .backupnag span{flex:1 1 220px}
+/* v84: nothing animated or highlighted goes into a PDF (the PDF maker can't read modern colour mixes) */
+body.exporting *,body.exporting *::before,body.exporting *::after{animation:none!important;transition:none!important}
+body.exporting #sheet .box{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -976,7 +979,7 @@ html.sun #sheet .cap,html.sun .cg-l{color:#000}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 83 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 84 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -986,14 +989,14 @@ html.sun #sheet .cap,html.sun .cg-l{color:#000}
   <div class="setblock">
     <h2 class="sethead">Appearance</h2>
     <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="sun">Sunlight</button></span>
-    <p class="libnote">Auto follows your iPhone's Light / Dark setting. Sunlight is a high-contrast light look for working outdoors. Saved on this device. PDFs always print light.</p>
+    <p class="libnote">Auto follows your <span class="pdev">iPhone</span>'s Light / Dark setting. Sunlight is a high-contrast light look for working outdoors. Saved on this device. PDFs always print light.</p>
     <h2 class="sethead" style="margin-top:14px">Text size</h2>
     <span class="seg textseg" role="group" aria-label="Text size"><button type="button" data-text="normal">Normal</button><button type="button" data-text="large">Larger</button></span>
     <p class="libnote">Larger makes the boxes, labels and buttons easier to read at arm's length.</p>
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 83</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 84</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1003,9 +1006,9 @@ html.sun #sheet .cap,html.sun .cg-l{color:#000}
     <div id="storeInfo" class="storeinfo"></div>
     <div class="storebtns"><button type="button" id="storeBackup" class="primary">Back up now</button><button type="button" id="storeKeep">Keep permanently</button></div>
     <details class="storewhere"><summary>Where is my data?</summary>
-      <p class="libnote">Everything (notes, take logs, photos and drawings) is kept on this iPhone only, in the private storage iOS gives this app's web address (joeprodp.github.io). It's the iPhone's built-in database for web apps, so there's no folder you can open in the Files app, and nothing is sent to a server, iCloud or anyone else.</p>
+      <p class="libnote">Everything (notes, take logs, photos and drawings) is kept on this <span class="pdev">iPhone</span> only, in the private storage <span class="pos">iOS</span> gives this app's web address (joeprodp.github.io). It's the phone's built-in database for web apps, so there's no folder you can open in the Files app, and nothing is sent to a server, iCloud or anyone else.</p>
       <p class="libnote">Photos are full copies (deleting one from your Photos app changes nothing here). Drawings are kept as a picture plus their editable lines and words.</p>
-      <p class="libnote"><b>Deleting the Home Screen icon, or clearing Safari's website data, erases all of it.</b> A backup is one file with everything in it, photos and drawings included. Keep it somewhere safe, such as iCloud Drive, and Restore from backup brings it all back, even on another phone.</p>
+      <p class="libnote"><b>Deleting the Home Screen icon, or clearing <span class="pbrowser">Safari</span>'s website data, erases all of it.</b> A backup is one file with everything in it, photos and drawings included. Keep it somewhere safe, such as iCloud Drive, and Restore from backup brings it all back, even on another phone.</p>
     </details>
   </div>
 </section>
@@ -1955,19 +1958,20 @@ function lvOrient(e) {
   if (h != null) LV.heading = h;
   lvShow();
 }
+const lvAbs = e => { if (!LV.frozen && e.alpha != null) LV.heading = (360 - e.alpha) % 360; }; /* Android: true compass heading */
 function lvListen(on) {
-  if (on && !LV.on) { window.addEventListener('deviceorientation', lvOrient); LV.on = true; }
-  if (!on && LV.on) { window.removeEventListener('deviceorientation', lvOrient); LV.on = false; }
+  if (on && !LV.on) { window.addEventListener('deviceorientation', lvOrient); if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', lvAbs); LV.on = true; }
+  if (!on && LV.on) { window.removeEventListener('deviceorientation', lvOrient); window.removeEventListener('deviceorientationabsolute', lvAbs); LV.on = false; }
 }
 async function lvStart() {
   const D = window.DeviceOrientationEvent;
-  if (!D) { byId('lvHint').textContent = 'This device has no motion sensor. Use the level on an iPhone or iPad.'; return; }
+  if (!D) { byId('lvHint').textContent = 'This device has no motion sensor. Use the level on a phone or tablet.'; return; }
   if (typeof D.requestPermission === 'function') {
     try { if (await D.requestPermission() !== 'granted') { byId('lvHint').textContent = 'Motion access was declined. To use the level, allow Motion & Orientation Access in Settings › Safari (or reinstall the Home Screen app), then try again.'; return; } }
     catch { byId('lvStart').hidden = false; return; }
   }
   byId('lvStart').hidden = true; byId('lvHint').textContent = LV_HINT[LV.mode]; lvListen(true);
-  setTimeout(() => { if (!LV.have && !lvEl.hidden) byId('lvHint').textContent = 'No reading yet. This works on an iPhone or iPad; computers have no level sensor.'; }, 2500);
+  setTimeout(() => { if (!LV.have && !lvEl.hidden) byId('lvHint').textContent = 'No reading yet. This works on a phone or tablet; computers have no level sensor.'; }, 2500);
 }
 function openLevel(box) {
   const s = shot(), i = CAMS.findIndex(([, kp]) => kp + 'Tilt' === box.name);
@@ -2581,6 +2585,7 @@ async function waitImages() {
 }
 /* html2canvas drops line breaks in text areas, so the snapshot swaps each one for a block with the same look and text */
 function keepLineBreaks(doc) {
+  doc.querySelectorAll('.flash, .lvflash, .findhit, .findcur, .cellflash').forEach(e => e.classList.remove('flash', 'lvflash', 'findhit', 'findcur', 'cellflash'));
   doc.querySelectorAll('[placeholder]').forEach(e => e.removeAttribute('placeholder'));
   doc.querySelectorAll('textarea.box').forEach(ta => {
     const live = byId(ta.id), d = doc.createElement('div');
@@ -2812,6 +2817,7 @@ async function exportShots(indices, filename) {
     status.textContent = r === 'shared' ? 'PDF sent.' : r === 'cancelled' ? 'PDF not sent.' :
       r === 'ready' ? 'PDF ready. Tap Share PDF to send it to Notability, Files or AirDrop.' : 'PDF saved to your downloads.';
   } catch (e) {
+    console.error('PDF failed', e);
     document.body.classList.remove('exporting');
     cur = keep; render();
     status.textContent = 'Could not build the PDF. Try again in a moment.';
@@ -3384,7 +3390,6 @@ window.addEventListener('resize', () => autosizeTakes());
     t = setTimeout(fade, 3600);
   };
   new MutationObserver(show).observe(status, {childList: true, characterData: true, subtree: true});
-  status.addEventListener('click', () => status.classList.remove('show'));
 }
 /* Saved ✓ after each save, on the sheet */
 let savedT = 0;
@@ -3484,6 +3489,14 @@ pickBar.addEventListener('touchend', pickTap, {passive: false}); pickBar.addEven
   document.addEventListener('gesturestart', e => { if (!document.body.matches('.drawingmode, .levelmode')) e.preventDefault(); });
 }
 
+/* ===== v84: words that match the phone (iPhone / Android) ===== */
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const PLAT = IS_ANDROID
+  ? {dev: 'phone', os: 'Android', browser: 'Chrome', install: 'tap ⋮ (top right), then Add to Home screen or Install app'}
+  : {dev: /iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'iPad' : 'iPhone', os: 'iOS', browser: 'Safari', install: 'tap Share, then Add to Home Screen'};
+document.querySelectorAll('.pdev').forEach(e => e.textContent = PLAT.dev);
+document.querySelectorAll('.pos').forEach(e => e.textContent = PLAT.os);
+document.querySelectorAll('.pbrowser').forEach(e => e.textContent = PLAT.browser);
 /* ===== v83: Storage & data, keep storage permanently, backup reminder ===== */
 const fmtBytes = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
 const isHomeApp = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -3513,15 +3526,15 @@ async function showStorage() {
     row('Photos', photos + (photos ? ' · ' + fmtBytes(pBytes) : '')) +
     row('Drawings', drawings + (drawings ? ' · ' + fmtBytes(dBytes) : '')) +
     (used != null ? row('Space used', fmtBytes(used) + (quota ? ' of ' + fmtBytes(quota) + ' allowed' : '')) : '') +
-    row('Running as', home ? 'Home Screen app' : 'Safari tab', home ? '' : ' warn') +
+    row('Running as', home ? 'Home Screen app' : PLAT.browser + ' tab', home ? '' : ' warn') +
     row('Kept permanently', kept === true ? 'Yes' : kept === false ? 'Not yet' : 'Unknown', kept === true ? ' good' : ' warn') +
     row('Last backup', lastBackup ? when(lastBackup) : 'Never', backupDue() ? ' warn' : ' good') +
-    (home ? '' : '<p class="libnote warnnote">Notes made in a Safari tab are kept apart from the Home Screen app, and Safari may clear them if the site isn\u2019t used for a while. Tap Share, then Add to Home Screen, and use that icon.</p>');
+    (home ? '' : '<p class="libnote warnnote">Notes made in a ' + PLAT.browser + ' tab are kept apart from the Home Screen app, and ' + PLAT.browser + ' may clear them if the site isn\u2019t used for a while. To install, ' + PLAT.install + ', and use that icon.</p>');
   byId('storeKeep').hidden = kept === true || kept === null;
 }
 byId('storeKeep').onclick = async () => {
   const ok = await keepStorage(true); showStorage();
-  byId('updStatus').textContent = ok ? 'This iPhone will keep the app\u2019s storage.' : 'iPhone didn\u2019t agree yet. It usually does once the app is on the Home Screen and used regularly.';
+  byId('updStatus').textContent = ok ? 'This ' + PLAT.dev + ' will keep the app\u2019s storage.' : 'The ' + PLAT.dev + ' didn\u2019t agree yet. It usually does once the app is on the Home Screen and used regularly.';
 };
 byId('storeBackup').onclick = () => byId('backup').click();
 /* Backup reminder on the Projects page: 7 days without a backup (and something to lose) */
@@ -3531,7 +3544,7 @@ function showBackupNag() {
   const due = backupDue() && Date.now() - later > 864e5;
   byId('backupNag').hidden = !due; if (!due) return;
   const days = lastBackup ? Math.floor((Date.now() - lastBackup) / 864e5) : null;
-  byId('backupNagMsg').textContent = days == null ? 'No backup yet. Your notes and photos live only on this iPhone.' : 'Last backup ' + days + ' days ago. Back up to keep a copy of everything.';
+  byId('backupNagMsg').textContent = days == null ? 'No backup yet. Your notes and photos live only on this ' + PLAT.dev + '.' : 'Last backup ' + days + ' days ago. Back up to keep a copy of everything.';
 }
 byId('backupNagGo').onclick = () => byId('backup').click();
 byId('backupNagLater').onclick = () => { try { localStorage.setItem('vfx-backup-later', Date.now()); } catch {} byId('backupNag').hidden = true; };
@@ -3603,8 +3616,8 @@ if ('serviceWorker' in navigator) {
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-if (!standalone && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document)
-  (byId('projHint') || status).textContent = 'To install: tap Share, then Add to Home Screen, and always open VFX Shot Notes from that icon. Shots saved here in Safari stay separate from the app.';
+if (!standalone && (IS_ANDROID || /iPhone|iPad|Macintosh/.test(navigator.userAgent)) && 'ontouchend' in document)
+  (byId('projHint') || status).textContent = 'To install: ' + PLAT.install + ', and always open VFX Shot Notes from that icon. Shots saved here in ' + PLAT.browser + ' stay separate from the app.';
 </script>
 </body>
 </html>

@@ -902,6 +902,13 @@ body.exporting #sheet .box{box-shadow:none!important}
 #level,#level *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* v86: while waiting for permission the whole level screen is the start button */
 #level:has(#lvStart:not([hidden])) .lvhero{cursor:pointer;outline:2px dashed color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:-8px}
+/* v87: Top in the jump bar */
+.jumpbar .jtop{flex:0 0 auto;display:inline-flex;align-items:center;gap:1px;padding:4px 7px 4px 4px;color:var(--accent)}
+.jumpbar .jtop svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.jumpbar .jtop:active{background:var(--hl);color:var(--hl-ink)}
+.jumpbar button:not(.jtop){flex:1 1 auto;padding:4px 3px}
+@media (max-width:400px){.jumpbar button{font-size:12.5px}}
+@media (max-width:383px){.jumpbar button{font-size:12px}.jumpbar{gap:0}}
 </style>
 </head>
 <body>
@@ -952,7 +959,7 @@ body.exporting #sheet .box{box-shadow:none!important}
   </span>
 </span>
 <span id="saved" class="savedpill" aria-hidden="true">Saved ✓</span>
-<nav id="jumpbar" class="jumpbar" aria-label="Jump to section"><button type="button" data-jump="details">Shot</button><button type="button" data-jump="camera">Camera</button><button type="button" data-jump="takes">Takes</button><button type="button" data-jump="acq">VFX</button><button type="button" data-jump="f-notes">Notes</button><button type="button" data-jump="photos">Photos</button></nav>
+<nav id="jumpbar" class="jumpbar" aria-label="Jump to section"><button type="button" id="jumpTop" class="jtop" aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>Top</button><button type="button" data-jump="details">Shot</button><button type="button" data-jump="camera">Camera</button><button type="button" data-jump="takes">Takes</button><button type="button" data-jump="acq">VFX</button><button type="button" data-jump="f-notes">Notes</button><button type="button" data-jump="photos">Photos</button></nav>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
@@ -983,7 +990,7 @@ body.exporting #sheet .box{box-shadow:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 86 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 87 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1000,7 +1007,7 @@ body.exporting #sheet .box{box-shadow:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 86</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 87</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3421,6 +3428,7 @@ function showSaved() {
 }
 /* Section jump bar: one tap to a part of the note; the part you're in is lit */
 const JUMPS = [...document.querySelectorAll('#jumpbar button')];
+byId('jumpTop').onclick = () => window.scrollTo({top: 0, behavior: 'smooth'}); /* back to the header */
 byId('jumpbar').addEventListener('click', e => {
   const b = e.target.closest('button[data-jump]'); if (!b) return;
   const el = byId(b.dataset.jump), head = el.id === 'photos' ? el.previousElementSibling : el.id === 'f-notes' ? el.closest('label').previousElementSibling : el.previousElementSibling;

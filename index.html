@@ -1012,10 +1012,17 @@ body.exporting .ghost{display:none!important}
 .jumpbar.crumbs .jss>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 15px var(--sans);color:var(--fg)}
 .jumpbar.crumbs .jss>span{display:block;max-width:100%}
 .jumpbar.crumbs .jss b{font:700 10px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:3px}
+/* v125: Warm — the light look in warm paper tones (about 3200K), same blue and bronze */
+html.warm{--bg:#ece1cc;--sheet:#fbf5e9;--fg:#2b2217;--title:#15315c;--muted:#7a6850;--field:#f4ead8;--field-focus:#fffaf0;--line:#d8c5a2;--rule:#e3d4b6;
+  --accent:#1f56a0;--accent-strong:#18478a;--btn:#2059a6;--bar1:#1d4f92;--bar2:#0d2b52;--bar-accent:#1f56a0;--glow:rgba(31,86,160,.16);
+  --carried:#3f4aa0;--carried-field:#efe5ec;--hl:#c9a646;--hl-ink:#2b2217;--hl-line:#9a7520;--hl-soft:rgba(201,166,70,.26);color-scheme:light}
+html.warm body:not(.exporting) #sheet .box:not(:focus),html.warm #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#d8c5a2!important}
+html.warm body{background:var(--bg)}
+html.warm ::selection{background:rgba(201,166,70,.35)}
 </style>
 </head>
 <body>
-<script>try{var t=localStorage.getItem("vfx-theme"),h=document.documentElement;if(t==="light"||t==="dark")h.dataset.theme=t;if(t==="sun"){h.dataset.theme="light";h.classList.add("sun")}if(localStorage.getItem("vfx-text")==="large")h.classList.add("bigtext")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("vfx-theme"),h=document.documentElement;if(t==="light"||t==="dark")h.dataset.theme=t;if(t==="sun"||t==="warm"){h.dataset.theme="light";h.classList.add("warm")}if(localStorage.getItem("vfx-text")==="large")h.classList.add("bigtext")}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
     <span class="navtop"><button id="toProjects" type="button" aria-label="All projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="tprojects">Projects</span></button><button id="dirBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All shots</button></span>
@@ -1095,7 +1102,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 124 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 125 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1104,15 +1111,15 @@ body.exporting .ghost{display:none!important}
   <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">VFX Shot Notes</div><h1>System settings</h1></div></div>
   <div class="setblock">
     <h2 class="sethead">Appearance</h2>
-    <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="sun">Sunlight</button></span>
-    <p class="libnote">Auto follows your <span class="pdev">iPhone</span>'s Light / Dark setting. Sunlight is a high-contrast light look for working outdoors. Saved on this device. PDFs always print light.</p>
+    <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="warm">Warm</button></span>
+    <p class="libnote">Auto follows your <span class="pdev">iPhone</span>'s Light / Dark setting. Warm is a softer light look in warm paper tones, easier on the eyes in daylight. Saved on this device. PDFs always print light.</p>
     <h2 class="sethead" style="margin-top:14px">Text size</h2>
     <span class="seg textseg" role="group" aria-label="Text size"><button type="button" data-text="normal">Normal</button><button type="button" data-text="large">Larger</button></span>
     <p class="libnote">Larger makes the boxes, labels and buttons easier to read at arm's length.</p>
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 124</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 125</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1817,10 +1824,10 @@ byId('camAskYes').onclick = () => {
 };
 
 /* ---------- Appearance: Auto follows the device; Light and Dark are remembered on this device ---------- */
-function themeNow() { const h = document.documentElement; return h.classList.contains('sun') ? 'sun' : h.dataset.theme || 'auto'; }
+function themeNow() { const h = document.documentElement; return h.classList.contains('warm') ? 'warm' : h.dataset.theme || 'auto'; }
 function setTheme(t) {
-  const h = document.documentElement; h.classList.toggle('sun', t === 'sun'); /* Sunlight = high-contrast light */
-  if (t === 'light' || t === 'dark' || t === 'sun') h.dataset.theme = t === 'sun' ? 'light' : t; else delete h.dataset.theme;
+  const h = document.documentElement; h.classList.remove('sun'); h.classList.toggle('warm', t === 'warm'); /* v125: Warm replaces Sunlight */
+  if (t === 'light' || t === 'dark' || t === 'warm') h.dataset.theme = t === 'warm' ? 'light' : t; else delete h.dataset.theme;
   try { t === 'auto' ? localStorage.removeItem('vfx-theme') : localStorage.setItem('vfx-theme', t); } catch {}
   document.querySelectorAll('.themeseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === themeNow()));
 }
@@ -3909,7 +3916,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 124'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 125'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

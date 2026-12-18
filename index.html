@@ -324,6 +324,24 @@ body.exporting .undogroup{display:none}
 .rename input{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--field);color:var(--fg);font:16px var(--sans);padding:9px 12px;border-radius:4px}
 .dirsub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 
+/* ===== v51: search this note ===== */
+.findbar{position:fixed;left:0;right:0;top:0;z-index:55;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));
+  background:linear-gradient(135deg,var(--bar1),var(--bar2));box-shadow:0 6px 20px -8px rgba(8,26,60,.6)}
+.findbar[hidden]{display:none}
+.findbar input{flex:1 1 auto;min-width:0;min-height:40px;padding:6px 12px;border-radius:10px;border:0;background:#fff;color:#111;font-size:16px}
+.findcount{flex:none;color:#fff;font:600 12px var(--sans);white-space:nowrap;min-width:44px;text-align:center}
+.findbar button{flex:none;min-height:40px;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700;box-shadow:none;padding:6px 10px}
+.findbar .findnav{width:40px;padding:0;display:grid;place-items:center}
+.findbar .findnav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.findbar .findnav:disabled{opacity:.35}
+.findbar .finddone{background:#fff;border-color:#fff;color:var(--bar-accent)}
+.findbar .findall{font-size:12px}
+body.finding{padding-top:58px}
+.box.findhit{background:#fff1a8!important;color:#111!important;box-shadow:inset 0 0 0 2px #e9b500!important}
+.box.findcur{background:#ffcf3d!important;color:#111!important;box-shadow:inset 0 0 0 3px #d97a00!important}
+.photo.findhit{outline:3px solid #e9b500;outline-offset:2px}
+.photo.findcur{outline:4px solid #d97a00;outline-offset:2px}
+.findbar .findnav[hidden],.findbar .findall[hidden]{display:none}
 /* ===== v47: drawing text and bottom Undo | Redo ===== */
 #draw>.dask{padding:10px 12px;background:var(--sheet);border-bottom:1px solid var(--line)}
 .dpill{display:inline-flex;border:2px solid var(--accent);border-radius:999px;overflow:hidden;background:var(--sheet);flex:none}
@@ -707,12 +725,24 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="sharePdf" class="primary" type="button" hidden>Share PDF</button>
     <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions">☰</button>
       <span id="menu" class="menu" role="menu" hidden>
+        <button id="findNote" type="button" role="menuitem">Search this note…</button>
+        <button id="findProj" type="button" role="menuitem">Search this project…</button>
+        <hr>
         <button id="pdf" type="button" role="menuitem">Export…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
       </span></span>
   </div>
+</div>
+<!-- Search this note: a find bar across the top -->
+<div id="findBar" class="findbar" role="search" hidden>
+  <input id="findIn" type="search" placeholder="Search this note" aria-label="Search this note" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+  <span id="findCount" class="findcount" aria-live="polite"></span>
+  <button type="button" id="findPrev" class="findnav" aria-label="Previous match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+  <button type="button" id="findNext" class="findnav" aria-label="Next match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button type="button" id="findAll" class="findall" hidden>Search project</button>
+  <button type="button" id="findDone" class="finddone">Done</button>
 </div>
 <!-- Undo | Redo float at the bottom-right corner on every screen, so they're in reach anywhere down the page -->
 <span class="undogroup">
@@ -749,7 +779,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 50 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 51 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -763,7 +793,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 50</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 51</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2229,7 +2259,7 @@ form.addEventListener('keydown', e => {
 });
 
 /* ---------- Views ---------- */
-function setView(v) { document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings', 'view-system'); document.body.classList.add('view-' + v); window.scrollTo({top:0}); }
+function setView(v) { if (v !== 'sheet' && !byId('findBar').hidden) closeFind(); document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings', 'view-system'); document.body.classList.add('view-' + v); window.scrollTo({top:0}); }
 function openProject(id, index) {
   curProject = id; cur = 0; refreshShots();
   cur = index ?? Math.min(curByProject[id] ?? shots.length - 1, shots.length - 1);
@@ -2643,7 +2673,7 @@ function renderProjects() {
   let html = '', shown = 0;
   for (const p of list) {
     const ps = projShots(p.id).filter(hasContent);
-    const hits = q ? ps.filter(s => Object.values(s.values).join(' ').toLowerCase().includes(q)).length : 0;
+    const hits = q ? ps.filter(s => shotHay(s).includes(q)).length : 0;
     if (q && !p.name.toLowerCase().includes(q) && !hits) continue;
     shown++;
     html += '<button type="button" class="pcard' + (p.id === curProject ? ' last' : '') + '" data-id="' + p.id + '">' +
@@ -2695,7 +2725,7 @@ function renderDir() {
   const q = byId('search').value.trim().toLowerCase();
   const groups = new Map(); let shown = 0;
   shots.forEach((s, i) => {
-    const hay = Object.values(s.values).join(' ').toLowerCase() + ' sheet ' + (i + 1);
+    const hay = shotHay(s) + ' sheet ' + (i + 1);
     if (q && !hay.includes(q)) return;
     const k = dayKey(s);
     if (!groups.has(k)) groups.set(k, []);
@@ -2754,7 +2784,7 @@ byId('back').onclick = () => closeDir();
 byId('search').addEventListener('input', renderDir);
 byId('search').addEventListener('keydown', e => {
   if (selecting) return;
-  if (e.key === 'Enter') { const first = byId('dirList').querySelector('.item'); if (first) closeDir(+first.dataset.i); }
+  if (e.key === 'Enter') { const first = byId('dirList').querySelector('.item'), q = byId('search').value.trim(); if (first) { byId('search').blur(); closeDir(+first.dataset.i); if (q) openFind(q, false); } }
   if (e.key === 'Escape') closeDir();
 });
 byId('foldAll').onclick = () => {
@@ -2769,7 +2799,7 @@ byId('dirList').addEventListener('click', e => {
     ids.forEach(id => all ? selected.delete(id) : selected.add(id)); renderDir(); return;
   }
   const it = e.target.closest('.item'); if (!it) return;
-  if (!selecting) { closeDir(+it.dataset.i); return; }
+  if (!selecting) { const q = byId('search').value.trim(); closeDir(+it.dataset.i); if (q) openFind(q, false); return; } /* the shot opens with its matches lit */
   selected.has(it.dataset.id) ? selected.delete(it.dataset.id) : selected.add(it.dataset.id);
   const on = selected.has(it.dataset.id);
   it.classList.toggle('sel', on); it.setAttribute('aria-pressed', on); it.querySelector('.tick').textContent = on ? '✓' : '';
@@ -2955,6 +2985,63 @@ byId('restoreReplace').onclick = () => {
   finishRestore('Replaced with the backup: ' + lib.projects.length + (lib.projects.length === 1 ? ' project, ' : ' projects, ') + lib.shots.length + (lib.shots.length === 1 ? ' shot.' : ' shots.'));
 };
 
+/* ---------- Search: this note (find bar) and this project (All shots) ---------- */
+const drawTexts = s => Object.values(s.drawData || {}).flatMap(d => (d.strokes || []).filter(x => x.tool === 'text').map(x => x.text));
+const shotHay = s => [...Object.values(s.values || {}), ...Object.values(s.camNames || {}), ...drawTexts(s)].join(' ').toLowerCase();
+const F = {hits: [], i: -1};
+function findRun(keep) {
+  form.querySelectorAll('.findhit, .findcur').forEach(el => el.classList.remove('findhit', 'findcur'));
+  const q = byId('findIn').value.trim().toLowerCase(), s = shot();
+  F.hits = [];
+  if (q) {
+    for (const el of form.querySelectorAll('.box')) if (el.value && el.value.toLowerCase().includes(q) && el.getClientRects().length) F.hits.push(el);
+    for (const tile of form.querySelectorAll('.photo.drawing')) {
+      const d = s?.drawData?.[tile.dataset.name];
+      if (d && (d.strokes || []).some(x => x.tool === 'text' && x.text.toLowerCase().includes(q))) F.hits.push(tile);
+    }
+  }
+  F.hits.forEach(el => el.classList.add('findhit'));
+  F.i = F.hits.length ? (keep ? Math.min(Math.max(F.i, 0), F.hits.length - 1) : 0) : -1;
+  findShow(!keep);
+}
+function findShow(scroll) {
+  const n = F.hits.length, q = byId('findIn').value.trim();
+  form.querySelectorAll('.findcur').forEach(el => el.classList.remove('findcur'));
+  byId('findCount').textContent = !q ? '' : n ? (F.i + 1) + ' of ' + n : 'None';
+  byId('findPrev').disabled = byId('findNext').disabled = n < 2;
+  const others = q && !n ? shots.filter((x, i) => i !== cur && shotHay(x).includes(q.toLowerCase())).length : 0;
+  byId('findAll').hidden = !others; byId('findAll').textContent = others ? others + ' in other shots' : 'Search project';
+  byId('findPrev').hidden = byId('findNext').hidden = !!others; /* no matches here: offer the other shots in their place */
+  const el = F.hits[F.i]; if (!el) return;
+  el.classList.add('findcur');
+  if (scroll) el.scrollIntoView({block: 'center', inline: 'center', behavior: 'smooth'});
+}
+function findStep(d) { if (!F.hits.length) return; F.i = (F.i + d + F.hits.length) % F.hits.length; findShow(true); }
+function openFind(q, focus) {
+  closeMenu(); byId('findBar').hidden = false; document.body.classList.add('finding');
+  if (typeof q === 'string') byId('findIn').value = q;
+  findRun(false);
+  if (focus) { byId('findIn').focus({preventScroll: true}); byId('findIn').select(); }
+}
+function closeFind() {
+  byId('findBar').hidden = true; document.body.classList.remove('finding');
+  form.querySelectorAll('.findhit, .findcur').forEach(el => el.classList.remove('findhit', 'findcur')); F.hits = []; F.i = -1;
+  if (document.activeElement === byId('findIn')) byId('findIn').blur();
+}
+byId('findNote').onclick = () => openFind(undefined, true);
+byId('findProj').onclick = () => { closeMenu(); const q = byId('findBar').hidden ? '' : byId('findIn').value.trim(); closeFind(); openDir(q); byId('search').focus({preventScroll: true}); };
+byId('findIn').addEventListener('input', () => findRun(false));
+byId('findIn').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); if (F.hits.length > 1) findStep(e.shiftKey ? -1 : 1); else byId('findIn').blur(); }
+  if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+});
+byId('findPrev').onclick = () => findStep(-1);
+byId('findNext').onclick = () => findStep(1);
+byId('findDone').onclick = closeFind;
+byId('findAll').onclick = () => { const q = byId('findIn').value.trim(); closeFind(); openDir(q); };
+let findT = 0;
+form.addEventListener('input', () => { if (byId('findBar').hidden) return; clearTimeout(findT); findT = setTimeout(() => findRun(true), 300); });
+{ const plain = render; render = function () { const r = plain.apply(this, arguments); if (!byId('findBar').hidden) { if (document.body.classList.contains('view-sheet')) findRun(false); else closeFind(); } return r; }; }
 /* ---------- Menu and Undo controls ---------- */
 function closeMenu() { byId('menu').hidden = true; byId('menuBtn').setAttribute('aria-expanded', 'false'); }
 byId('menuBtn').onclick = e => {

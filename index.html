@@ -815,7 +815,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 55 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 56 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -831,7 +831,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 55</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 56</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2305,7 +2305,7 @@ form.addEventListener('keydown', e => {
 });
 
 /* ---------- Views ---------- */
-function setView(v) { if (v !== 'sheet' && !byId('findBar').hidden) closeFind(); document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings', 'view-system'); document.body.classList.add('view-' + v); window.scrollTo({top:0}); }
+function setView(v) { if (v !== 'sheet' && !byId('findBar').hidden) closeFind(); document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings', 'view-system'); document.body.classList.add('view-' + v); document.querySelectorAll('.searchspacer').forEach(x => x.style.height = '0px'); window.scrollTo({top:0}); }
 function openProject(id, index) {
   curProject = id; cur = 0; refreshShots();
   cur = index ?? Math.min(curByProject[id] ?? shots.length - 1, shots.length - 1);
@@ -2750,15 +2750,38 @@ document.addEventListener('click', e => {
   if (go) { /* the magnifier: with words in the box, close the keyboard and show the results; empty, start typing */
     e.preventDefault(); const inp = byId(go.dataset.go);
     if (!inp.value.trim()) { inp.focus(); return; }
-    inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true}));
-    const note = byId(inp.id === 'search' ? 'dirFilter' : 'projFilter'); note.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return;
+    searchMark(inp); inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
   }
   const b = e.target.closest('.sclear, [data-clear]'); if (!b) return;
   e.preventDefault(); /* × or Show all: end the search, everything comes back */
-  const inp = byId(b.dataset.for || b.dataset.clear); inp.value = ''; inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true}));
+  const inp = byId(b.dataset.for || b.dataset.clear); searchMark(inp); inp.value = ''; inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp);
 });
+/* The search box stays where it was on screen when you started: remembered when you tap into it,
+   put back after the keyboard closes and the list gets shorter (a spacer keeps the page tall enough). */
+const SP = {}; let lastTapAt = 0;
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.searchwrap')) lastTapAt = Date.now(); }, true);
+function searchMark(inp) { if (SP[inp.id] == null) SP[inp.id] = inp.getBoundingClientRect().top; }
+function searchHold(inp) {
+  const want = SP[inp.id]; if (want == null) return;
+  const sec = inp.closest('section'); let sp = sec.querySelector('.searchspacer');
+  if (!sp) { sp = document.createElement('div'); sp.className = 'searchspacer'; sp.setAttribute('aria-hidden', 'true'); sec.appendChild(sp); }
+  const put = () => {
+    if (!inp.getClientRects().length) { sp.style.height = '0px'; return; } /* left this screen */
+    sp.style.height = '0px';
+    const shift = inp.getBoundingClientRect().top - want, room = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+    if (shift > room) sp.style.height = Math.ceil(shift - room) + 'px';
+    if (Math.abs(shift) > 1) window.scrollTo(0, window.scrollY + shift);
+  };
+  put(); requestAnimationFrame(put); setTimeout(put, 350); setTimeout(put, 700); /* again as the keyboard finishes closing */
+}
+for (const id of ['projSearch', 'search']) {
+  const inp = byId(id);
+  inp.addEventListener('pointerdown', () => { SP[id] = null; searchMark(inp); }); /* before iPhone scrolls for the keyboard */
+  inp.addEventListener('focus', () => searchMark(inp));
+  inp.addEventListener('blur', () => { if (inp.dataset.holding || Date.now() - lastTapAt < 400) return; /* tapped something else: leave the page alone */ inp.dataset.holding = '1'; searchHold(inp); setTimeout(() => { delete inp.dataset.holding; SP[id] = null; }, 800); });
+}
 /* the keyboard's Search key also closes the keyboard and shows the results */
-byId('projSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); byId('projSearch').blur(); } });
+byId('projSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); byId('projSearch').blur(); } }); /* blur puts the box back in its place */
 byId('projList').addEventListener('click', e => {
   const c = e.target.closest('.pcard'); if (!c) return;
   const q = byId('projSearch').value.trim();

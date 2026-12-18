@@ -438,7 +438,7 @@ body:not(.exporting) .photo.findcur{outline:4px solid var(--hl-line);outline-off
 #takes{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;border-bottom:1px solid var(--line)}
 #takes .logbody{width:100%;max-height:280px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 /* With many cameras the Take column stays in view while the log slides sideways */
-#takes.many .logbody{width:calc(120px + var(--n) * 86px + 240px)}
+#takes.many .logbody{width:calc(120px + var(--n) * 86px)}
 .log.many .row>.cell:first-child,.log.many .head>.cap:first-child{position:relative;z-index:3;background:var(--sheet);transform:translateX(var(--sx,0px));will-change:transform}
 .log.many .row>.cell:first-child .box{background:var(--field)}
 .logfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
@@ -914,6 +914,17 @@ body.exporting #sheet .box{box-shadow:none!important}
 .pkrow button.pktoday{background:var(--hl);color:var(--hl-ink);border-color:var(--hl-line)}
 /* v91: TC column */
 #takes .tccell textarea.tbox{font-size:13px;padding-top:calc(var(--tcpad,10px) + 3px);padding-left:4px;padding-right:2px;overflow-wrap:normal;word-break:keep-all;font-variant-numeric:tabular-nums}
+/* v92: Purpose / settings / issues on its own full-width line under each take (screen only) */
+body:not(.exporting) #takes .row>.cell.purpose{grid-column:1/-1}
+body:not(.exporting) #takes .head>.cap.purpcap{display:none}
+.log.many .row>.cell.tccell,.log.many .head>.cap.tccap{position:relative;z-index:3;background:var(--sheet);transform:translateX(var(--sx,0px));will-change:transform}
+.log.many .row>.cell.tccell .box{background:var(--field)}
+body.exporting .log .row>.cell.tccell,body.exporting .log .head>.cap.tccap{transform:none}
+body:not(.exporting) .log.many .row>.cell.purpose{justify-self:start;width:var(--vw,100%);position:relative;z-index:2;transform:translateX(var(--sx,0px));will-change:transform}
+body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!important;border-left-width:1px!important;min-height:36px;border-bottom-color:color-mix(in srgb,var(--line) 55%,var(--fg))}
+:root[data-theme="light"] body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}}
+#takes .cell.purpose .box::placeholder{font-style:italic;color:var(--muted);opacity:.75}
 </style>
 </head>
 <body>
@@ -995,7 +1006,7 @@ body.exporting #sheet .box{box-shadow:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 91 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 92 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1012,7 +1023,7 @@ body.exporting #sheet .box{box-shadow:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 91</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 92</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1182,12 +1193,12 @@ byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
     camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
 const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the log itself grows as you go */
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
-    [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
+    [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','',' purpose']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
-      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea></label>';
+      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') ? ' placeholder="Purpose / settings / issues"' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea></label>';
     }).join('') + '</div>';
 byId('takes').innerHTML =
-  '<div class="row head"><span class="cap">Take</span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
+  '<div class="row head"><span class="cap">Take</span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap purpcap">Purpose / settings / issues</span></div>' +
   '<div class="logbody" id="takeBody">' + Array.from({length:TAKE_ROWS}, (_, i) => takeRowHtml(i)).join('') + '</div>';
 byId('acq').innerHTML =
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Clean plate','Clean plate'],['Color chart','Color chart'],['HDRI / 360°','HDRI']]) +
@@ -1489,7 +1500,11 @@ function camView(from, to) {
   const narrow = matchMedia('(max-width: 640px)').matches, logMany = many || (narrow && k >= 3 && !document.body.classList.contains('exporting'));
   g.classList.toggle('many', many); t.classList.toggle('many', logMany);
   const only = document.body.classList.contains('camsonly');
-  t.style.setProperty('--cols', only ? '10fr 14fr' + ' 22fr'.repeat(k) : logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
+  const ex = document.body.classList.contains('exporting');
+  t.style.setProperty('--vw', t.clientWidth + 'px');
+  /* On screen each take's Purpose / settings / issues is a full-width line under its clips; the PDF keeps it as the last column */
+  if (!ex && !only) t.style.setProperty('--cols', logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr))' : 'minmax(44px,.8fr) minmax(62px,1fr)' + ' minmax(70px,1.6fr)'.repeat(k));
+  else t.style.setProperty('--cols', only ? '10fr 14fr' + ' 22fr'.repeat(k) : logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
     k <= 2 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 17fr 17fr 43fr' : 'minmax(48px,9fr) minmax(64px,11fr) 14fr 14fr 52fr') : k === 3 ? '9fr 11fr 13fr 13fr 13fr 41fr' : '8fr 10fr' + ' 11fr'.repeat(k) + ' 38fr');
 }
 function showCams(s) {
@@ -1563,6 +1578,7 @@ function showTakes(s, n = takeRowCount(s)) {
 }
 /* Keep the Take column in view while the log slides sideways */
 byId('takes').addEventListener('scroll', () => byId('takes').style.setProperty('--sx', byId('takes').scrollLeft + 'px'), {passive: true});
+window.addEventListener('resize', () => byId('takes').style.setProperty('--vw', byId('takes').clientWidth + 'px'));
 /* Typing in the last row opens a fresh one under it, so there's always a row ready */
 form.addEventListener('input', ({target}) => {
   if (target.dataset?.take === undefined || !target.value) return;

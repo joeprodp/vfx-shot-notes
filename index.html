@@ -803,21 +803,26 @@ body.view-sheet .toolbar .actions>#confirm:not([hidden]),body.view-sheet .toolba
 body.view-sheet .toolbar button.cellflash{animation:cellflash .55s ease-out}
 body.view-sheet .toolbar button.cellflash svg{transition:none}
 /* v76: slightly thicker grid lines on the sheet in light mode (not in exports) */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box{border-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d0e1}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box{border-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d9e5}}
 :root[data-theme="light"] body:not(.exporting) #sheet .box{border-width:2px}
 :root[data-theme="light"] body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}
 :root[data-theme="light"] body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}
 :root[data-theme="light"] body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}
 :root[data-theme="light"] body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}
 :root[data-theme="light"] body:not(.exporting) #sheet #takes{border-bottom-width:2px}
-:root[data-theme="light"] body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d0e1}
+:root[data-theme="light"] body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d9e5}
 /* v77: slightly bolder lines on the Projects page in light mode */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) #projects :is(.pcard,.newproj input,.search,.library button,.restore,.gear){border-width:2px}:root:not([data-theme="dark"]) #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#c3d0e1}:root:not([data-theme="dark"]) #projects .searchwrap.on .search{border-color:var(--hl-line)}:root:not([data-theme="dark"]) #projects .dirhead{border-bottom-width:2px}:root:not([data-theme="dark"]) #projects .section-label{border-top-width:2px}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) #projects :is(.pcard,.newproj input,.search,.library button,.restore,.gear){border-width:2px}:root:not([data-theme="dark"]) #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#c3d9e5}:root:not([data-theme="dark"]) #projects .searchwrap.on .search{border-color:var(--hl-line)}:root:not([data-theme="dark"]) #projects .dirhead{border-bottom-width:2px}:root:not([data-theme="dark"]) #projects .section-label{border-top-width:2px}}
 :root[data-theme="light"] #projects :is(.pcard,.newproj input,.search,.library button,.restore,.gear){border-width:2px}
-:root[data-theme="light"] #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#c3d0e1}
+:root[data-theme="light"] #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#c3d9e5}
 :root[data-theme="light"] #projects .searchwrap.on .search{border-color:var(--hl-line)}
 :root[data-theme="light"] #projects .dirhead{border-bottom-width:2px}
 :root[data-theme="light"] #projects .section-label{border-top-width:2px}
+/* ===== v81 "newblue": brighter blues, richer gold highlights, deeper navy in dark ===== */
+:root{--bg:#e4edf5;--sheet:#ffffff;--field:#edf6fa;--field-focus:#ffffff;--line:#c3d9e5;--rule:#d5e5ee;--muted:#5d7486;--title:#0b2d5c;--accent:#0955bc;--accent-strong:#07489f;--btn:#0b5cc9;--bar1:#0c4ea6;--bar2:#062a57;--bar-accent:#0955bc;--glow:rgba(9,85,188,.18);--hl:#c3a844;--hl-ink:#13284a;--hl-line:#a8862a;--hl-soft:rgba(195,168,68,.22)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#070c15;--sheet:#0e1825;--fg:#e6eef7;--field:#142236;--field-focus:#1a2b44;--line:#223750;--rule:#1b2c44;--muted:#7f9fb6;--title:#a9cdf5;--accent:#368fdd;--accent-strong:#2a7cd0;--btn:#2d7fd6;--bar1:#0f4c98;--bar2:#071a35;--glow:rgba(54,143,221,.2);--hl:#c3a844;--hl-ink:#0d1a2b;--hl-line:#d6b85a;--hl-soft:rgba(195,168,68,.16)}}
+:root[data-theme="dark"]{--bg:#070c15;--sheet:#0e1825;--fg:#e6eef7;--field:#142236;--field-focus:#1a2b44;--line:#223750;--rule:#1b2c44;--muted:#7f9fb6;--title:#a9cdf5;--accent:#368fdd;--accent-strong:#2a7cd0;--btn:#2d7fd6;--bar1:#0f4c98;--bar2:#071a35;--glow:rgba(54,143,221,.2);--hl:#c3a844;--hl-ink:#0d1a2b;--hl-line:#d6b85a;--hl-soft:rgba(195,168,68,.16)}
+.findrow :is(.finddone,.findnav){box-shadow:0 4px 14px -3px color-mix(in srgb,var(--hl) 75%,transparent)}
 </style>
 </head>
 <body>
@@ -896,7 +901,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 80 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 81 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -910,7 +915,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 80</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 81</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

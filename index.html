@@ -734,6 +734,12 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 /* v67: matches per note in the results list */
 .item .sheetnum{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .hits{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--hl);color:var(--hl-ink);font:800 12px/1.2 var(--sans);letter-spacing:0;text-transform:none;white-space:nowrap}
+/* v70: in the note search, Done is the obvious way out; the box itself stays plain */
+.findrow .finddone{min-height:42px;padding:6px 20px;border-radius:12px;background:var(--hl);border:2px solid var(--hl-line);color:var(--hl-ink);font:800 15px var(--sans);box-shadow:0 4px 12px -4px color-mix(in srgb,var(--hl) 70%,transparent)}
+.findbar .searchwrap.on .search{background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.findbar .searchwrap.on .search:focus{box-shadow:inset 0 0 0 2px var(--hl-line),0 0 0 3px color-mix(in srgb,var(--hl) 30%,transparent)}
+.findbar .searchwrap.on .slabel{color:var(--accent)}
+.findbar .sclear{background:var(--muted);color:var(--sheet)}
 /* v55: active states take the highlight colour */
 .seg button[aria-pressed="true"],.toolbar .menu .seg button[aria-pressed="true"],.dtools button[aria-pressed="true"],.lvopts button[aria-pressed="true"],
 .camcolors button.ccauto[aria-pressed="true"],.toolbar .pdfmenu .fmtseg button[aria-pressed="true"]{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
@@ -823,7 +829,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 69 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 70 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -837,7 +843,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 69</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 70</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

@@ -355,10 +355,10 @@ body.exporting .undogroup{display:none}
 .findbar .finddone{background:#fff;border-color:#fff;color:var(--bar-accent)}
 .findbar .findall{font-size:12px}
 body.finding{padding-top:58px}
-.box.findhit{background:#fff1a8!important;color:#111!important;box-shadow:inset 0 0 0 2px #e9b500!important}
-.box.findcur{background:#ffcf3d!important;color:#111!important;box-shadow:inset 0 0 0 3px #d97a00!important}
-.photo.findhit{outline:3px solid #e9b500;outline-offset:2px}
-.photo.findcur{outline:4px solid #d97a00;outline-offset:2px}
+body:not(.exporting) .box.findhit{background:color-mix(in srgb,var(--hl) 30%,var(--field))!important;color:var(--fg)!important;box-shadow:inset 0 0 0 2px var(--hl-line)!important}
+body:not(.exporting) .box.findcur{background:var(--hl)!important;color:var(--hl-ink)!important;box-shadow:inset 0 0 0 3px var(--hl-line),0 0 0 3px color-mix(in srgb,var(--hl) 45%,transparent)!important}
+body:not(.exporting) .photo.findhit{outline:3px solid color-mix(in srgb,var(--hl-line) 60%,transparent);outline-offset:2px}
+body:not(.exporting) .photo.findcur{outline:4px solid var(--hl-line);outline-offset:2px}
 .findbar .findnav[hidden],.findbar .findall[hidden]{display:none}
 /* ===== v47: drawing text and bottom Undo | Redo ===== */
 #draw>.dask{padding:10px 12px;background:var(--sheet);border-bottom:1px solid var(--line)}
@@ -701,10 +701,9 @@ label.cell.row>.box{border-radius:8px}
 
 /* PDF export keeps the light blue look */
 /* ===== v55: bronze only for what's active (Highlight: Bronze | Blue); everything else stays blue ===== */
-:root{--hl:var(--btn);--hl-ink:#fff;--hl-line:var(--accent);--hl-soft:color-mix(in srgb,var(--accent) 9%,transparent)}
-:root[data-accent="bronze"]{--hl:#d1b07e;--hl-ink:#13284a;--hl-line:#a87e45;--hl-soft:rgba(209,176,126,.2)}
-@media (prefers-color-scheme: dark){:root[data-accent="bronze"]:not([data-theme="light"]){--hl:#d4b382;--hl-ink:#0b1a33;--hl-line:#ddbd8e;--hl-soft:rgba(221,189,142,.15)}}
-:root[data-accent="bronze"][data-theme="dark"]{--hl:#d4b382;--hl-ink:#0b1a33;--hl-line:#ddbd8e;--hl-soft:rgba(221,189,142,.15)}
+:root{--hl:#d1b07e;--hl-ink:#13284a;--hl-line:#a87e45;--hl-soft:rgba(209,176,126,.2)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hl:#d4b382;--hl-ink:#0b1a33;--hl-line:#ddbd8e;--hl-soft:rgba(221,189,142,.15)}}
+:root[data-theme="dark"]{--hl:#d4b382;--hl-ink:#0b1a33;--hl-line:#ddbd8e;--hl-soft:rgba(221,189,142,.15)}
 body.exporting{--bar1:#123a7a;--bar2:#0b2447;--accent:#1d5fd1;--accent-strong:#164bb0;--card-edge:transparent}
 body.exporting main{box-shadow:none;border:0;border-radius:0}
 body.exporting .titlebar{background:#0f3270;border-radius:6px}
@@ -717,6 +716,16 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   .titlebar .sheetno{font-size:10.5px;padding:3px 8px;letter-spacing:.03em}
   main,#dir,#projects,#settings{border-radius:16px}
 }
+/* v57: whatever you're typing in is lit bronze */
+.box:focus{box-shadow:inset 0 0 0 2px var(--hl-line),0 0 0 3px color-mix(in srgb,var(--hl) 30%,transparent)}
+.cell:has(.box:focus) .cap{color:var(--hl-line)}
+.photo:focus-within{box-shadow:inset 0 0 0 2px var(--hl-line)}
+.search:focus,.newproj input:focus,#camNameIn:focus{outline:none;box-shadow:inset 0 0 0 2px var(--hl-line),0 0 0 3px color-mix(in srgb,var(--hl) 30%,transparent)}
+.findbar input:focus{outline:none;box-shadow:0 0 0 3px var(--hl)}
+#dText{border-color:var(--hl-line);box-shadow:0 0 0 3px color-mix(in srgb,var(--hl) 35%,transparent),0 4px 14px -6px rgba(8,26,60,.5)}
+#dSel{border-color:var(--hl-line);background:color-mix(in srgb,var(--hl) 14%,transparent)}
+.dtrack i{background:var(--hl-line)}
+.dtrack b{border-color:var(--hl-line)}
 /* v55: active states take the highlight colour */
 .seg button[aria-pressed="true"],.toolbar .menu .seg button[aria-pressed="true"],.dtools button[aria-pressed="true"],.lvopts button[aria-pressed="true"],
 .camcolors button.ccauto[aria-pressed="true"],.toolbar .pdfmenu .fmtseg button[aria-pressed="true"]{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
@@ -732,7 +741,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 </style>
 </head>
 <body>
-<script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}document.documentElement.dataset.accent="bronze";try{if(localStorage.getItem("vfx-accent")==="blue")document.documentElement.dataset.accent="blue"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
     <button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
@@ -815,7 +824,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 56 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 57 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -826,12 +835,10 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <h2 class="sethead">Appearance</h2>
     <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span>
     <p class="libnote">Auto follows your iPhone's Light / Dark setting. Saved on this device. PDFs always print light.</p>
-    <span class="seg accentseg" role="group" aria-label="Highlight colour" style="margin-top:10px"><button type="button" data-accent="bronze">Bronze</button><button type="button" data-accent="blue">Blue</button></span>
-    <p class="libnote">Highlight colour for what's active: the project you're in, the current shot, selected options and a search still in place. Everything else stays blue.</p>
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 56</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 57</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1470,13 +1477,7 @@ function setTheme(t) {
   document.querySelectorAll('.themeseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === themeNow()));
 }
 document.querySelectorAll('.themeseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTheme(b.dataset.theme); }));
-function setAccent(a) {
-  document.documentElement.dataset.accent = a;
-  try { a === 'blue' ? localStorage.setItem('vfx-accent', 'blue') : localStorage.removeItem('vfx-accent'); } catch {}
-  document.querySelectorAll('.accentseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent === a));
-}
-document.querySelectorAll('.accentseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setAccent(b.dataset.accent); }));
-setAccent(document.documentElement.dataset.accent || 'bronze');
+try { localStorage.removeItem('vfx-accent'); } catch {}
 setTheme(themeNow());
 
 /* ---------- Spreadsheet export: one row per camera, grouped by shoot day, like an on-set VFX log ---------- */

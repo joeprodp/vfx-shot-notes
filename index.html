@@ -896,7 +896,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 79 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 80 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -910,7 +910,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 79</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 80</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2377,12 +2377,12 @@ form.addEventListener('click', e => {
   if (isExtra(name)) { renumberExtras(s); renderExtras(s); } else if (isDrawing(name)) { renumberDrawings(s); renderDrawings(s); } else setPhoto(name, null);
   updateLegend(); save();
 });
-/* Return moves to the next box (Shift+Return keeps a new line in text areas; the notes box always takes new lines) */
+/* Return moves to the next box (Shift+Return keeps a new line in text areas; the notes and shot description boxes always take new lines) */
 form.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing) return;
   const t = e.target;
   if (!t.classList?.contains('box')) return;
-  if (t.tagName === 'TEXTAREA' && (e.shiftKey || t.id === 'f-notes')) return;
+  if (t.tagName === 'TEXTAREA' && (e.shiftKey || t.id === 'f-notes' || t.id === 'f-shot-description')) return; /* notes and shot description: Return = new paragraph */
   e.preventDefault();
   /* In the camera grid, Return goes down the same camera's column, then on to Resolution */
   const col = t.dataset.col, rest = boxes.slice(boxes.indexOf(t) + 1);

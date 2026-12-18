@@ -972,6 +972,10 @@ body.exporting .ghost{display:none!important}
 .lvlens[data-edge="right"] i{transform:rotate(90deg)}
 .lvlens[data-edge="left"]{left:10px;top:50%;transform:translateY(-50%)}
 .lvlens[data-edge="left"] i{transform:rotate(-90deg)}
+.lvlens.alt{background:transparent;color:var(--muted);border:1.5px dashed color-mix(in srgb,var(--muted) 70%,transparent);box-shadow:none;opacity:.75;pointer-events:auto;cursor:pointer;min-height:34px;font:800 13px var(--sans)}
+.lvlens.alt:active{opacity:1}
+#lvLens.swap{animation:lvswap .5s ease-out}
+@keyframes lvswap{0%{box-shadow:0 0 0 0 var(--hl)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--hl) 40%,transparent)}100%{box-shadow:0 2px 8px rgba(0,0,0,.25)}}
 </style>
 </head>
 <body>
@@ -1055,7 +1059,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 112 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 113 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1072,7 +1076,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 112</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 113</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1974,7 +1978,7 @@ byId('sysBack').onclick = () => showProjects();
 
 /* ---------- Level: press and hold a Tilt / direction box ---------- */
 form.querySelectorAll('input').forEach(b => { if (/^(?:[A-Z] )?Tilt$/.test(b.name)) b.dataset.level = ''; });
-const LV = {box: null, mode: (() => { try { return localStorage.getItem('vfx-level-mode') === 'back' ? 'back' : 'handle'; } catch { return 'handle'; } })(), rot: 0, on: false, frozen: false, tilt: 0, roll: 0, heading: null, have: false, addDutch: false, addHeading: false};
+const LV = {flip: (() => { try { return JSON.parse(localStorage.getItem('vfx-level-flip') || '{}'); } catch { return {}; } })(), box: null, mode: (() => { try { return localStorage.getItem('vfx-level-mode') === 'back' ? 'back' : 'handle'; } catch { return 'handle'; } })(), rot: 0, on: false, frozen: false, tilt: 0, roll: 0, heading: null, have: false, addDutch: false, addHeading: false};
 const lvEl = document.createElement('div');
 lvEl.id = 'level'; lvEl.hidden = true; lvEl.setAttribute('role', 'dialog'); lvEl.setAttribute('aria-label', 'Level');
 lvEl.innerHTML =
@@ -1983,7 +1987,7 @@ lvEl.innerHTML =
     '<span class="seg lvmode" role="group" aria-label="How the phone sits"><button type="button" data-lvmode="handle" aria-pressed="true">Along the handle</button><button type="button" data-lvmode="back" aria-pressed="false">Upright on edge</button></span>' +
     '<p class="lvhint" id="lvHint"></p>' +
     '<button type="button" id="lvStart" class="primary" hidden>Tap anywhere to start</button>' +
-    '<div class="lvhero" id="lvHero"><span class="lvlens" id="lvLens" data-edge="top" aria-hidden="true"><i></i>Lens</span><div class="lvheroin" id="lvBig"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span><button type="button" id="lvFreeze" class="lvhold" aria-pressed="false">Hold</button></div></div>' +
+    '<div class="lvhero" id="lvHero"><span class="lvlens" id="lvLens" data-edge="top" aria-hidden="true"><i></i>Lens</span><button type="button" class="lvlens alt" id="lvLensAlt" data-edge="bottom" aria-label="Lens is on the other side: tap to swap"><i></i>Lens</button><div class="lvheroin" id="lvBig"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span><button type="button" id="lvFreeze" class="lvhold" aria-pressed="false">Hold</button></div></div>' +
     '<div class="lvread"><div class="lvmini"><div class="lvdial" aria-hidden="true"><span class="lvring"></span><span class="lvbubble" id="lvBubble"></span></div></div>' +
       '<div><small>Dutch</small><b id="lvRoll">–</b><span id="lvRollDir">&nbsp;</span></div>' +
       '<div><small>Heading</small><b id="lvHead">–</b><span id="lvHeadDir">&nbsp;</span></div></div>' +
@@ -1991,8 +1995,8 @@ lvEl.innerHTML =
     '<p class="lvhint">Fills the box with: <span class="lvwill" id="lvWill">–</span></p>' +
   '</div>';
 document.body.appendChild(lvEl);
-const LV_HINT = {handle: 'Lay the phone lengthwise along the top handle or baseplate, on its long edge or flat, with the Lens arrow (the phone’s camera end) toward the lens.',
-  back: 'Stand the phone on its edge, screen facing you, like a spirit level, with the Lens arrow toward the lens.'};
+const LV_HINT = {handle: 'Lay the phone lengthwise along the top handle or baseplate, on its long edge or flat, with the bronze Lens arrow toward the lens. Tap the grey arrow to swap ends.',
+  back: 'Stand the phone on its edge, screen facing you, like a spirit level, with the bronze Lens arrow toward the lens. Tap the grey arrow to swap sides.'};
 const compass = d => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d / 45) % 8];
 const fmt1 = v => (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
 function lvText() {
@@ -2021,7 +2025,9 @@ function lvShow() {
   let lx, ly;
   if (LV.mode === 'back') { const r = LV.rot * Math.PI / 180; lx = Math.cos(r); ly = -Math.sin(r); } /* v112: arrow on the right edge (Joe) */
   else { const sa2 = lvScreenAngle(); lx = LV_CR[sa2][1]; ly = LV_CU[sa2][1]; }
-  byId('lvLens').dataset.edge = Math.abs(lx) > Math.abs(ly) ? (lx > 0 ? 'right' : 'left') : (ly > 0 ? 'top' : 'bottom');
+  if (LV.flip[LV.mode]) { lx = -lx; ly = -ly; }
+  const edge = Math.abs(lx) > Math.abs(ly) ? (lx > 0 ? 'right' : 'left') : (ly > 0 ? 'top' : 'bottom');
+  byId('lvLens').dataset.edge = edge; byId('lvLensAlt').dataset.edge = {top: 'bottom', bottom: 'top', left: 'right', right: 'left'}[edge];
   lvFitHero();
   bub.classList.toggle('ok', LV.have && Math.abs(t) < .5 && Math.abs(r) < .5);
   byId('lvWill').textContent = LV.have ? lvText() : '–';
@@ -2062,6 +2068,7 @@ function lvOrient(e) {
     tilt = deg(Math.asin(Math.max(-1, Math.min(1, v3.dot(U, F)))));
     roll = -deg(Math.atan2(v3.dot(U, R), v3.dot(U, Up)));
   }
+  if (LV.flip[LV.mode]) { tilt = -tilt; roll = -roll; } /* lens on the other side: up and down swap */
   /* keep the big number upright on screen, like Apple's level: follow gravity in the screen's plane, in quarter turns */
   if (Math.hypot(U[0], U[1]) > .5) {
     const devAng = deg(Math.atan2(U[0], U[1])), sa = lvScreenAngle(), scrAng = sa === 90 ? 90 : sa === 270 ? -90 : sa === 180 ? 180 : 0;
@@ -2121,6 +2128,11 @@ byId('lvUse').onclick = () => {
   requestAnimationFrame(() => { box.scrollIntoView({block: 'center', inline: 'center'}); box.classList.add('lvflash'); flash([box]); setTimeout(() => box.classList.remove('lvflash'), 2600); });
 };
 lvEl.addEventListener('click', e => {
+  if (e.target.closest('#lvLensAlt')) {
+    LV.flip[LV.mode] = !LV.flip[LV.mode]; LV.tilt = -LV.tilt; LV.roll = -LV.roll;
+    try { localStorage.setItem('vfx-level-flip', JSON.stringify(LV.flip)); } catch {}
+    const a = byId('lvLens'); a.classList.remove('swap'); void a.offsetWidth; a.classList.add('swap'); lvShow(); return;
+  }
   const m = e.target.closest('[data-lvmode]');
   if (m) { LV.mode = m.dataset.lvmode; LV.have = false; try { localStorage.setItem('vfx-level-mode', LV.mode); } catch {} lvEl.querySelectorAll('[data-lvmode]').forEach(b => b.setAttribute('aria-pressed', b === m)); byId('lvHint').textContent = LV_HINT[LV.mode]; lvShow(); }
 });

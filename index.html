@@ -987,6 +987,15 @@ body.exporting .ghost{display:none!important}
 .lvlens.alt:active{opacity:1}
 #lvLens.swap{animation:lvswap .5s ease-out}
 @keyframes lvswap{0%{box-shadow:0 0 0 0 var(--hl)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--hl) 40%,transparent)}100%{box-shadow:0 2px 8px rgba(0,0,0,.25)}}
+/* v120: the sticky bar is All Projects · Scene · Shot, full text */
+.jumpbar.crumbs{align-items:center;gap:6px;padding:6px 10px 6px 4px}
+.jumpbar.crumbs .crhome{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:4px 10px 4px 4px;color:var(--accent);font:700 14px var(--sans);border-right:1px solid var(--line);border-radius:10px 0 0 10px}
+.jumpbar.crumbs .crhome svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.jumpbar.crumbs .crshot{flex:1 1 auto;min-width:0;display:block;text-align:left;padding:4px 4px 4px 6px;white-space:normal;color:var(--fg)}
+.jumpbar.crumbs .jss{display:flex;flex-direction:column;gap:1px;min-width:0;width:100%;overflow:hidden;line-height:1.25}
+.jumpbar.crumbs .jss>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 15px var(--sans);color:var(--fg)}
+.jumpbar.crumbs .jss>span{display:block;max-width:100%}
+.jumpbar.crumbs .jss b{font:700 10px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:3px}
 </style>
 </head>
 <body>
@@ -1039,7 +1048,7 @@ body.exporting .ghost{display:none!important}
   </span>
 </span>
 <span id="saved" class="savedpill" aria-hidden="true">Saved ✓</span>
-<nav id="jumpbar" class="jumpbar" aria-label="Jump to section"><button type="button" id="jumpTop" class="jtop" aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg><span class="jss" id="jumpWho">Top</span></button><button type="button" data-jump="details">Shot</button><button type="button" data-jump="camera">Camera</button><button type="button" data-jump="takes">Takes</button><button type="button" data-jump="acq">VFX</button><button type="button" data-jump="f-notes">Notes</button></nav>
+<nav id="jumpbar" class="jumpbar crumbs" aria-label="Where you are"><button type="button" id="crumbHome" class="crhome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>All Projects</button><button type="button" id="jumpTop" class="crshot" aria-label="Back to the top"><span class="jss" id="jumpWho"></span></button></nav>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
@@ -1070,7 +1079,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 119 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 120 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1087,7 +1096,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 119</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 120</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1708,8 +1717,8 @@ form.addEventListener('focusin', e => {
 /* v118: the jump bar's first pill shows this shot's scene and shot; tap = back to the top */
 function jumpWho() {
   const s = shot(), el = byId('jumpWho'); if (!s || !el) return;
-  const sc = (s.values.Scene || '').trim(), sh = (s.values.Shot || '').trim();
-  el.innerHTML = sc || sh ? '<span><b>Sc</b> ' + (esc(sc) || '–') + '</span><span><b>Sh</b> ' + (esc(sh) || '–') + '</span>' : '<span class="jtopw">Top</span>';
+  const sc = (byId('f-scene')?.value ?? s.values.Scene ?? '').trim(), sh = (byId('f-shot')?.value ?? s.values.Shot ?? '').trim(); /* the boxes themselves, so it never lags a keystroke */
+  el.innerHTML = '<span><b>Scene</b> ' + (esc(sc) || '–') + '</span><span><b>Shot</b> ' + (esc(sh) || '–') + '</span>';
   byId('jumpTop').setAttribute('aria-label', 'Back to the top' + (sc || sh ? ' of scene ' + (sc || '–') + ', shot ' + (sh || '–') : ''));
 }
 form.addEventListener('input', e => { if (e.target.name === 'Scene' || e.target.name === 'Shot') jumpWho(); });
@@ -3589,7 +3598,8 @@ function showSaved() {
   }, {passive: true});
 }
 /* Section jump bar: one tap to a part of the note; the part you're in is lit */
-const JUMPS = [...document.querySelectorAll('#jumpbar button')];
+const JUMPS = [...document.querySelectorAll('#jumpbar button[data-jump]')]; /* v120: none; the bar is All Projects · Scene · Shot */
+byId('crumbHome').onclick = () => showProjects();
 byId('jumpTop').onclick = () => window.scrollTo({top: 0, behavior: 'smooth'}); /* back to the header */
 byId('jumpbar').addEventListener('click', e => {
   const b = e.target.closest('button[data-jump]'); if (!b) return;
@@ -3867,7 +3877,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 119'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 120'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

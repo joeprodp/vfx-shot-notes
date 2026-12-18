@@ -772,20 +772,49 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 .sclear{background:var(--hl-line)}
 .filternote{background:var(--hl-soft);border-color:color-mix(in srgb,var(--hl-line) 50%,transparent)}
 .filternote mark{background:color-mix(in srgb,var(--hl) 65%,transparent)}
+/* v74 trial: the header's buttons as two table strips (thin dividers) instead of separate bubbles */
+body.view-sheet .toolbar .nav{gap:10px}
+body.view-sheet .navstrip{flex:1 1 100%}
+body.view-sheet .navstrip,body.view-sheet .toolbar .actions{display:flex;align-items:stretch;gap:0;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(255,255,255,.05)}
+body.view-sheet .toolbar .actions{flex:1 1 100%}
+body.view-sheet .navstrip .shotnav,body.view-sheet .toolbar .actions>.menuwrap{display:contents}
+body.view-sheet :is(.navstrip>button,.navstrip .shotnav>*,.toolbar .actions>button:not(#sharePdf),.toolbar .actions>.menuwrap>button){
+  flex:1 1 auto;min-height:44px;margin:0;border:0;border-left:1px solid rgba(255,255,255,.2);border-radius:0;background:transparent;box-shadow:none;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 6px;font-weight:700}
+body.view-sheet :is(.navstrip>button:first-child,.toolbar .actions>button:first-child){border-left:0;border-radius:11px 0 0 11px}
+body.view-sheet :is(.navstrip .shotnav>:last-child,.toolbar .actions>.menuwrap:last-of-type>button){border-radius:0 11px 11px 0}
+body.view-sheet .navstrip .count{flex:0 0 auto;min-width:4.2em;font-weight:700}
+body.view-sheet .navstrip button.tri{flex:0 0 46px;color:#fff}
+body.view-sheet .navstrip button.tri svg{fill:currentColor}
+body.view-sheet .navstrip button.tri:disabled{color:rgba(255,255,255,.3);background:transparent}
+body.view-sheet .toolbar .actions>button.carry{background:#fff;color:var(--bar-accent)}
+body.view-sheet :is(.navstrip>button,.navstrip .shotnav>button,.toolbar .actions>button,.toolbar .actions>.menuwrap>button):active:not(:disabled){background:rgba(255,255,255,.16)}
+body.view-sheet .toolbar .actions>button.carry:active{background:#e8eefb}
+body.view-sheet .toolbar .actions>.menuwrap>button[aria-expanded="true"]{background:rgba(255,255,255,.16)}
+body.view-sheet .toolbar .actions>:is(#confirm,#pdfMenu,#sharePdf){flex:1 1 100%;padding:8px}
+/* Delete confirm / Export choices take over the bottom strip while open */
+body.view-sheet .toolbar .actions:has(>#confirm:not([hidden]),>#pdfMenu:not([hidden]),>#sharePdf:not([hidden]))>:is(#carry,#blank,.menuwrap){display:none}
+body.view-sheet .toolbar .actions>#confirm:not([hidden]),body.view-sheet .toolbar .actions>#pdfMenu:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.view-sheet .toolbar .actions>#sharePdf{margin:6px;border-radius:10px}
+body.view-sheet .toolbar .actions .menu{top:calc(100% + 8px)}
+/* the cell you tap flashes bronze */
+@keyframes cellflash{0%,30%{background:var(--hl);color:var(--hl-ink)}100%{}}
+body.view-sheet .toolbar button.cellflash{animation:cellflash .55s ease-out}
+body.view-sheet .toolbar button.cellflash svg{transition:none}
 </style>
 </head>
 <body>
 <script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
-    <button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
     <span id="projName" class="projname"></span>
+    <span class="navstrip"><button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
     <span class="shotnav">
       <button id="prev" class="icon tri" type="button" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5v15L5 12z"/></svg></button>
       <span id="count" class="count" aria-live="polite">Shot 1 of 1</span>
       <button id="next" class="icon tri" type="button" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L19 12z"/></svg></button>
       <button id="dirBtn" type="button">All shots</button>
-    </span>
+    </span></span>
   </div>
   <button id="back" type="button">‹ Back to shot</button>
   <button id="backSettings" type="button">‹ All shots</button>
@@ -851,7 +880,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 73 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 74 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -865,7 +894,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 73</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 74</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3208,6 +3237,13 @@ byId('findAll').onclick = () => { const q = byId('findIn').value.trim(); closeFi
 let findT = 0;
 form.addEventListener('input', () => { if (byId('findBar').hidden) return; clearTimeout(findT); findT = setTimeout(() => findRun(true), 300); });
 { const plain = render; render = function () { const r = plain.apply(this, arguments); if (!byId('findBar').hidden) { if (document.body.classList.contains('view-sheet')) findRun(false); else closeFind(); } return r; }; }
+/* header table: the tapped cell flashes bronze */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.navstrip button, .toolbar .actions > button, .toolbar .actions > .menuwrap > button');
+  if (!b || b.disabled || !document.body.classList.contains('view-sheet')) return;
+  b.classList.remove('cellflash'); void b.offsetWidth; b.classList.add('cellflash');
+  clearTimeout(b._cf); b._cf = setTimeout(() => b.classList.remove('cellflash'), 600);
+}, true);
 /* ---------- Menu and Undo controls ---------- */
 function closeMenu() { /* closes the ☰ Menu and the search list */
   byId('menu').hidden = byId('searchMenu').hidden = true;

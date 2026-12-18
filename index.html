@@ -944,6 +944,9 @@ body.exporting .lockchip{display:none}
 #lockProj{display:inline-flex;align-items:center;gap:8px;background:var(--hl)!important;color:var(--hl-ink)!important;border:1.5px solid var(--hl-line)!important;font-weight:700}
 #lockProj svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media print{.lockchip,.lockglow{display:none}}
+/* v95: no rubber-band bounce in the take log (it made the pinned columns wobble) */
+#takes{overscroll-behavior:none}
+#takes .logbody{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -1027,7 +1030,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 94 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 95 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1044,7 +1047,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 94</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 95</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1605,7 +1608,11 @@ function showTakes(s, n = takeRowCount(s)) {
   if (!note.hidden) note.innerHTML = '<b>Takes ' + (TAKE_ROWS + 1) + '–' + last + '</b> continue in the take log at the end of this shot’s pages.';
 }
 /* Keep the Take column in view while the log slides sideways */
-byId('takes').addEventListener('scroll', () => byId('takes').style.setProperty('--sx', byId('takes').scrollLeft + 'px'), {passive: true});
+{ /* pinned Take / TC / notes follow the sideways scroll; clamped so a bounce can't drag them */
+  const tk = byId('takes'); let raf = 0;
+  const pin = () => { raf = 0; tk.style.setProperty('--sx', Math.max(0, Math.min(tk.scrollLeft, tk.scrollWidth - tk.clientWidth)) + 'px'); };
+  tk.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(pin); }, {passive: true});
+}
 window.addEventListener('resize', () => byId('takes').style.setProperty('--vw', byId('takes').clientWidth + 'px'));
 /* Typing in the last row opens a fresh one under it, so there's always a row ready */
 form.addEventListener('input', ({target}) => {

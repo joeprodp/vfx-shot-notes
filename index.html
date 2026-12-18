@@ -925,6 +925,23 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 :root[data-theme="light"] body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}}
 #takes .cell.purpose .box::placeholder{font-style:italic;color:var(--muted);opacity:.75}
+/* v93: lock */
+.lockchip{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:10px;min-height:28px;padding:2px 10px 2px 8px;border-radius:999px;border:1.5px solid var(--hl-line);background:var(--hl);color:var(--hl-ink);font:700 12px var(--sans);letter-spacing:.02em;position:relative;top:-2px}
+.lockchip svg,.plock svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plock{display:inline-flex;vertical-align:middle;margin-left:8px;color:var(--hl-line);position:relative;top:-1px}
+.plock svg{width:17px;height:17px}
+.toolbar .projname .lockchip{background:var(--hl)!important;color:var(--hl-ink)!important;border:1.5px solid var(--hl-line)!important;min-height:28px!important;width:auto!important;padding:2px 10px 2px 8px!important;font:700 12px var(--sans)!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important}
+.lockchip.bump{animation:lockbump .9s ease-out}
+@keyframes lockbump{0%{transform:scale(1);box-shadow:0 0 0 0 var(--hl)}25%{transform:scale(1.18);box-shadow:0 0 0 6px color-mix(in srgb,var(--hl) 55%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 14px transparent}}
+.lockglow{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 4px var(--hl),inset 0 0 38px 8px color-mix(in srgb,var(--hl) 70%,transparent)}
+.lockglow.bump{animation:lockglow .9s ease-out}
+@keyframes lockglow{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.lockmenu{left:12px;right:auto;min-width:230px;z-index:40}
+.lockmsg{display:block;padding:8px 10px 4px;font-size:13px;color:var(--muted)}
+body.locked #sheet .box{cursor:default}
+body.locked .logfoot,body.locked .addrow,body.locked .cammore{opacity:.45}
+body.exporting .lockchip{display:none}
+@media print{.lockchip,.lockglow{display:none}}
 </style>
 </head>
 <body>
@@ -939,6 +956,7 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
       <button id="next" class="icon tri" type="button" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L19 12z"/></svg></button>
     </span>
   </div>
+  <span id="lockMenu" class="menu lockmenu" role="menu" hidden><span id="lockMsg" class="lockmsg"></span><button id="unlockShot" type="button" role="menuitem">Unlock this shot</button><button id="unlockProj" type="button" role="menuitem">Unlock this project</button></span>
   <button id="back" type="button">‹ Back to shot</button>
   <button id="backSettings" type="button">‹ All shots</button>
   <div class="actions">
@@ -962,6 +980,7 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
       <span id="menu" class="menu" role="menu" hidden>
         <button id="pdf" type="button" role="menuitem">Export…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
+        <button id="lockShot" type="button" role="menuitem">Lock this shot</button>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
       </span></span>
@@ -1006,7 +1025,7 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 92 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 93 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1023,7 +1042,7 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 92</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 93</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1080,6 +1099,12 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
   </div>
 
   <div class="setblock">
+    <h2 class="sethead">Lock project</h2>
+    <p class="libnote">Locks every shot in this project so nothing changes by accident: no typing, photos, drawings, new shots or deleting. You can still read, search and export. Unlock any time.</p>
+    <button id="lockProj" type="button">Lock project</button>
+  </div>
+
+  <div class="setblock">
     <h2 class="sethead">Delete project</h2>
     <p class="libnote">Removes this project and all its shots from this device. Back up first if you might need them.</p>
     <div class="projtools">
@@ -1090,6 +1115,7 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
   <p id="dirStatus" class="libnote" role="status" style="margin-top:14px"></p>
 </section>
 
+<div id="lockGlow" class="lockglow" aria-hidden="true"></div>
 <main id="sheet">
   <!-- Search this note: same look and place as the project search; stays in view while you scroll -->
   <div id="findBar" class="findbar" role="search" hidden>
@@ -1603,6 +1629,7 @@ function render() {
   byId('count').innerHTML = '<span class="cw">Shot </span>' + (cur + 1) + ' of ' + shots.length;
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
   byId('projName').textContent = project()?.name || '';
+  updateLock();
   byId('prev').disabled = cur === 0;
   byId('next').disabled = cur === shots.length - 1;
   updateLegend();
@@ -2965,7 +2992,7 @@ function renderProjects() {
     if (q && !p.name.toLowerCase().includes(q) && !hits) continue;
     shown++;
     html += '<button type="button" class="pcard' + (p.id === curProject ? ' last' : '') + '" data-id="' + p.id + '">' +
-      '<span class="p-name">' + esc(p.name) + '</span>' +
+      '<span class="p-name">' + esc(p.name) + (p.locked ? '<span class="plock" title="Locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') + '</span>' +
       '<span class="p-side">' + (hits ? '<span class="hits">' + total + (total === 1 ? ' hit' : ' hits') + '</span>' : '') + /* searching: the hits, plus the usual shot count */
         '<span class="p-count">' + ps.length + (ps.length === 1 ? ' shot' : ' shots') + '</span></span>' +
       '<span class="p-meta">Created ' + day(p.created) + (p.updated && p.updated - p.created > 60000 ? ' · last edit ' + when(p.updated) : '') + '</span>' +
@@ -3215,7 +3242,7 @@ byId('moveGo').onclick = () => {
 /* ---------- Project settings ---------- */
 function openSettings() {
   setView('settings');
-  byId('setTitle').textContent = project()?.name || 'Project';
+  byId('setTitle').textContent = project()?.name || 'Project'; updateLock();
   const n = shots.filter(hasContent).length;
   byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots');
   byId('renameInput').value = project()?.name || '';
@@ -3265,7 +3292,7 @@ byId('backup').onclick = async () => {
         if (!seen.has(f)) { const id = 'p' + seen.size; seen.set(f, id); assets[id] = await toDataUrl(f); } /* carried photos are stored once */
         photos[k] = 'asset:' + seen.get(f);
       }
-      out.push({id:s.id, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, camColors:s.camColors || {}, drawData:s.drawData || {}, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
+      out.push({id:s.id, locked:!!s.locked, bcam:!!s.bcam, cams:s.cams || 0, camNames:s.camNames || {}, camColors:s.camColors || {}, drawData:s.drawData || {}, projectId:s.projectId, created:s.created, updated:s.updated, values:s.values, carried:s.carried, photoCarried:s.photoCarried, photos});
     }
     const json = JSON.stringify({app:'vfx-shot-notes', format:3, exported:new Date().toISOString(), projects:lib.projects, shots:out, assets});
     const r = await saveFile(new Blob([json], {type:'application/json'}), 'VFX_Shot_Notes_backup_' + stamp() + '_' + lib.projects.length + '-projects.json', 'application/json');
@@ -3288,7 +3315,7 @@ byId('restoreFile').addEventListener('change', async e => {
     const toBlob = v => (typeof v === 'string' && v.startsWith('asset:'))
       ? (assetBlobs[v] || (assetBlobs[v] = fromDataUrl((d.assets || {})[v.slice(6)])))
       : fromDataUrl(v);
-    const list = d.shots.map(s => ({id: s.id || newId(), projectId: s.projectId || null, created: s.created || Date.now(), updated: s.updated || s.created || Date.now(),
+    const list = d.shots.map(s => ({id: s.id || newId(), locked: !!s.locked, projectId: s.projectId || null, created: s.created || Date.now(), updated: s.updated || s.created || Date.now(),
       values: s.values || {}, carried: s.carried || {}, photoCarried: s.photoCarried || {}, bcam: !!s.bcam, cams: s.cams || 0, camNames: s.camNames || {}, camColors: s.camColors || {}, drawData: s.drawData || {},
       photos: Object.fromEntries(Object.entries(s.photos || {}).map(([k, v]) => [k, toBlob(v)]))}));
     incoming = {projects: [], shots: []};
@@ -3624,6 +3651,66 @@ function showBackupNag() {
 }
 byId('backupNagGo').onclick = () => byId('backup').click();
 byId('backupNagLater').onclick = () => { try { localStorage.setItem('vfx-backup-later', Date.now()); } catch {} byId('backupNag').hidden = true; };
+/* ---------- Lock a shot or a whole project: nothing changes until it's unlocked ---------- */
+function lockSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
+function projLocked() { return !!project()?.locked; }
+function shotLocked() { return projLocked() || !!shot()?.locked; }
+function updateLock() {
+  const s = shot(), pl = projLocked(), on = shotLocked();
+  document.body.classList.toggle('locked', on);
+  const pn = byId('projName');
+  pn.querySelector('.lockchip')?.remove();
+  if (on) pn.insertAdjacentHTML('beforeend', '<button type="button" class="lockchip" id="lockChip" aria-label="Locked. Tap to unlock">' + lockSvg() + '<span>' + (pl ? 'Project locked' : 'Locked') + '</span></button>');
+  form.querySelectorAll('.box').forEach(b => { b.readOnly = on; });
+  const ls = byId('lockShot');
+  ls.textContent = pl ? 'Project is locked' : s?.locked ? 'Unlock this shot' : 'Lock this shot'; ls.disabled = pl;
+  const lp = byId('lockProj'); if (lp) { lp.textContent = pl ? 'Unlock project' : 'Lock project'; lp.classList.toggle('primary', !pl); }
+}
+let lockSaid = 0;
+function lockBump(why) {
+  const g = byId('lockGlow'); g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump');
+  const c = byId('lockChip'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+  if (Date.now() - lockSaid > 2500) { lockSaid = Date.now(); status.textContent = why || (projLocked() ? 'This project is locked. Tap the lock to unlock it.' : 'This shot is locked. Tap the lock to unlock it.'); }
+}
+/* Anything that would change a locked shot is stopped here, before its own handler runs */
+const LOCK_TARGET = 'input, textarea, select, button, label, .photo, .addbtn, [data-ren], [data-cc]';
+const lockedHit = e => document.body.classList.contains('view-sheet') && shotLocked() && form.contains(e.target) && e.target.closest(LOCK_TARGET);
+['pointerdown', 'touchstart', 'mousedown'].forEach(t => window.addEventListener(t, e => { if (lockedHit(e)) e.stopPropagation(); }, {capture: true, passive: true}));
+window.addEventListener('click', e => { if (!lockedHit(e)) return; e.preventDefault(); e.stopPropagation(); lockBump(); }, true);
+form.addEventListener('focusin', e => { if (shotLocked() && e.target.matches?.('input, textarea')) { e.target.blur(); } }, true);
+form.addEventListener('beforeinput', e => { if (shotLocked()) { e.preventDefault(); lockBump(); } }, true);
+/* Toolbar and settings actions that change a locked shot or project */
+const guard = (id, test, why) => byId(id).addEventListener('click', e => { if (!test()) return; e.preventDefault(); e.stopImmediatePropagation(); closeMenu(); lockBump(why); }, true);
+guard('carry', projLocked, 'This project is locked, so no new shots. Tap the lock to unlock it.');
+guard('blank', projLocked, 'This project is locked, so no new shots. Tap the lock to unlock it.');
+guard('del', shotLocked);
+guard('delProj', projLocked, 'Unlock the project before deleting it.');
+byId('importPdf').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); byId('dirStatus').textContent = 'Unlock the project before importing shots into it.'; } }, true);
+byId('renameForm').addEventListener('submit', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); byId('dirStatus').textContent = 'Unlock the project before renaming it.'; } }, true);
+byId('lockShot').onclick = () => {
+  const s = shot(); if (!s || projLocked()) return; closeMenu();
+  s.locked = !s.locked; save(); updateLock();
+  status.textContent = s.locked ? 'Shot ' + (cur + 1) + ' locked. Tap the lock to unlock it.' : 'Shot ' + (cur + 1) + ' unlocked.';
+};
+byId('lockProj').onclick = () => {
+  const p = project(); if (!p) return;
+  p.locked = !p.locked; save(); updateLock();
+  byId('dirStatus').textContent = p.locked ? '“' + p.name + '” is locked. Every shot in it is read-only until you unlock it here or with the lock on a shot.' : '“' + p.name + '” unlocked.';
+};
+function closeLockMenu() { byId('lockMenu').hidden = true; }
+byId('projName').addEventListener('click', e => {
+  const c = e.target.closest('.lockchip'); if (!c) return; e.stopPropagation();
+  const m = byId('lockMenu'), open = m.hidden; closeMenu(); if (!open) { m.hidden = true; return; }
+  const pl = projLocked();
+  byId('lockMsg').textContent = pl ? 'This whole project is locked.' : 'This shot is locked.';
+  byId('unlockShot').hidden = pl; byId('unlockProj').hidden = !pl;
+  const tb = document.querySelector('.toolbar').getBoundingClientRect(), r = c.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(r.left - tb.left, tb.width - 250)) + 'px'; m.style.top = (r.bottom - tb.top + 6) + 'px';
+  m.hidden = false;
+});
+byId('unlockShot').onclick = () => { const s = shot(); if (s) { s.locked = false; save(); } closeLockMenu(); updateLock(); status.textContent = 'Shot ' + (cur + 1) + ' unlocked.'; };
+byId('unlockProj').onclick = () => { const p = project(); if (p) { p.locked = false; save(); } closeLockMenu(); updateLock(); status.textContent = 'Project unlocked.'; };
+document.addEventListener('click', e => { if (!byId('lockMenu').hidden && !e.target.closest('#lockMenu, .lockchip')) closeLockMenu(); });
 /* ---------- Menu and Undo controls ---------- */
 function closeMenu() { /* closes the ☰ Menu and the search list */
   byId('menu').hidden = byId('searchMenu').hidden = true;

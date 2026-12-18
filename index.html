@@ -823,10 +823,67 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#070c15;--sheet:#0e1825;--fg:#e6eef7;--field:#142236;--field-focus:#1a2b44;--line:#223750;--rule:#1b2c44;--muted:#7f9fb6;--title:#a9cdf5;--accent:#368fdd;--accent-strong:#2a7cd0;--btn:#2d7fd6;--bar1:#0f4c98;--bar2:#071a35;--glow:rgba(54,143,221,.2);--hl:#c3a844;--hl-ink:#0d1a2b;--hl-line:#d6b85a;--hl-soft:rgba(195,168,68,.16)}}
 :root[data-theme="dark"]{--bg:#070c15;--sheet:#0e1825;--fg:#e6eef7;--field:#142236;--field-focus:#1a2b44;--line:#223750;--rule:#1b2c44;--muted:#7f9fb6;--title:#a9cdf5;--accent:#368fdd;--accent-strong:#2a7cd0;--btn:#2d7fd6;--bar1:#0f4c98;--bar2:#071a35;--glow:rgba(54,143,221,.2);--hl:#c3a844;--hl-ink:#0d1a2b;--hl-line:#d6b85a;--hl-soft:rgba(195,168,68,.16)}
 .findrow :is(.finddone,.findnav){box-shadow:0 4px 14px -3px color-mix(in srgb,var(--hl) 75%,transparent)}
+/* ===== v82: easier to read and get around ===== */
+/* system font in every box */
+#sheet .box{font-family:var(--sans)}
+/* take log boxes wrap and grow */
+.log .row>.cell{display:flex;flex-direction:column}
+#takes textarea.tbox{flex:1 1 auto;resize:none;overflow:hidden;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;min-height:42px}
+#takes .row>.cell:first-child textarea.tbox{overflow-wrap:break-word;padding-left:6px;padding-right:4px}
+/* floating messages */
+#status{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translate(-50%,-8px);width:max-content;max-width:min(92vw,560px);margin:0;
+  padding:10px 16px;border-radius:14px;background:rgba(11,26,52,.94);color:#fff;font:600 14px/1.35 var(--sans);box-shadow:0 12px 30px -10px rgba(4,12,30,.6);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#status.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.exporting #status{display:none}
+.savedpill{position:fixed;z-index:29;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(22px + var(--kbd,0px) + env(safe-area-inset-bottom,0px));padding:6px 12px;border-radius:999px;
+  background:var(--sheet);color:var(--muted);border:1px solid var(--line);font:700 12px var(--sans);box-shadow:0 6px 16px -8px rgba(8,26,60,.4);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.savedpill.show{opacity:1;transform:none}
+body:not(.view-sheet) .savedpill,body.exporting .savedpill{display:none}
+body:has(#kb:not([hidden])) .savedpill{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + var(--kbd,0px) + env(safe-area-inset-bottom,0px))}
+/* Undo | Redo shrinks while scrolling; room at the bottom so nothing hides under it */
+.undogroup{transition:transform .25s ease,opacity .25s ease;transform-origin:100% 100%}
+body.scrolling .undogroup{transform:scale(.6);opacity:.45}
+main#sheet{padding-bottom:max(96px,calc(84px + env(safe-area-inset-bottom,0px)))}
+#projects,#dir{padding-bottom:110px}
+/* section jump bar */
+.jumpbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:31;max-width:900px;margin:0 auto 10px;display:flex;gap:2px;padding:4px;border-radius:14px;
+  background:color-mix(in srgb,var(--sheet) 92%,transparent);border:1px solid var(--line);box-shadow:0 8px 20px -12px rgba(8,26,60,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.jumpbar button{flex:1 1 0;min-width:0;min-height:36px;padding:4px 2px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--muted);font:700 13px var(--sans);white-space:nowrap}
+.jumpbar button.on{background:var(--hl);color:var(--hl-ink)}
+body:not(.view-sheet) .jumpbar,body.exporting .jumpbar,body.finding .jumpbar{display:none}
+@media print{.jumpbar,#status,.savedpill{display:none!important}}
+/* header swipe feedback */
+body.view-sheet .toolbar{touch-action:pan-y pinch-zoom;position:relative;z-index:35} /* its Search / Menu lists open above the jump bar */ /* sideways swipes on the header are ours (shot to shot), not the browser's back gesture */
+@keyframes swiped{0%{filter:brightness(1.25)}100%{filter:none}}
+.toolbar.swiped{animation:swiped .35s ease-out}
+/* quick picks above the keyboard */
+.picks{position:fixed;z-index:40;left:8px;right:8px;bottom:calc(76px + var(--kbd,0px) + env(safe-area-inset-bottom,0px));padding:8px 10px;border-radius:14px;
+  background:var(--sheet);border:1px solid var(--line);box-shadow:0 10px 26px -10px rgba(8,26,60,.55)}
+.picks[hidden]{display:none}
+.pklabel{display:block;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 2px 6px}
+.pkrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pkrow::-webkit-scrollbar{display:none}
+.pkrow button{flex:none;min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);color:var(--fg);font:600 15px var(--sans);box-shadow:none}
+.pkrow button.cellflash{animation:cellflash .5s ease-out}
+/* quick-peek zoom */
+html.peeking{overflow:hidden}
+/* Larger text */
+html.bigtext #sheet .box{font-size:19px}
+html.bigtext #sheet .cap,html.bigtext .cg-l{font-size:13.5px}
+html.bigtext #sheet h2{font-size:16px}
+html.bigtext .jumpbar button{font-size:14.5px}
+html.bigtext body.view-sheet .toolbar :is(#carry,#blank,#searchBtn,#menuBtn) .mword{font-size:13.5px}
+html.bigtext .pcard .p-name{font-size:19px}
+html.bigtext .pcard .p-meta,html.bigtext .libnote,html.bigtext #status{font-size:15px}
+/* Sunlight: high-contrast light look */
+html.sun{--bg:#ffffff;--sheet:#ffffff;--fg:#000000;--title:#00204f;--muted:#1f3346;--field:#ffffff;--field-focus:#fffbe6;--line:#5f7891;--rule:#5f7891;--accent:#003f9e;--carried:#2a2fa8;--carried-field:#f2f3ff;--bar1:#0a3d8f;--bar2:#021a40;--hl:#c9a52a;--hl-ink:#000;--hl-line:#7a5d00}
+html.sun body:not(.exporting) #sheet .box,html.sun #projects :is(.pcard,.newproj input,.search){border-color:#5f7891!important}
+html.sun #sheet .cap,html.sun .cg-l{color:#000}
 </style>
 </head>
 <body>
-<script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("vfx-theme"),h=document.documentElement;if(t==="light"||t==="dark")h.dataset.theme=t;if(t==="sun"){h.dataset.theme="light";h.classList.add("sun")}if(localStorage.getItem("vfx-text")==="large")h.classList.add("bigtext")}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
     <span class="navtop"><button id="toProjects" type="button" aria-label="All projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="tprojects">Projects</span></button><button id="dirBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All shots</button></span>
@@ -872,6 +929,8 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
     <button id="redo" type="button" title="Redo (⇧⌘Z)"><svg class="uicon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span class="uword">Redo</span><span class="ulabel" id="redoLabel"></span></button>
   </span>
 </span>
+<span id="saved" class="savedpill" aria-hidden="true">Saved ✓</span>
+<nav id="jumpbar" class="jumpbar" aria-label="Jump to section"><button type="button" data-jump="details">Shot</button><button type="button" data-jump="camera">Camera</button><button type="button" data-jump="takes">Takes</button><button type="button" data-jump="acq">VFX</button><button type="button" data-jump="f-notes">Notes</button><button type="button" data-jump="photos">Photos</button></nav>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
@@ -901,7 +960,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 81 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 82 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -910,12 +969,15 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
   <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">VFX Shot Notes</div><h1>System settings</h1></div></div>
   <div class="setblock">
     <h2 class="sethead">Appearance</h2>
-    <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span>
-    <p class="libnote">Auto follows your iPhone's Light / Dark setting. Saved on this device. PDFs always print light.</p>
+    <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="sun">Sunlight</button></span>
+    <p class="libnote">Auto follows your iPhone's Light / Dark setting. Sunlight is a high-contrast light look for working outdoors. Saved on this device. PDFs always print light.</p>
+    <h2 class="sethead" style="margin-top:14px">Text size</h2>
+    <span class="seg textseg" role="group" aria-label="Text size"><button type="button" data-text="normal">Normal</button><button type="button" data-text="large">Larger</button></span>
+    <p class="libnote">Larger makes the boxes, labels and buttons easier to read at arm's length.</p>
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 81</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 82</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1081,7 +1143,7 @@ const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the 
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
     [['Take','numeric',''], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
-      return '<label class="cell' + cls + '" for="' + id + '"><input class="box" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></label>';
+      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea></label>';
     }).join('') + '</div>';
 byId('takes').innerHTML =
   '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
@@ -1296,7 +1358,9 @@ async function writeAll() {
     const tx = (await db).transaction(['state', 'photos'], 'readwrite');
     const ps = tx.objectStore('photos'); for (const [id, v] of bufs) ps.put(v, id);
     tx.objectStore('state').put({lib: {projects: lib.projects, shots: plain}, curProject, curByProject, lastBackup, openDays, v: 2}, 'lib');
-    await new Promise(r => { tx.oncomplete = r; tx.onabort = tx.onerror = () => { for (const f of fresh) photoId.delete(f); warn(); r(); }; });
+    let ok = true;
+    await new Promise(r => { tx.oncomplete = r; tx.onabort = tx.onerror = () => { ok = false; for (const f of fresh) photoId.delete(f); warn(); r(); }; });
+    if (ok) showSaved();
   } catch { warn(); }
 }
 /* Turn the stored record back into shots with photos in memory; also tidies away photos nothing uses */
@@ -1558,15 +1622,24 @@ byId('camAskYes').onclick = () => {
 };
 
 /* ---------- Appearance: Auto follows the device; Light and Dark are remembered on this device ---------- */
-function themeNow() { return document.documentElement.dataset.theme || 'auto'; }
+function themeNow() { const h = document.documentElement; return h.classList.contains('sun') ? 'sun' : h.dataset.theme || 'auto'; }
 function setTheme(t) {
-  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const h = document.documentElement; h.classList.toggle('sun', t === 'sun'); /* Sunlight = high-contrast light */
+  if (t === 'light' || t === 'dark' || t === 'sun') h.dataset.theme = t === 'sun' ? 'light' : t; else delete h.dataset.theme;
   try { t === 'auto' ? localStorage.removeItem('vfx-theme') : localStorage.setItem('vfx-theme', t); } catch {}
   document.querySelectorAll('.themeseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === themeNow()));
 }
 document.querySelectorAll('.themeseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTheme(b.dataset.theme); }));
 try { localStorage.removeItem('vfx-accent'); } catch {}
 setTheme(themeNow());
+function setTextSize(t) {
+  document.documentElement.classList.toggle('bigtext', t === 'large');
+  try { t === 'large' ? localStorage.setItem('vfx-text', 'large') : localStorage.removeItem('vfx-text'); } catch {}
+  document.querySelectorAll('.textseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.text === t));
+  if (typeof autosizeTakes === 'function') autosizeTakes();
+}
+document.querySelectorAll('.textseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTextSize(b.dataset.text); }));
+setTextSize(document.documentElement.classList.contains('bigtext') ? 'large' : 'normal');
 
 /* ---------- Spreadsheet export: one row per camera, grouped by shoot day, like an on-set VFX log ---------- */
 const XL_COLS = [['Scene',10],['Camera',13],['Shot',11],['Set Ref',24],['VFX Notes',52],['Lens',16],['FPS',8],['T Stop',8],['Focus',11],
@@ -3258,7 +3331,7 @@ byId('findDone').onclick = closeFind;
 byId('findAll').onclick = () => { const q = byId('findIn').value.trim(); closeFind(); openDir(q); };
 let findT = 0;
 form.addEventListener('input', () => { if (byId('findBar').hidden) return; clearTimeout(findT); findT = setTimeout(() => findRun(true), 300); });
-{ const plain = render; render = function () { const r = plain.apply(this, arguments); if (!byId('findBar').hidden) { if (document.body.classList.contains('view-sheet')) findRun(false); else closeFind(); } return r; }; }
+{ const plain = render; render = function () { const r = plain.apply(this, arguments); requestAnimationFrame(() => { autosizeTakes(); jumpSpy(); }); if (!byId('findBar').hidden) { if (document.body.classList.contains('view-sheet')) findRun(false); else closeFind(); } return r; }; }
 /* header table: the tapped cell flashes bronze */
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('.navtop button, .shotnav button, .toolbar .actions > button:not(#sharePdf), .toolbar .actions > .menuwrap > button');
@@ -3266,6 +3339,128 @@ document.addEventListener('pointerdown', e => {
   b.classList.remove('cellflash'); void b.offsetWidth; b.classList.add('cellflash');
   clearTimeout(b._cf); b._cf = setTimeout(() => b.classList.remove('cellflash'), 600);
 }, true);
+
+/* ===== v82: easier to read and get around ===== */
+/* Take log boxes grow to show all their text (Return still moves on) */
+function autosizeTakes() {
+  for (const t of document.querySelectorAll('#takes textarea.tbox')) {
+    if (!t.getClientRects().length) continue;
+    t.style.minHeight = '0px'; t.style.flex = 'none'; t.style.height = '0px'; /* measure the text alone, not the row */
+    const h = t.scrollHeight; t.style.height = ''; t.style.flex = '';
+    t.style.minHeight = Math.max(42, h + 4) + 'px';
+  }
+}
+form.addEventListener('input', e => { if (e.target.matches?.('textarea.tbox')) autosizeTakes(); });
+window.addEventListener('resize', () => autosizeTakes());
+/* Floating messages: they appear over the page and fade, so nothing below them moves */
+{
+  let t = 0, started = Date.now();
+  const show = () => {
+    if (Date.now() - started < 1200 || !status.textContent.trim()) return;
+    status.classList.add('show'); clearTimeout(t);
+    const fade = () => { if (!byId('confirm').hidden) { t = setTimeout(fade, 800); return; } status.classList.remove('show'); };
+    t = setTimeout(fade, 3600);
+  };
+  new MutationObserver(show).observe(status, {childList: true, characterData: true, subtree: true});
+  status.addEventListener('click', () => status.classList.remove('show'));
+}
+/* Saved ✓ after each save, on the sheet */
+let savedT = 0;
+function showSaved() {
+  if (!document.body.classList.contains('view-sheet')) return;
+  const el = byId('saved'); el.classList.add('show'); clearTimeout(savedT); savedT = setTimeout(() => el.classList.remove('show'), 1300);
+}
+/* Undo | Redo shrinks while you scroll and comes back when you stop */
+{
+  let t = 0, lastY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    if (Math.abs(window.scrollY - lastY) < 6) return; lastY = window.scrollY;
+    document.body.classList.add('scrolling'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('scrolling'), 450);
+  }, {passive: true});
+}
+/* Section jump bar: one tap to a part of the note; the part you're in is lit */
+const JUMPS = [...document.querySelectorAll('#jumpbar button')];
+byId('jumpbar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-jump]'); if (!b) return;
+  const el = byId(b.dataset.jump), head = el.id === 'photos' ? el.previousElementSibling : el.id === 'f-notes' ? el.closest('label').previousElementSibling : el.previousElementSibling;
+  const target = head && /^H[23]$/.test(head.tagName) ? head : el;
+  const top = target.getBoundingClientRect().top + window.scrollY - byId('jumpbar').offsetHeight - 14;
+  window.scrollTo({top, behavior: 'smooth'});
+});
+function jumpSpy() {
+  if (!document.body.classList.contains('view-sheet')) return;
+  const line = byId('jumpbar').getBoundingClientRect().bottom + 40;
+  let on = JUMPS[0];
+  for (const b of JUMPS) { const el = byId(b.dataset.jump); if (el && el.getBoundingClientRect().top - 60 < line) on = b; }
+  JUMPS.forEach(b => b.classList.toggle('on', b === on));
+}
+window.addEventListener('scroll', jumpSpy, {passive: true});
+/* Swipe the header sideways to change shots */
+{
+  let sx = 0, sy = 0, live = false;
+  const tb = document.querySelector('.toolbar');
+  tb.addEventListener('touchstart', e => { if (e.touches.length !== 1 || !document.body.classList.contains('view-sheet')) { live = false; return; } live = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+  tb.addEventListener('touchend', e => {
+    if (!live) return; live = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    const b = byId(dx < 0 ? 'next' : 'prev'); if (b.disabled) return;
+    e.preventDefault(); b.click(); tb.classList.remove('swiped'); void tb.offsetWidth; tb.classList.add('swiped');
+  });
+}
+/* Quick picks: values already used in this project for Lens, ISO, FPS and Filters, one tap to fill */
+const PICK_FIELDS = new Set(['Lens', 'ISO', 'FPS', 'Filters']);
+const pickBase = name => name.replace(/^[A-Z]{1,3} (?=\S)/, '');
+function pickValues(base, own) {
+  const seen = new Map();
+  shots.forEach((x, i) => {
+    for (const [k, v] of Object.entries(x.values || {})) if (v && pickBase(k) === base && String(v).trim() && v !== own) seen.set(String(v).trim(), Math.max(seen.get(String(v).trim()) || 0, x.updated || i));
+  });
+  return [...seen.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 10);
+}
+const pickBar = document.createElement('div'); pickBar.id = 'picks'; pickBar.className = 'picks'; pickBar.hidden = true; document.body.appendChild(pickBar);
+let pickFor = null;
+function showPicks(el) {
+  const base = pickBase(el.name || ''), vals = PICK_FIELDS.has(base) ? pickValues(base, el.value) : [];
+  pickFor = vals.length ? el : null; pickBar.hidden = !vals.length; if (!vals.length) return;
+  pickBar.innerHTML = '<span class="pklabel">Used in this project</span><span class="pkrow">' + vals.map(v => '<button type="button">' + esc(v) + '</button>').join('') + '</span>';
+}
+form.addEventListener('focusin', e => { if (e.target.classList?.contains('box')) showPicks(e.target); });
+form.addEventListener('focusout', () => setTimeout(() => { if (!form.contains(document.activeElement) || !document.activeElement.classList.contains('box')) { pickBar.hidden = true; pickFor = null; } }, 150));
+pickBar.addEventListener('pointerdown', e => e.preventDefault()); /* keep the box focused */
+pickBar.addEventListener('touchstart', e => { if (e.target.closest('button')) e.preventDefault(); }, {passive: false});
+const pickTap = e => {
+  const b = e.target.closest('.pkrow button'); if (!b || !pickFor) return; e.preventDefault();
+  pickFor.value = b.textContent; pickFor.dispatchEvent(new Event('input', {bubbles: true}));
+  b.classList.add('cellflash'); pickBar.hidden = true; const el = pickFor; pickFor = null; setTimeout(() => showPicks(el), 400);
+};
+pickBar.addEventListener('touchend', pickTap, {passive: false}); pickBar.addEventListener('click', pickTap);
+/* Quick-peek zoom: spread two fingers to look closer; let go and it snaps back */
+{
+  const root = document.documentElement; let z = null;
+  const pt = t => [t.clientX, t.clientY];
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2 || document.body.matches('.drawingmode, .levelmode')) return;
+    const [a, b] = [pt(e.touches[0]), pt(e.touches[1])];
+    z = {d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], sy: window.scrollY, sx: window.scrollX};
+    root.style.transition = 'none'; root.style.transformOrigin = (z.m0[0] + z.sx) + 'px ' + (z.m0[1] + z.sy) + 'px';
+  }, {passive: true});
+  document.addEventListener('touchmove', e => {
+    if (!z) return;
+    if (e.touches.length < 2) return;
+    e.preventDefault();
+    const [a, b] = [pt(e.touches[0]), pt(e.touches[1])], k = Math.max(1, Math.min(3, Math.hypot(a[0] - b[0], a[1] - b[1]) / z.d0));
+    const m = [(a[0] + b[0]) / 2 - z.m0[0], (a[1] + b[1]) / 2 - z.m0[1]];
+    root.style.transform = 'translate(' + m[0] + 'px,' + m[1] + 'px) scale(' + k + ')'; root.classList.add('peeking');
+  }, {passive: false});
+  const end = e => {
+    if (!z || e.touches.length) return; z = null;
+    root.style.transition = 'transform .22s ease-out'; root.style.transform = '';
+    setTimeout(() => { root.style.transition = ''; root.style.transformOrigin = ''; root.classList.remove('peeking'); }, 240);
+  };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+  document.addEventListener('gesturestart', e => { if (!document.body.matches('.drawingmode, .levelmode')) e.preventDefault(); });
+}
 /* ---------- Menu and Undo controls ---------- */
 function closeMenu() { /* closes the ☰ Menu and the search list */
   byId('menu').hidden = byId('searchMenu').hidden = true;

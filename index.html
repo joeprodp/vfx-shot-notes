@@ -77,7 +77,7 @@ body.exporting #kb{display:none}
 .box.carried:focus{background:var(--field-focus)}
 
 /* Take log */
-.log{--cols:10fr 15fr 15fr 60fr}
+.log{--cols:9fr 11fr 14fr 14fr 52fr}
 .log.n3{--cols:10fr 14fr 14fr 14fr 48fr}
 .log.n4{--cols:9fr 12fr 12fr 12fr 12fr 43fr}
 .log .row{margin-top:0}
@@ -438,7 +438,7 @@ body:not(.exporting) .photo.findcur{outline:4px solid var(--hl-line);outline-off
 #takes{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;border-bottom:1px solid var(--line)}
 #takes .logbody{width:100%;max-height:280px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 /* With many cameras the Take column stays in view while the log slides sideways */
-#takes.many .logbody{width:calc(56px + var(--n) * 86px + 240px)}
+#takes.many .logbody{width:calc(120px + var(--n) * 86px + 240px)}
 .log.many .row>.cell:first-child,.log.many .head>.cap:first-child{position:relative;z-index:3;background:var(--sheet);transform:translateX(var(--sx,0px));will-change:transform}
 .log.many .row>.cell:first-child .box{background:var(--field)}
 .logfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
@@ -912,6 +912,8 @@ body.exporting #sheet .box{box-shadow:none!important}
 /* v88: the 123 / ABC keyboard switch in bronze so it stands out */
 #kb{background:var(--hl)!important;border-color:var(--hl-line)!important;color:var(--hl-ink)!important;box-shadow:0 8px 22px -6px rgba(60,45,0,.5)!important}
 .pkrow button.pktoday{background:var(--hl);color:var(--hl-ink);border-color:var(--hl-line)}
+/* v91: TC column */
+#takes .tccell textarea.tbox{font-size:13px;padding-top:calc(var(--tcpad,10px) + 3px);padding-left:4px;padding-right:2px;overflow-wrap:normal;word-break:keep-all;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -993,7 +995,7 @@ body.exporting #sheet .box{box-shadow:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 90 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 91 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1010,7 +1012,7 @@ body.exporting #sheet .box{box-shadow:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 90</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 91</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1180,12 +1182,12 @@ byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
     camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
 const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the log itself grows as you go */
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
-    [['Take','numeric',''], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
+    [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','','']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
       return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea></label>';
     }).join('') + '</div>';
 byId('takes').innerHTML =
-  '<div class="row head"><span class="cap">Take</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
+  '<div class="row head"><span class="cap">Take</span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap">Purpose / settings / issues</span></div>' +
   '<div class="logbody" id="takeBody">' + Array.from({length:TAKE_ROWS}, (_, i) => takeRowHtml(i)).join('') + '</div>';
 byId('acq').innerHTML =
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Clean plate','Clean plate'],['Color chart','Color chart'],['HDRI / 360°','HDRI']]) +
@@ -1231,8 +1233,8 @@ const kb = document.createElement('button');
 kb.type = 'button'; kb.id = 'kb'; kb.tabIndex = -1;
 const hasLetters = v => /[^0-9.,\/:°'"\-\s+x×%]/.test(String(v).replace(/^tc(?=\d)/i, '')); /* a 'tc' time stamp still opens the number pad */
 function setKbLabel(el) { kb.textContent = el.inputMode === 'text' ? '123' : 'ABC'; kb.setAttribute('aria-label', el.inputMode === 'text' ? 'Switch to number pad' : 'Switch to letters'); }
-/* Timecode box (the A clip column, used for rough time of day): an empty box fills with the device's hour and minute, e.g. tc14:16 */
-const isTcBox = el => /^Roll \/ clip \d+$/.test(el?.name || '');
+/* TC column (time of day the take starts; every camera rolls within the same minute): an empty box fills with the device's hour and minute, e.g. tc14:16 */
+const isTcBox = el => /^TC \d+$/.test(el?.name || '');
 form.addEventListener('focusin', e => {
   const el = e.target;
   if (!isTcBox(el) || el.value) return;
@@ -1241,6 +1243,14 @@ form.addEventListener('focusin', e => {
   el.dispatchEvent(new Event('input', {bubbles: true})); /* saved like typing, and one Undo removes it */
   const end = () => { try { el.setSelectionRange(el.value.length, el.value.length); } catch {} };
   end(); setTimeout(end, 0); setTimeout(end, 80); /* after the tap places its own cursor */
+});
+/* Numbering a take stamps its TC too, if that box is still empty */
+form.addEventListener('input', e => {
+  const m = (e.target.name || '').match(/^Take (\d+)$/); if (!m || !e.target.value.trim()) return;
+  const tc = form.querySelector('[name="TC ' + m[1] + '"]'); if (!tc || tc.value) return;
+  const d = new Date(), p2 = n => String(n).padStart(2, '0');
+  tc.value = 'tc' + p2(d.getHours()) + ':' + p2(d.getMinutes()); tc.dispatchEvent(new Event('input', {bubbles: true}));
+  if (typeof autosizeTakes === 'function') autosizeTakes();
 });
 let kbBox = null, kbDownAt = 0;
 kb.hidden = true; document.body.appendChild(kb);
@@ -1479,8 +1489,8 @@ function camView(from, to) {
   const narrow = matchMedia('(max-width: 640px)').matches, logMany = many || (narrow && k >= 3 && !document.body.classList.contains('exporting'));
   g.classList.toggle('many', many); t.classList.toggle('many', logMany);
   const only = document.body.classList.contains('camsonly');
-  t.style.setProperty('--cols', only ? '10fr' + ' 22fr'.repeat(k) : logMany ? '56px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
-    k <= 2 ? (narrow ? 'minmax(44px,9fr) 19fr 19fr 53fr' : 'minmax(48px,10fr) 15fr 15fr 60fr') : k === 3 ? '10fr 14fr 14fr 14fr 48fr' : '9fr' + ' 12fr'.repeat(k) + ' 43fr');
+  t.style.setProperty('--cols', only ? '10fr 14fr' + ' 22fr'.repeat(k) : logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
+    k <= 2 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 17fr 17fr 43fr' : 'minmax(48px,9fr) minmax(64px,11fr) 14fr 14fr 52fr') : k === 3 ? '9fr 11fr 13fr 13fr 13fr 41fr' : '8fr 10fr' + ' 11fr'.repeat(k) + ' 38fr');
 }
 function showCams(s) {
   const n = camCount(s);
@@ -1527,7 +1537,7 @@ function renderDrawings(s) {
   keys.forEach(k => setPhoto(k, s.photos[k], s.photoCarried[k]));
 }
 /* ---------- Takes: as many as the setup needs ---------- */
-const TAKE_KEY = /^(Take|(?:[A-Z] )?Roll \/ clip|Purpose \/ settings \/ issues) (\d+)$/;
+const TAKE_KEY = /^(Take|TC|(?:[A-Z] )?Roll \/ clip|Purpose \/ settings \/ issues) (\d+)$/;
 const isTakeKey = k => TAKE_KEY.test(k);
 function takesUsed(s) { /* row numbers (1-based) that hold anything, in order */
   const rows = new Set();
@@ -1721,7 +1731,7 @@ function xlNotes(s) {
   if (used.length > 6) takes.push(used.length + ' takes – see the Takes tab');
   else for (const r of used) {
     const clips = CAMS.slice(0, n).map(([L, kp], i) => v(kp + 'Roll / clip ' + r) && camLabel(s, i) + ' ' + v(kp + 'Roll / clip ' + r)).filter(Boolean);
-    const line = [v('Take ' + r) && 'Tk ' + v('Take ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
+    const line = [v('Take ' + r) && 'Tk ' + v('Take ' + r), v('TC ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
     if (line) takes.push(line);
   }
   if (takes.length) out.push(takes.join('\n'));
@@ -1843,16 +1853,16 @@ async function exportSheet(indices, filename) {
     const names = [], nameColor = {};
     for (const s of list) for (const r of takesUsed(s)) for (let i = 0; i < camCount(s); i++)
       if ((s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim() && !names.includes(camLabel(s, i))) { names.push(camLabel(s, i)); nameColor[camLabel(s, i)] = camColor(s, i); }
-    const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take', 8], ...names.map(n => [n + ' clip', 12]), ['Purpose / settings / issues', 60]];
+    const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take', 8], ['TC', 9], ...names.map(n => [n + ' clip', 12]), ['Purpose / settings / issues', 60]];
     const trows = [], tl = colName(tcols.length - 1);
     const tAdd = (cells, ht) => { const r = trows.length + 1; trows.push('<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells(r) + '</row>'); };
-    tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, c >= 4 && c < 4 + names.length ? camStyle(nameColor[names[c - 4]]) : 2, h)).join(''), 30);
+    tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, c >= 5 && c < 5 + names.length ? camStyle(nameColor[names[c - 5]]) : 2, h)).join(''), 30);
     for (const s of list) {
       const v = k => (s.values[k] || '').trim(), dayList = list.filter(x => dayKey(x) === dayKey(s));
       const sd = dayList.map(x => (x.values['Shoot day'] || '').trim()).find(Boolean), dt = dayList.map(x => (x.values.Date || '').trim()).find(Boolean) || new Date(s.created).toLocaleDateString('en-US', {month:'2-digit', day:'2-digit', year:'2-digit'});
       for (const r of takesUsed(s)) {
         const byName = {}; for (let i = 0; i < camCount(s); i++) byName[camLabel(s, i)] = v(CAMS[i][1] + 'Roll / clip ' + r);
-        const vals = [(sd ? 'Day ' + sd + ' – ' : '') + dt, v('Scene') ? 'Sc ' + v('Scene') : '', v('Shot'), v('Take ' + r), ...names.map(n => byName[n] || ''), v('Purpose / settings / issues ' + r)];
+        const vals = [(sd ? 'Day ' + sd + ' – ' : '') + dt, v('Scene') ? 'Sc ' + v('Scene') : '', v('Shot'), v('Take ' + r), v('TC ' + r), ...names.map(n => byName[n] || ''), v('Purpose / settings / issues ' + r)];
         const lines = xlLines(vals[vals.length - 1], 60);
         tAdd(rr => vals.map((x, c) => cell(colName(c) + rr, c === vals.length - 1 ? 4 : 5, x)).join(''), Math.max(18, lines * 13 + 6));
       }
@@ -2725,7 +2735,7 @@ const takeClips = (s, r) => Array.from({length: camCount(s)}, (_, i) => [camLabe
 async function takesPages(pdf, s, i, m) {
   const v = k => (s.values[k] || '').trim(), rows = takesUsed(s).filter(r => r > TAKE_ROWS), cw = 8.5 - 2 * m;
   const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
-  const colW = [.75, 2.45, cw - .75 - 2.45], heads = ['Take', 'Clips (by camera)', 'Purpose / settings / issues'], pad = .07, lh = .17;
+  const colW = [.6, .75, 2.1, cw - .6 - .75 - 2.1], heads = ['Take', 'TC', 'Clips (by camera)', 'Purpose / settings / issues'], pad = .07, lh = .17;
   let y = 14, page = 0, shade = false;
   const header = () => {
     pdf.addPage([8.5,14], 'portrait');
@@ -2745,7 +2755,7 @@ async function takesPages(pdf, s, i, m) {
   header();
   for (const r of rows) {
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10);
-    const cells = [v('Take ' + r) || '–', takeClips(s, r), v('Purpose / settings / issues ' + r)].map((t, c) => pdf.splitTextToSize(String(t), colW[c] - 2 * pad));
+    const cells = [v('Take ' + r) || '–', v('TC ' + r), takeClips(s, r), v('Purpose / settings / issues ' + r)].map((t, c) => pdf.splitTextToSize(String(t), colW[c] - 2 * pad));
     const h = Math.max(...cells.map(l => l.length)) * lh + .14;
     if (y + h > 14 - m) header();
     if (shade) { pdf.setFillColor(242, 246, 251); pdf.rect(m, y, cw, h, 'F'); } shade = !shade;

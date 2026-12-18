@@ -945,8 +945,8 @@ body.exporting .lockchip{display:none}
 #lockProj svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media print{.lockchip,.lockglow{display:none}}
 /* v95: no rubber-band bounce in the take log (it made the pinned columns wobble) */
-#takes{overscroll-behavior:none}
-#takes .logbody{overscroll-behavior:none}
+#takes{overscroll-behavior-x:none;overscroll-behavior-y:auto}
+#takes .logbody{overscroll-behavior-x:none;overscroll-behavior-y:contain;max-height:min(560px,62vh)}
 </style>
 </head>
 <body>
@@ -1030,7 +1030,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 95 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 96 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1047,7 +1047,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 95</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 96</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

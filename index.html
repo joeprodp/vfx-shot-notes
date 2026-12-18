@@ -439,8 +439,6 @@ body:not(.exporting) .photo.findcur{outline:4px solid var(--hl-line);outline-off
 #takes .logbody{width:100%;max-height:280px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 /* With many cameras the Take column stays in view while the log slides sideways */
 #takes.many .logbody{width:calc(120px + var(--n) * 86px)}
-.log.many .row>.cell:first-child,.log.many .head>.cap:first-child{position:relative;z-index:3;background:var(--sheet);transform:translateX(var(--sx,0px));will-change:transform}
-.log.many .row>.cell:first-child .box{background:var(--field)}
 .logfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
 .logfoot .libnote{font-size:12px}
 body.exporting #takes{overflow:visible;border-bottom:0}
@@ -917,8 +915,6 @@ body.exporting #sheet .box{box-shadow:none!important}
 /* v92: Purpose / settings / issues on its own full-width line under each take (screen only) */
 body:not(.exporting) #takes .row>.cell.purpose{grid-column:1/-1}
 body:not(.exporting) #takes .head>.cap.purpcap{display:none}
-.log.many .row>.cell.tccell,.log.many .head>.cap.tccap{position:relative;z-index:3;background:var(--sheet);transform:translateX(var(--sx,0px));will-change:transform}
-.log.many .row>.cell.tccell .box{background:var(--field)}
 body.exporting .log .row>.cell.tccell,body.exporting .log .head>.cap.tccap{transform:none}
 body:not(.exporting) .log.many .row>.cell.purpose{justify-self:start;width:var(--vw,100%);position:relative;z-index:2;transform:translateX(var(--sx,0px));will-change:transform}
 body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!important;border-left-width:1px!important;min-height:36px;border-bottom-color:color-mix(in srgb,var(--line) 55%,var(--fg))}
@@ -944,9 +940,8 @@ body.exporting .lockchip{display:none}
 #lockProj{display:inline-flex;align-items:center;gap:8px;background:var(--hl)!important;color:var(--hl-ink)!important;border:1.5px solid var(--hl-line)!important;font-weight:700}
 #lockProj svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media print{.lockchip,.lockglow{display:none}}
-/* v95: no rubber-band bounce in the take log (it made the pinned columns wobble) */
-#takes{overscroll-behavior-x:none;overscroll-behavior-y:auto}
-#takes .logbody{overscroll-behavior-x:none;overscroll-behavior-y:contain;max-height:min(560px,62vh)}
+/* v97: scrolling as before v95; taller log window for two-line takes */
+#takes .logbody{max-height:min(560px,62vh)}
 </style>
 </head>
 <body>
@@ -1030,7 +1025,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 96 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 97 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1047,7 +1042,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 96</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 97</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

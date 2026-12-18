@@ -1030,6 +1030,10 @@ html.bronze body{background:var(--bg)}
 html.warm body:not(.exporting) #sheet .box:not(:focus),html.warm #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#d8c5a2!important}
 html.warm body{background:var(--bg)}
 html.warm ::selection{background:rgba(201,166,70,.35)}
+/* v129: the top of the Projects page stays put while the project list scrolls */
+#projects .phead{position:sticky;top:0;z-index:25;margin:-22px -24px 0;padding:calc(22px + env(safe-area-inset-top,0px)) 24px 12px;background:var(--sheet);border-radius:18px 18px 0 0;transition:box-shadow .2s}
+#projects .phead.stuck{border-radius:0;box-shadow:0 10px 18px -14px rgba(10,30,60,.45)}
+#projects .phead .newproj{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -1087,15 +1091,17 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
 
 <!-- Projects: the top level -->
 <section id="projects" aria-label="Projects">
+  <div class="phead" id="phead">
   <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bf5"/><stop offset="1" stop-color="#0b2447"/></linearGradient></defs><rect width="512" height="512" rx="0" fill="url(#bg-g)"/><rect x="126" y="214" width="260" height="176" rx="22" fill="#fff"/><g transform="translate(126 196) rotate(-12)"><rect y="-46" width="262" height="46" rx="12" fill="#fff"/><path fill="#154db8" d="M20-46h24L20 0H-4zM66-46h24L66 0H42zM112-46h24l-24 46H88zM158-46h24l-24 46h-24zM204-46h24l-24 46h-24zM250-46h12v20l-10 26h-24z"/></g><circle cx="140" cy="200" r="9" fill="#fff"/><path d="M196 244h-30v30M316 244h30v30M196 360h-30v-30M316 360h30v-30M240 302h32M256 286v32" fill="none" stroke="#154db8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>VFX Shot Notes</b><small>On-set VFX notes</small></div><button id="sysBtn" class="gear" type="button" aria-label="System settings" title="System settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.4-.9-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z"/></svg></button></div>
   <div class="dirhead"><h1>Projects</h1><span id="projCount" class="sheetno"></span></div>
-  <p id="projHint" class="libnote" style="margin-top:8px"></p>
   <form id="newProj" class="newproj" autocomplete="off">
     <input id="newProjName" placeholder="New project name, e.g. BIGFOOT" aria-label="New project name" enterkeyhint="done">
     <button class="primary" type="submit">+ New project</button>
   </form>
   <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="projSearch" class="search" type="search" autocapitalize="off" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
   <p id="projFilter" class="filternote" role="status" hidden></p>
+  </div>
+  <p id="projHint" class="libnote" style="margin-top:8px"></p>
   <div id="projList" class="plist"></div>
 
   <div class="section-label">Backup</div>
@@ -1113,7 +1119,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 128 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 129 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1130,7 +1136,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 128</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 129</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3126,6 +3132,10 @@ const when = t => new Date(t).toLocaleString([], {month:'short', day:'numeric', 
 const day = t => new Date(t).toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'});
 /* A sheet counts as a shot once anything besides the auto-filled Project box is filled in */
 const hasContent = s => Object.entries(s.values || {}).some(([k, v]) => k !== 'Project' && String(v).trim()) || Object.values(s.photos || {}).some(Boolean);
+{ /* shadow under the pinned top once the list scrolls beneath it */
+  const ph = byId('phead'); const stick = () => { if (document.body.classList.contains('view-projects')) ph.classList.toggle('stuck', ph.getBoundingClientRect().top <= 0 && window.scrollY > 4); };
+  window.addEventListener('scroll', stick, {passive: true});
+}
 function renderProjects() {
   const q = byId('projSearch').value.trim().toLowerCase();
   const list = [...lib.projects].sort((a, b) => (b.created || 0) - (a.created || 0)); /* newest project first */
@@ -3927,7 +3937,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 128'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 129'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

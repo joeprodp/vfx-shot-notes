@@ -817,7 +817,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 65 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 66 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -831,7 +831,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 65</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 66</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2752,17 +2752,29 @@ function searchState(inputId, noteId, text) {
   note.hidden = !q; if (!q) return;
   note.innerHTML = '<span>' + esc(text) + ' <mark>' + esc(q) + '</mark></span><button type="button" data-clear="' + inputId + '">Clear search</button>';
 }
-document.addEventListener('click', e => {
-  const go = e.target.closest('.slabel[data-go]');
-  if (go) { /* the magnifier = the keyboard's ✓: empty box, start typing; with words in it, keyboard away and the results stay */
-    e.preventDefault(); const inp = byId(go.dataset.go);
+/* The magnifier = the keyboard's ✓: empty box, start typing; with words in it, keyboard away and the results stay.
+   × / Clear search: end the search. On iPhone these act on the touch itself and cancel the tap iPhone would otherwise
+   send a moment later — after the keyboard closes the list has moved, and that late tap was opening the first result. */
+let searchActAt = 0;
+function searchAct(b) {
+  searchActAt = Date.now();
+  if (b.id === 'findGo') { const i = byId('findIn'); if (i.value.trim()) i.blur(); else i.focus(); return; }
+  if (b.id === 'findClear') { byId('findIn').value = ''; findRun(false); byId('findIn').focus(); return; }
+  if (b.dataset.go) {
+    const inp = byId(b.dataset.go);
     if (!inp.value.trim()) { inp.focus(); return; }
     searchMark(inp); inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
   }
-  const b = e.target.closest('.sclear, [data-clear]'); if (!b) return;
-  e.preventDefault(); /* × or Clear search: end the search, everything comes back */
   const inp = byId(b.dataset.for || b.dataset.clear); searchMark(inp); inp.value = ''; inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp);
-});
+}
+const searchBtn = t => t.closest('.searchwrap .slabel, .searchwrap .sclear, [data-clear]');
+document.addEventListener('touchend', e => { const b = searchBtn(e.target); if (!b || e.changedTouches.length !== 1) return; e.preventDefault(); searchAct(b); }, {capture: true, passive: false});
+document.addEventListener('click', e => {
+  const b = searchBtn(e.target);
+  if (b) { e.preventDefault(); e.stopPropagation(); if (Date.now() - searchActAt > 500) searchAct(b); return; }
+  /* a late tap right after the magnifier / × lands on whatever slid under the finger: ignore it */
+  if (Date.now() - searchActAt < 500 && e.target.closest('#dirList, #projList')) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 /* The search box stays where it was on screen when you started: remembered when you tap into it,
    put back after the keyboard closes and the list gets shorter (a spacer keeps the page tall enough). */
 const SP = {}; let lastTapAt = 0;
@@ -3151,8 +3163,7 @@ byId('findIn').addEventListener('keydown', e => {
 byId('findPrev').onclick = () => findStep(-1);
 byId('findNext').onclick = () => findStep(1);
 byId('findDone').onclick = closeFind;
-byId('findGo').onclick = e => { e.preventDefault(); const i = byId('findIn'); if (i.value.trim()) i.blur(); else i.focus(); }; /* magnifier = the keyboard's ✓: keyboard away, matches stay */
-byId('findClear').onclick = e => { e.preventDefault(); byId('findIn').value = ''; findRun(false); byId('findIn').focus(); };
+/* findGo / findClear are handled with the other search buttons (searchAct) */
 byId('findAll').onclick = () => { const q = byId('findIn').value.trim(); closeFind(); openDir(q); };
 let findT = 0;
 form.addEventListener('input', () => { if (byId('findBar').hidden) return; clearTimeout(findT); findT = setTimeout(() => findRun(true), 300); });

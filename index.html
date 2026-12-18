@@ -993,7 +993,7 @@ body.exporting #sheet .box{box-shadow:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 88 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 89 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1010,7 +1010,7 @@ body.exporting #sheet .box{box-shadow:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 88</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 89</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1151,7 +1151,7 @@ byId('details').innerHTML =
 const CAM_FIELDS = [['Camera / roll','Camera roll',''],['Lens / focal length','Lens','decimal'],['T-stop','T-stop','decimal'],['Filters','Filters',''],
   ['ISO / EI','ISO','numeric'],['WB / K','WB','numeric'],['FPS','FPS','decimal'],['Shutter','Shutter','decimal'],
   ['Height','Height',''],['Tilt / direction','Tilt','decimal'],['Subject distance','Subject distance',''],['Background distance','Background distance','']];
-const SHARED_FIELDS = [['Resolution / mode','Resolution','decimal'],['Framing','Framing','decimal']];
+const SHARED_FIELDS = [['Resolution / mode','Resolution',''],['Framing','Framing','']];
 /* Cameras A to Z: letter, key prefix, id prefix. A has no prefix; the rest are 'B ', 'C '… Colours repeat after L */
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', MAXC = LETTERS.length, PDF_CAMS = 4;
 const CAMS = [...LETTERS].map((L, i) => [L, i ? L + ' ' : '', i ? 'f-' + L.toLowerCase() + '-' : 'f-']);

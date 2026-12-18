@@ -352,6 +352,7 @@ body.exporting .undogroup{display:none}
 .findbar .searchwrap{margin-top:0}
 .findrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .findcount{flex:1 1 auto;color:var(--muted);font:700 13px var(--sans);white-space:nowrap}
+.findcount.none{font-style:italic;font-weight:600}
 .findrow button{min-height:38px;padding:4px 12px;border-radius:10px;font:700 13px var(--sans)}
 .findrow .findnav{width:42px;padding:0;display:grid;place-items:center}
 .findrow .findnav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -815,7 +816,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 59 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 60 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -829,7 +830,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 59</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 60</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3104,7 +3105,8 @@ function findRun(keep) {
 function findShow(scroll) {
   const n = F.hits.length, q = byId('findIn').value.trim();
   form.querySelectorAll('.findcur').forEach(el => el.classList.remove('findcur'));
-  byId('findCount').textContent = !q ? '' : n ? (F.i + 1) + ' of ' + n : 'None';
+  byId('findCount').textContent = !q ? '' : n ? (F.i + 1) + ' of ' + n : 'No Results Found';
+  byId('findCount').classList.toggle('none', !!q && !n);
   byId('findPrev').disabled = byId('findNext').disabled = n < 2;
   const others = q && !n ? shots.filter((x, i) => i !== cur && shotHay(x).includes(q.toLowerCase())).length : 0;
   byId('findAll').hidden = !others; byId('findAll').textContent = others ? others + ' in other shots' : 'Search project';

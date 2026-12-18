@@ -989,7 +989,7 @@ body.exporting .ghost{display:none!important}
 @keyframes lvswap{0%{box-shadow:0 0 0 0 var(--hl)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--hl) 40%,transparent)}100%{box-shadow:0 2px 8px rgba(0,0,0,.25)}}
 /* v120: the sticky bar is All Projects · Scene · Shot, full text */
 .jumpbar.crumbs{align-items:center;gap:4px;padding:5px}
-.jumpbar.crumbs .crnav{flex:0 0 54px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--field);color:var(--accent)}
+.jumpbar.crumbs .crnav{flex:0 0 48px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--field);color:var(--accent)}
 .jumpbar.crumbs .crnav svg{width:28px;height:28px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .jumpbar.crumbs .crnav:active:not(:disabled){background:var(--hl);color:var(--hl-ink)}
 .jumpbar.crumbs .crnav:disabled{opacity:.3}
@@ -997,7 +997,10 @@ body.exporting .ghost{display:none!important}
 .jumpbar.crumbs .crshot:active{filter:brightness(.95)}
 .jumpbar.crumbs .crshot .jss>span{color:var(--hl-ink)!important;font-size:16px!important}
 .jumpbar.crumbs .crshot .jss b{color:var(--hl-ink)!important;opacity:.72}
-.jumpbar.crumbs .jss{align-items:center}
+.jumpbar.crumbs .jss{flex-direction:row!important;align-items:baseline;justify-content:center;gap:12px!important}
+.jumpbar.crumbs .jss>span:first-child{flex:0 0 auto;max-width:60%}
+.jumpbar.crumbs .crshot .jss b{margin-right:4px!important}
+.jumpbar.crumbs .jss>span:last-child{flex:0 1 auto;min-width:0}
 .jumpbar.crumbs .crhome{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:4px 10px 4px 4px;color:var(--accent);font:700 14px var(--sans);border-right:1px solid var(--line);border-radius:10px 0 0 10px}
 .jumpbar.crumbs .crhome svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .jumpbar.crumbs .crshot{flex:1 1 auto;min-width:0;display:block;text-align:left;padding:4px 4px 4px 6px;white-space:normal;color:var(--fg)}
@@ -1088,7 +1091,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 122 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 123 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1105,7 +1108,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 122</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 123</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1727,7 +1730,7 @@ form.addEventListener('focusin', e => {
 function jumpWho() {
   const s = shot(), el = byId('jumpWho'); if (!s || !el) return;
   const sc = (byId('f-scene')?.value ?? s.values.Scene ?? '').trim(), sh = (byId('f-shot')?.value ?? s.values.Shot ?? '').trim(); /* the boxes themselves, so it never lags a keystroke */
-  el.innerHTML = '<span><b>Scene</b> ' + (esc(sc) || '–') + '</span><span><b>Shot</b> ' + (esc(sh) || '–') + '</span>';
+  el.innerHTML = '<span><b>Sc</b>' + (esc(sc) || '–') + '</span><span><b>Sh</b>' + (esc(sh) || '–') + '</span>';
   byId('jumpTop').setAttribute('aria-label', 'Back to the top' + (sc || sh ? ' of scene ' + (sc || '–') + ', shot ' + (sh || '–') : ''));
 }
 form.addEventListener('input', e => { if (e.target.name === 'Scene' || e.target.name === 'Shot') jumpWho(); });
@@ -3888,7 +3891,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 122'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 123'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

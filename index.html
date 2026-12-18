@@ -305,6 +305,9 @@ body.exporting .undogroup{display:none}
 .menuwrap{position:relative}
 #menuBtn{font-size:18px;line-height:1;padding:8px 13px;display:inline-flex;align-items:center;gap:6px}
 #menuBtn .mword{font-size:15px;font-weight:700}
+#searchBtn{padding:8px 11px;display:inline-grid;place-items:center}
+#searchBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#searchMenu{min-width:210px}
 .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;display:grid;gap:2px;padding:6px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .menu button{text-align:left;border:0;background:transparent;width:100%;min-height:44px;font-size:15px}
 .menu button:hover{background:var(--field)}
@@ -784,11 +787,13 @@ body.exporting .photo{border-radius:6px;border-style:solid}
       <button id="pdfCancel" type="button">Cancel</button>
     </span>
     <button id="sharePdf" class="primary" type="button" hidden>Share PDF</button>
-    <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><span aria-hidden="true">☰</span> <span class="mword">Menu</span></button>
-      <span id="menu" class="menu" role="menu" hidden>
+    <span class="menuwrap"><button id="searchBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+      <span id="searchMenu" class="menu" role="menu" hidden>
         <button id="findNote" type="button" role="menuitem">Search this note…</button>
         <button id="findProj" type="button" role="menuitem">Search this project…</button>
-        <hr>
+      </span></span>
+    <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><span aria-hidden="true">☰</span> <span class="mword">Menu</span></button>
+      <span id="menu" class="menu" role="menu" hidden>
         <button id="pdf" type="button" role="menuitem">Export…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
         <hr>
@@ -832,7 +837,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 71 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 72 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -846,7 +851,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 71</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 72</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3190,13 +3195,21 @@ let findT = 0;
 form.addEventListener('input', () => { if (byId('findBar').hidden) return; clearTimeout(findT); findT = setTimeout(() => findRun(true), 300); });
 { const plain = render; render = function () { const r = plain.apply(this, arguments); if (!byId('findBar').hidden) { if (document.body.classList.contains('view-sheet')) findRun(false); else closeFind(); } return r; }; }
 /* ---------- Menu and Undo controls ---------- */
-function closeMenu() { byId('menu').hidden = true; byId('menuBtn').setAttribute('aria-expanded', 'false'); }
+function closeMenu() { /* closes the ☰ Menu and the search list */
+  byId('menu').hidden = byId('searchMenu').hidden = true;
+  byId('menuBtn').setAttribute('aria-expanded', 'false'); byId('searchBtn').setAttribute('aria-expanded', 'false');
+}
+byId('searchBtn').onclick = e => {
+  e.stopPropagation(); const open = byId('searchMenu').hidden;
+  hideConfirm(); closePdfMenu(); closeMenu();
+  byId('searchMenu').hidden = !open; byId('searchBtn').setAttribute('aria-expanded', String(open));
+};
 byId('menuBtn').onclick = e => {
   e.stopPropagation(); const open = byId('menu').hidden;
-  hideConfirm(); closePdfMenu();
+  hideConfirm(); closePdfMenu(); closeMenu();
   byId('menu').hidden = !open; byId('menuBtn').setAttribute('aria-expanded', String(open));
 };
-document.addEventListener('click', e => { if (!byId('menu').hidden && !e.target.closest('.menuwrap')) closeMenu(); });
+document.addEventListener('click', e => { if ((!byId('menu').hidden || !byId('searchMenu').hidden) && !e.target.closest('.menuwrap')) closeMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 byId('menuSettings').onclick = () => { closeMenu(); openSettings(); };
 byId('pdf').addEventListener('click', closeMenu);

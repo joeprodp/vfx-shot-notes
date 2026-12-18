@@ -989,10 +989,14 @@ body.exporting .ghost{display:none!important}
 @keyframes lvswap{0%{box-shadow:0 0 0 0 var(--hl)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--hl) 40%,transparent)}100%{box-shadow:0 2px 8px rgba(0,0,0,.25)}}
 /* v120: the sticky bar is All Projects · Scene · Shot, full text */
 .jumpbar.crumbs{align-items:center;gap:4px;padding:5px}
-.jumpbar.crumbs .crnav{flex:0 0 48px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--field);color:var(--accent)}
+.jumpbar.crumbs{touch-action:pan-y}
+.jumpbar.crumbs .crnav{flex:0 0 48px;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:var(--accent)!important;color:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.25)!important}
+.jumpbar.crumbs .crnav.bump{animation:navbump .35s ease-out}
+@keyframes navbump{40%{transform:scale(1.12)}}
 .jumpbar.crumbs .crnav svg{width:28px;height:28px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 .jumpbar.crumbs .crnav:active:not(:disabled){background:var(--hl);color:var(--hl-ink)}
-.jumpbar.crumbs .crnav:disabled{opacity:.3}
+.jumpbar.crumbs .crnav:disabled{opacity:1;background:var(--field)!important;color:var(--muted)!important;box-shadow:none!important}
+.jumpbar.crumbs .crnav:disabled svg{opacity:.35}
 .jumpbar.crumbs .crshot{text-align:center!important;background:var(--hl)!important;border-radius:11px!important;min-height:46px;padding:4px 10px!important}
 .jumpbar.crumbs .crshot:active{filter:brightness(.95)}
 .jumpbar.crumbs .crshot .jss>span{color:var(--hl-ink)!important;font-size:16px!important}
@@ -1091,7 +1095,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 123 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 124 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1108,7 +1112,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 123</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 124</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3614,6 +3618,20 @@ const JUMPS = [...document.querySelectorAll('#jumpbar button[data-jump]')]; /* v
 /* v121: the floating arrows change shot but keep your place on the page, so the same section can be compared shot to shot */
 const flip = id => { const y = window.scrollY; byId(id).click(); window.scrollTo({top: y}); requestAnimationFrame(() => window.scrollTo({top: y})); };
 byId('fPrev').onclick = () => flip('prev'); byId('fNext').onclick = () => flip('next');
+/* v124: swipe the floating bar: left = next shot, right = previous */
+{
+  const bar = byId('jumpbar'); let sx = 0, sy = 0, live = false, swiped = 0;
+  bar.addEventListener('touchstart', e => { live = e.touches.length === 1; if (live) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, {passive: true});
+  bar.addEventListener('touchend', e => {
+    if (!live) return; live = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const id = dx < 0 ? 'next' : 'prev'; if (byId(id).disabled) return;
+    swiped = Date.now(); flip(id);
+    const b = byId(id === 'next' ? 'fNext' : 'fPrev'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  }, {passive: true});
+  bar.addEventListener('click', e => { if (Date.now() - swiped < 500) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); /* a swipe isn't a tap */
+}
 byId('jumpTop').onclick = () => window.scrollTo({top: 0, behavior: 'smooth'}); /* back to the header */
 byId('jumpbar').addEventListener('click', e => {
   const b = e.target.closest('button[data-jump]'); if (!b) return;
@@ -3891,7 +3909,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 123'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 124'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

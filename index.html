@@ -332,6 +332,8 @@ body.exporting .undogroup{display:none}
 .p-meta{grid-column:1;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .p-count{grid-row:1/span 2;grid-column:2;font:600 13px var(--sans);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .p-hits{grid-column:1;font-size:13px;color:var(--accent)}
+.p-count.p-hitcount{background:none;padding:0;grid-row:1/span 3}
+.p-hitcount .hits{font-size:14px;padding:5px 12px}
 .section-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:26px 0 0;border-top:1px solid var(--line);padding-top:14px}
 .projtools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
 .rename{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -893,7 +895,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 77 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 78 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -907,7 +909,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 77</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 78</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2802,14 +2804,15 @@ function renderProjects() {
   let html = '', shown = 0;
   for (const p of list) {
     const ps = projShots(p.id).filter(hasContent);
-    const hits = q ? ps.filter(s => shotHay(s).includes(q)).length : 0;
+    const hits = q ? ps.filter(s => shotHay(s).includes(q)).length : 0, total = hits ? ps.reduce((n, s) => n + shotHits(s, q), 0) : 0;
     if (q && !p.name.toLowerCase().includes(q) && !hits) continue;
     shown++;
     html += '<button type="button" class="pcard' + (p.id === curProject ? ' last' : '') + '" data-id="' + p.id + '">' +
       '<span class="p-name">' + esc(p.name) + '</span>' +
-      '<span class="p-count">' + ps.length + (ps.length === 1 ? ' shot' : ' shots') + '</span>' +
+      (hits ? '<span class="p-count p-hitcount"><span class="hits">' + total + (total === 1 ? ' hit' : ' hits') + '</span></span>' /* searching: the hits, not the shot count */
+        : '<span class="p-count">' + ps.length + (ps.length === 1 ? ' shot' : ' shots') + '</span>') +
       '<span class="p-meta">Created ' + day(p.created) + (p.updated && p.updated - p.created > 60000 ? ' · last edit ' + when(p.updated) : '') + '</span>' +
-      (hits ? '<span class="p-hits">' + hits + (hits === 1 ? ' shot matches' : ' shots match') + ' “' + esc(q) + '” · tap to see</span>' : '') + '</button>';
+      (hits ? '<span class="p-hits">' + hits + ' of ' + ps.length + (ps.length === 1 ? ' shot matches' : ' shots match') + ' · tap to see them</span>' : '') + '</button>';
   }
   byId('projList').innerHTML = shown ? html : '<p class="empty">' + (q ? 'Nothing matches “' + esc(q) + '”.' : 'No projects yet. Name your first project above and tap New project.') + '</p>';
   byId('projCount').textContent = lib.projects.length + (lib.projects.length === 1 ? ' project' : ' projects');

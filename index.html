@@ -1016,12 +1016,15 @@ body.exporting .ghost{display:none!important}
 html.warm{--bg:#ece1cc;--sheet:#fbf5e9;--fg:#2b2217;--title:#15315c;--muted:#7a6850;--field:#f4ead8;--field-focus:#fffaf0;--line:#d8c5a2;--rule:#e3d4b6;
   --accent:#1f56a0;--accent-strong:#18478a;--btn:#2059a6;--bar1:#1d4f92;--bar2:#0d2b52;--bar-accent:#1f56a0;--glow:rgba(31,86,160,.16);
   --carried:#3f4aa0;--carried-field:#efe5ec;--hl:#c9a646;--hl-ink:#2b2217;--hl-line:#9a7520;--hl-soft:rgba(201,166,70,.26);color-scheme:light}
-/* v127: Bronze = Warm with blue and bronze swapped — bronze carries the frame and buttons, blue marks what's active */
-html.warm.bronze{--accent:#8a6414;--accent-strong:#74530f;--btn:#9a7119;--bar1:#a87d22;--bar2:#5c420c;--bar-accent:#8a6414;--glow:rgba(168,125,34,.18);
+/* v128: Bronze = Blue's clean whites with the colours swapped — bronze frame and buttons, blue marks what's active */
+html.bronze{--bg:#eeebe5;--sheet:#ffffff;--field:#faf8f4;--field-focus:#ffffff;--line:#ddd1b6;--rule:#e9e1cf;--muted:#6f6550;--title:#0b2d5c;color-scheme:light;
+  --accent:#8a6414;--accent-strong:#74530f;--btn:#9a7119;--bar1:#a87d22;--bar2:#5c420c;--bar-accent:#8a6414;--glow:rgba(168,125,34,.18);
   --hl:#1f56a0;--hl-ink:#ffffff;--hl-line:#15407a;--hl-soft:rgba(31,86,160,.16)}
 html.bronze .toolbar #count .cnow{color:#ffffff}
 html.bronze .toolbar #count .cof{color:#f3e6c6;opacity:1}
 html.bronze .jumpbar.crumbs .crshot .jss b{opacity:.8}
+html.bronze body:not(.exporting) #sheet .box:not(:focus),html.bronze #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#ddd1b6!important}
+html.bronze body{background:var(--bg)}
 .themeseg{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:460px}
 .themeseg button{min-width:0!important;padding-left:2px!important;padding-right:2px!important;font-size:14px!important;white-space:nowrap}
 html.warm body:not(.exporting) #sheet .box:not(:focus),html.warm #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#d8c5a2!important}
@@ -1030,7 +1033,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
 </style>
 </head>
 <body>
-<script>try{var t=localStorage.getItem("vfx-theme"),h=document.documentElement;if(t==="light"||t==="dark")h.dataset.theme=t;if(t==="sun"||t==="warm"||t==="bronze"){h.dataset.theme="light";h.classList.add("warm");if(t==="bronze")h.classList.add("bronze")}if(localStorage.getItem("vfx-text")==="large")h.classList.add("bigtext")}catch(e){}</script>
+<script>try{var t=localStorage.getItem("vfx-theme"),h=document.documentElement;if(t==="light"||t==="dark")h.dataset.theme=t;if(t==="sun"||t==="warm"){h.dataset.theme="light";h.classList.add("warm")}if(t==="bronze"){h.dataset.theme="light";h.classList.add("bronze")}if(localStorage.getItem("vfx-text")==="large")h.classList.add("bigtext")}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
     <span class="navtop"><button id="toProjects" type="button" aria-label="All projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="tprojects">Projects</span></button><button id="dirBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All shots</button></span>
@@ -1110,7 +1113,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 127 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 128 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1120,14 +1123,14 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
   <div class="setblock">
     <h2 class="sethead">Appearance</h2>
     <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Blue</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="warm">Warm</button><button type="button" data-theme="bronze">Bronze</button></span>
-    <p class="libnote">Auto follows your <span class="pdev">iPhone</span>'s Light / Dark setting. Warm and Bronze are softer looks in warm paper tones, easier on the eyes in daylight: Warm keeps the blue frame, Bronze swaps it to bronze. Saved on this device. PDFs always print light.</p>
+    <p class="libnote">Auto follows your <span class="pdev">iPhone</span>'s Light / Dark setting. Bronze is Blue with the colours swapped. Warm is a softer look in warm paper tones, easier on the eyes in daylight. Saved on this device. PDFs always print light.</p>
     <h2 class="sethead" style="margin-top:14px">Text size</h2>
     <span class="seg textseg" role="group" aria-label="Text size"><button type="button" data-text="normal">Normal</button><button type="button" data-text="large">Larger</button></span>
     <p class="libnote">Larger makes the boxes, labels and buttons easier to read at arm's length.</p>
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 127</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 128</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1834,7 +1837,7 @@ byId('camAskYes').onclick = () => {
 /* ---------- Appearance: Auto follows the device; Light and Dark are remembered on this device ---------- */
 function themeNow() { const h = document.documentElement; return h.classList.contains('bronze') ? 'bronze' : h.classList.contains('warm') ? 'warm' : h.dataset.theme || 'auto'; }
 function setTheme(t) {
-  const h = document.documentElement; h.classList.remove('sun'); h.classList.toggle('warm', t === 'warm' || t === 'bronze'); h.classList.toggle('bronze', t === 'bronze'); /* v127: Warm and Bronze */
+  const h = document.documentElement; h.classList.remove('sun'); h.classList.toggle('warm', t === 'warm'); h.classList.toggle('bronze', t === 'bronze'); /* Warm = warm paper; Bronze = Blue with the colours swapped (v128) */
   if (['light', 'dark', 'warm', 'bronze'].includes(t)) h.dataset.theme = t === 'dark' ? 'dark' : 'light'; else delete h.dataset.theme;
   try { t === 'auto' ? localStorage.removeItem('vfx-theme') : localStorage.setItem('vfx-theme', t); } catch {}
   document.querySelectorAll('.themeseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === themeNow()));
@@ -3924,7 +3927,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 127'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 128'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

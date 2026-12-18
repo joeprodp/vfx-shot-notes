@@ -959,6 +959,8 @@ body.exporting .lockchip{display:none}
 #sheet .box.cellflash{animation:cellflash .6s ease-out}
 body.exporting .ghost{display:none!important}
 @media print{.ghost{display:none}}
+/* v108: the roll hint reads as an example */
+#camgrid input[name$="Camera roll"]::placeholder{font-style:italic;opacity:.6}
 </style>
 </head>
 <body>
@@ -1042,7 +1044,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 107 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 108 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1059,7 +1061,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 107</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 108</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1226,7 +1228,7 @@ const camRange = (s, a, b) => {
   if (names.every((x, k) => x === LETTERS[a + k])) return a === b ? LETTERS[a] : LETTERS[a] + (b === a + 1 ? ' and ' : '–') + LETTERS[b];
   return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
 };
-const PLACEHOLDER = {'Camera roll': L => L + '001', 'Lens': () => 'mm', 'Tilt': () => 'hold ◎'}; /* format hints, like ZoeLog's: never saved, never printed */
+const PLACEHOLDER = {'Camera roll': L => 'e.g. ' + L + '001', 'Lens': () => 'mm', 'Tilt': () => 'hold ◎'}; /* format hints, like ZoeLog's: never saved, never printed */
 const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
   '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h ' + camCls(i) + '" data-cam="' + i + '"><button type="button" class="campill camren ' + camCls(i) + '" data-ren="' + i + '" aria-label="Rename ' + L + ' cam">' + L + ' cam</button>' + '</span>').join('') +
@@ -1560,7 +1562,7 @@ function showCams(s) {
     const L = camLabel(s, i), g = form.querySelector('#camgrid .cg-h[data-cam="' + i + '"] .campill'), t = form.querySelector('#takes .head .cap[data-cam="' + i + '"] .campill');
     if (g.dataset.label !== L) { g.dataset.label = L; g.innerHTML = esc(L) + '<span class="pcam"> cam</span>'; g.setAttribute('aria-label', 'Rename ' + L + ' cam'); }
     t.innerHTML = esc(L) + '<span class="pw"> clip</span>';
-    const roll = byId(CAMS[i][2] + 'camera-roll'); if (roll) roll.placeholder = L + '001';
+    const roll = byId(CAMS[i][2] + 'camera-roll'); if (roll) roll.placeholder = 'e.g. ' + L + '001';
   }
   const note = byId('camNote'), over = n > PDF_CAMS;
   note.hidden = !over;

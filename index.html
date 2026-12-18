@@ -700,11 +700,12 @@ label.cell.row>.box{border-radius:8px}
 #kb{background:linear-gradient(135deg,var(--accent),var(--bar2));border-color:transparent;box-shadow:0 8px 22px -6px rgba(8,30,80,.55)}
 
 /* PDF export keeps the light blue look */
-/* ===== v52: pale bronze accents on the blue theme (⚙︎ Accent: Bronze | Blue) ===== */
-:root[data-accent="bronze"]{--accent:#9a7444;--accent-strong:#c29c63;--btn:#d1b07e;--btn-ink:#13284a;--bar-accent:#86602f;--glow:rgba(209,176,126,.3);--title:#14325f}
-@media (prefers-color-scheme: dark){:root[data-accent="bronze"]:not([data-theme="light"]){--accent:#ddbd8e;--accent-strong:#c9a56f;--btn:#d4b382;--btn-ink:#0b1a33;--bar-accent:#86602f;--glow:rgba(221,189,142,.22);--title:#e6cfa8}}
-:root[data-accent="bronze"][data-theme="dark"]{--accent:#ddbd8e;--accent-strong:#c9a56f;--btn:#d4b382;--btn-ink:#0b1a33;--bar-accent:#86602f;--glow:rgba(221,189,142,.22);--title:#e6cfa8}
-body.exporting{--btn-ink:#fff;--title:#0f2f63;--bar1:#123a7a;--bar2:#0b2447;--accent:#1d5fd1;--accent-strong:#164bb0;--card-edge:transparent}
+/* ===== v55: bronze only for what's active (Highlight: Bronze | Blue); everything else stays blue ===== */
+:root{--hl:var(--btn);--hl-ink:#fff;--hl-line:var(--accent);--hl-soft:color-mix(in srgb,var(--accent) 9%,transparent)}
+:root[data-accent="bronze"]{--hl:#d1b07e;--hl-ink:#13284a;--hl-line:#a87e45;--hl-soft:rgba(209,176,126,.2)}
+@media (prefers-color-scheme: dark){:root[data-accent="bronze"]:not([data-theme="light"]){--hl:#d4b382;--hl-ink:#0b1a33;--hl-line:#ddbd8e;--hl-soft:rgba(221,189,142,.15)}}
+:root[data-accent="bronze"][data-theme="dark"]{--hl:#d4b382;--hl-ink:#0b1a33;--hl-line:#ddbd8e;--hl-soft:rgba(221,189,142,.15)}
+body.exporting{--bar1:#123a7a;--bar2:#0b2447;--accent:#1d5fd1;--accent-strong:#164bb0;--card-edge:transparent}
 body.exporting main{box-shadow:none;border:0;border-radius:0}
 body.exporting .titlebar{background:#0f3270;border-radius:6px}
 body.exporting .box{border-radius:0!important}
@@ -716,6 +717,18 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   .titlebar .sheetno{font-size:10.5px;padding:3px 8px;letter-spacing:.03em}
   main,#dir,#projects,#settings{border-radius:16px}
 }
+/* v55: active states take the highlight colour */
+.seg button[aria-pressed="true"],.toolbar .menu .seg button[aria-pressed="true"],.dtools button[aria-pressed="true"],.lvopts button[aria-pressed="true"],
+.camcolors button.ccauto[aria-pressed="true"],.toolbar .pdfmenu .fmtseg button[aria-pressed="true"]{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.dtools .swatch[aria-pressed="true"],.camcolors button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--hl-line)}
+.pcard.last,.item.current{box-shadow:inset 5px 0 0 var(--hl-line);background:linear-gradient(var(--hl-soft),var(--hl-soft)),var(--sheet);border-color:color-mix(in srgb,var(--hl-line) 55%,var(--line))}
+.item.sel{box-shadow:inset 0 0 0 2px var(--hl-line);background:linear-gradient(var(--hl-soft),var(--hl-soft)),var(--sheet)}
+.item.sel .tick{background:var(--hl-line)}
+.searchwrap.on .search{background:color-mix(in srgb,var(--hl) 24%,var(--field));box-shadow:inset 0 0 0 2px var(--hl-line)}
+.searchwrap.on .slabel{color:var(--hl-line)}
+.sclear{background:var(--hl-line)}
+.filternote{background:var(--hl-soft);border-color:color-mix(in srgb,var(--hl-line) 50%,transparent)}
+.filternote mark{background:color-mix(in srgb,var(--hl) 65%,transparent)}
 </style>
 </head>
 <body>
@@ -802,7 +815,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 54 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 55 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -813,12 +826,12 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <h2 class="sethead">Appearance</h2>
     <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span>
     <p class="libnote">Auto follows your iPhone's Light / Dark setting. Saved on this device. PDFs always print light.</p>
-    <span class="seg accentseg" role="group" aria-label="Accent colour" style="margin-top:10px"><button type="button" data-accent="bronze">Bronze</button><button type="button" data-accent="blue">Blue</button></span>
-    <p class="libnote">Accent colour for buttons, headings and highlights. PDFs and spreadsheets keep their usual colours.</p>
+    <span class="seg accentseg" role="group" aria-label="Highlight colour" style="margin-top:10px"><button type="button" data-accent="bronze">Bronze</button><button type="button" data-accent="blue">Blue</button></span>
+    <p class="libnote">Highlight colour for what's active: the project you're in, the current shot, selected options and a search still in place. Everything else stays blue.</p>
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 54</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 55</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

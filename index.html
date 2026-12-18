@@ -185,6 +185,12 @@ button:disabled{opacity:.45;cursor:default}
 .it-title{font-weight:600;font-size:15px}
 .it-desc{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px;font:12px var(--mono);color:var(--fg)}
+.it-lens{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:4px;font:700 15px var(--sans);color:var(--fg)}
+.it-lens .lz{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.it-lens .lzt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it-lens .lzc{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:800 11px var(--sans)}
+.it-lens i{font-weight:500;color:var(--muted)}
+.chips .cloc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chips b{font:600 10px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:3px}
 .sheetnum{font:600 12px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{color:var(--muted);padding:24px 4px}
@@ -1059,7 +1065,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 116 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 117 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1076,7 +1082,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 116</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 117</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3195,12 +3201,17 @@ function renderDir() {
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
       const takes = takesUsed(s).length;
       const ab = k => { const xs = CAMS.slice(0, camCount(s)).map(([, kp]) => v(kp + k)); while (xs.length > 1 && !xs[xs.length - 1]) xs.pop(); return xs.length > 1 ? xs.map(x => x || '–').join(' / ') : xs[0]; };
-      const chips = [['Lens', ab('Lens')], ['T', ab('T-stop')], ['ISO', ab('ISO')], ['Cam', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || '']]
-        .filter(([, x]) => x).map(([k, x]) => '<span><b>' + k + '</b>' + hl(String(x), q) + '</span>').join('');
+      /* v117: lens per camera, led by that camera's coloured letter; then roll, location, takes and date */
+      const lensLine = CAMS.slice(0, camCount(s)).map(([, kp], ci) => [ci, v(kp + 'Lens')]).filter(([ci, x]) => x || (ci === 0 && camHas(s, 0)))
+        .map(([ci, x]) => '<span class="lz"><span class="lzc" style="background:' + camColor(s, ci) + ';color:' + camInk(camColor(s, ci)) + '">' + esc(camLabel(s, ci)) + '</span><span class="lzt">' + (x ? hl(x, q) : '<i>no lens</i>') + '</span></span>').join('');
+      const when = v('Date') || new Date(s.created || Date.now()).toLocaleDateString('en-US', {month: '2-digit', day: '2-digit', year: '2-digit'});
+      const chips = [['Roll', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || ''], ['Date', when]]
+        .filter(([, x]) => x).map(([k, x]) => '<span' + (k === 'Loc' ? ' class="cloc"' : '') + '><b>' + k + '</b>' + hl(String(x), q) + '</span>').join('');
       html += '<button type="button" class="item' + (i === cur ? ' current' : '') + (selected.has(s.id) ? ' sel' : '') + '" data-i="' + i + '" data-id="' + s.id + '"' + (selecting ? ' aria-pressed="' + selected.has(s.id) + '"' : '') + '>' +
         '<span class="tick" aria-hidden="true">' + (selected.has(s.id) ? '✓' : '') + '</span>' + thumb +
         '<span style="min-width:0"><span class="it-title">' + hl(title, q) + '</span>' +
         (v('Shot description') ? '<span class="it-desc" style="display:block">' + hl(v('Shot description'), q) + '</span>' : '') +
+        (lensLine ? '<span class="it-lens">' + lensLine + '</span>' : '') +
         (chips ? '<span class="chips">' + chips + '</span>' : '') + '</span>' +
         '<span class="sheetnum">' + (q ? (n => '<span class="hits" aria-label="' + n + (n === 1 ? ' match' : ' matches') + '">' + n + (n === 1 ? ' hit' : ' hits') + '</span>')(shotHits(s, q)) : '') + 'Sheet ' + (i + 1) + '</span></button>';
     }
@@ -3832,7 +3843,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 116'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 117'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

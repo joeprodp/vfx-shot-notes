@@ -1059,7 +1059,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 113 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 114 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1076,7 +1076,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 113</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 114</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1978,7 +1978,7 @@ byId('sysBack').onclick = () => showProjects();
 
 /* ---------- Level: press and hold a Tilt / direction box ---------- */
 form.querySelectorAll('input').forEach(b => { if (/^(?:[A-Z] )?Tilt$/.test(b.name)) b.dataset.level = ''; });
-const LV = {flip: (() => { try { return JSON.parse(localStorage.getItem('vfx-level-flip') || '{}'); } catch { return {}; } })(), box: null, mode: (() => { try { return localStorage.getItem('vfx-level-mode') === 'back' ? 'back' : 'handle'; } catch { return 'handle'; } })(), rot: 0, on: false, frozen: false, tilt: 0, roll: 0, heading: null, have: false, addDutch: false, addHeading: false};
+const LV = {flip: (() => { try { const f = JSON.parse(localStorage.getItem('vfx-level-flip') || '{}'); if (!localStorage.getItem('vfx-level-v114')) { f.back = false; localStorage.setItem('vfx-level-v114', '1'); localStorage.setItem('vfx-level-flip', JSON.stringify(f)); } return f; } catch { return {}; } })(), box: null, mode: (() => { try { return localStorage.getItem('vfx-level-mode') === 'back' ? 'back' : 'handle'; } catch { return 'handle'; } })(), rot: 0, on: false, frozen: false, tilt: 0, roll: 0, heading: null, have: false, addDutch: false, addHeading: false};
 const lvEl = document.createElement('div');
 lvEl.id = 'level'; lvEl.hidden = true; lvEl.setAttribute('role', 'dialog'); lvEl.setAttribute('aria-label', 'Level');
 lvEl.innerHTML =
@@ -2058,7 +2058,7 @@ function lvOrient(e) {
     /* upright on edge (v109): a spirit level. Tilt = the phone's turn in the screen's plane, measured from whichever edge
        is nearest level, so it works standing on a short or a long edge; up = right edge higher. Dutch = lean toward / away. */
     const a = deg(Math.atan2(U[0], U[1])), q = Math.round(a / 90) * 90;
-    tilt = q - a; /* v111: up = LEFT edge higher (Joe's convention) */
+    tilt = a - q; /* v114: up = the bronze Lens arrow's side higher, same rule as along the handle */
     roll = deg(Math.asin(Math.max(-1, Math.min(1, -U[2]))));
   } else {
     const F = [0, 1, 0];

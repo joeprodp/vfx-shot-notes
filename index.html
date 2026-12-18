@@ -816,7 +816,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 62 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 63 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -830,7 +830,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 62</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 63</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3100,15 +3100,16 @@ function findRun(keep) {
     }
   }
   F.hits.forEach(el => el.classList.add('findhit'));
-  F.i = F.hits.length ? (keep ? Math.min(Math.max(F.i, 0), F.hits.length - 1) : 0) : -1;
-  findShow(!keep);
+  F.i = F.hits.length ? (keep ? Math.min(Math.max(F.i, 0), F.hits.length - 1) : F.fromEnd ? F.hits.length - 1 : 0) : -1;
+  F.fromEnd = false; findShow(!keep);
 }
 function findShow(scroll) {
   const n = F.hits.length, q = byId('findIn').value.trim();
   form.querySelectorAll('.findcur').forEach(el => el.classList.remove('findcur'));
-  byId('findCount').textContent = !q ? '' : n ? (F.i + 1) + ' of ' + n : 'No Results Found';
+  const M = findShots(q), pos = M.indexOf(cur); /* every shot in the project with a match */
+  byId('findCount').textContent = !q ? '' : n ? (F.i + 1) + ' of ' + n + (M.length > 1 && pos >= 0 ? ' · shot ' + (pos + 1) + ' of ' + M.length : '') : 'No Results Found';
   byId('findCount').classList.toggle('none', !!q && !n);
-  byId('findPrev').disabled = byId('findNext').disabled = n < 2;
+  byId('findPrev').disabled = byId('findNext').disabled = n < 2 && M.length < 2;
   const others = q && !n ? shots.filter((x, i) => i !== cur && shotHay(x).includes(q.toLowerCase())).length : 0;
   byId('findAll').hidden = !others; byId('findAll').textContent = others ? others + ' in other shots' : 'Search project';
   byId('findPrev').hidden = byId('findNext').hidden = !!others; /* no matches here: offer the other shots in their place */
@@ -3117,7 +3118,16 @@ function findShow(scroll) {
   el.classList.add('findcur');
   if (scroll) el.scrollIntoView({block: 'center', inline: 'center', behavior: 'smooth'});
 }
-function findStep(d) { if (!F.hits.length) return; F.i = (F.i + d + F.hits.length) % F.hits.length; findShow(true); }
+const findShots = q => { q = (q || '').trim().toLowerCase(); return q ? shots.map((x, i) => shotHay(x).includes(q) ? i : -1).filter(i => i >= 0) : []; };
+function findStep(d) { /* through this shot's matches, then on to the next (or previous) shot that has one */
+  const n = F.hits.length; if (!n) return;
+  const j = F.i + d;
+  if (j >= 0 && j < n) { F.i = j; findShow(true); return; }
+  const M = findShots(byId('findIn').value), pos = M.indexOf(cur);
+  const next = M.length ? M[((pos < 0 ? (d > 0 ? -1 : 0) : pos) + d + M.length) % M.length] : cur;
+  if (next !== cur) { F.fromEnd = d < 0; go(next); status.textContent = 'Shot ' + (next + 1) + ' of ' + shots.length + '.'; return; }
+  F.i = (j + n) % n; findShow(true);
+}
 function openFind(q, focus) {
   closeMenu(); byId('findBar').hidden = false; document.body.classList.add('finding'); window.scrollTo(0, 0);
   if (typeof q === 'string') byId('findIn').value = q;

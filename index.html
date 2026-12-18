@@ -799,6 +799,15 @@ body.view-sheet .toolbar .actions>#confirm:not([hidden]),body.view-sheet .toolba
 @keyframes cellflash{0%,35%{background:var(--hl);color:var(--hl-ink)}100%{}}
 body.view-sheet .toolbar button.cellflash{animation:cellflash .55s ease-out}
 body.view-sheet .toolbar button.cellflash svg{transition:none}
+/* v76: slightly thicker grid lines on the sheet in light mode (not in exports) */
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box{border-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d0e1}}
+:root[data-theme="light"] body:not(.exporting) #sheet .box{border-width:2px}
+:root[data-theme="light"] body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}
+:root[data-theme="light"] body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}
+:root[data-theme="light"] body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}
+:root[data-theme="light"] body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}
+:root[data-theme="light"] body:not(.exporting) #sheet #takes{border-bottom-width:2px}
+:root[data-theme="light"] body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d0e1}
 </style>
 </head>
 <body>
@@ -877,7 +886,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 75 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 76 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -891,7 +900,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 75</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 76</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>

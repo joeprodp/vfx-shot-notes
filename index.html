@@ -916,7 +916,8 @@ body.exporting #sheet .box{box-shadow:none!important}
 body:not(.exporting) #takes .row>.cell.purpose{grid-column:1/-1}
 body:not(.exporting) #takes .head>.cap.purpcap{display:none}
 body.exporting .log .row>.cell.tccell,body.exporting .log .head>.cap.tccap{transform:none}
-body:not(.exporting) .log.many .row>.cell.purpose{justify-self:start;width:var(--vw,100%);position:relative;z-index:2;transform:translateX(var(--sx,0px));will-change:transform}
+body:not(.exporting) #takes{container-type:inline-size}
+body:not(.exporting) .log.many .row>.cell.purpose{justify-self:start;width:var(--vw,100%);width:100cqw;position:relative;z-index:2;transform:translateX(var(--sx,0px));will-change:transform}
 body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!important;border-left-width:1px!important;min-height:36px;border-bottom-color:color-mix(in srgb,var(--line) 55%,var(--fg))}
 :root[data-theme="light"] body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}}
@@ -1030,7 +1031,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 100 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 101 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1047,7 +1048,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 100</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 101</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1532,7 +1533,7 @@ function camView(from, to) {
   g.classList.toggle('many', many); t.classList.toggle('many', logMany);
   const only = document.body.classList.contains('camsonly');
   const ex = document.body.classList.contains('exporting');
-  t.style.setProperty('--vw', t.clientWidth + 'px');
+  if (t.clientWidth) t.style.setProperty('--vw', t.clientWidth + 'px');
   /* On screen each take's Purpose / settings / issues is a full-width line under its clips; the PDF keeps it as the last column */
   if (!ex && !only) t.style.setProperty('--cols', logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr))' : 'minmax(44px,.8fr) minmax(62px,1fr)' + ' minmax(70px,1.6fr)'.repeat(k));
   else t.style.setProperty('--cols', only ? '10fr 14fr' + ' 22fr'.repeat(k) : logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
@@ -1613,7 +1614,7 @@ function showTakes(s, n = takeRowCount(s)) {
   const pin = () => { raf = 0; tk.style.setProperty('--sx', Math.max(0, Math.min(tk.scrollLeft, tk.scrollWidth - tk.clientWidth)) + 'px'); };
   tk.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(pin); }, {passive: true});
 }
-window.addEventListener('resize', () => byId('takes').style.setProperty('--vw', byId('takes').clientWidth + 'px'));
+window.addEventListener('resize', () => { const w = byId('takes').clientWidth; if (w) byId('takes').style.setProperty('--vw', w + 'px'); });
 /* Typing in the last row opens a fresh one under it, so there's always a row ready */
 form.addEventListener('input', ({target}) => {
   if (target.dataset?.take === undefined || !target.value) return;

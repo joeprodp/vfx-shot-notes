@@ -910,6 +910,11 @@ body.exporting #sheet .box{box-shadow:none!important}
 .jumpbar .jtop{flex:0 0 auto;display:inline-flex;align-items:center;gap:1px;padding:4px 7px 4px 4px;color:var(--accent)}
 .jumpbar .jtop svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .jumpbar .jtop:active{background:var(--hl);color:var(--hl-ink)}
+.jumpbar .jtop{max-width:34%;gap:3px;padding:2px 8px 2px 3px}
+.jumpbar .jss{display:flex;flex-direction:column;align-items:stretch;min-width:0;flex:1 1 auto;overflow:hidden;line-height:1.12;text-align:left}
+.jumpbar .jss>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 12.5px var(--sans);color:var(--fg)}
+.jumpbar .jss b{font:700 9.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.jumpbar .jss .jtopw{font:700 13px var(--sans);color:var(--accent)}
 .jumpbar button:not(.jtop){flex:1 1 auto;padding:4px 3px}
 @media (max-width:400px){.jumpbar button{font-size:12.5px}}
 @media (max-width:383px){.jumpbar button{font-size:12px}.jumpbar{gap:0}}
@@ -1034,7 +1039,7 @@ body.exporting .ghost{display:none!important}
   </span>
 </span>
 <span id="saved" class="savedpill" aria-hidden="true">Saved ✓</span>
-<nav id="jumpbar" class="jumpbar" aria-label="Jump to section"><button type="button" id="jumpTop" class="jtop" aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>Top</button><button type="button" data-jump="details">Shot</button><button type="button" data-jump="camera">Camera</button><button type="button" data-jump="takes">Takes</button><button type="button" data-jump="acq">VFX</button><button type="button" data-jump="f-notes">Notes</button><button type="button" data-jump="photos">Photos</button></nav>
+<nav id="jumpbar" class="jumpbar" aria-label="Jump to section"><button type="button" id="jumpTop" class="jtop" aria-label="Back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg><span class="jss" id="jumpWho">Top</span></button><button type="button" data-jump="details">Shot</button><button type="button" data-jump="camera">Camera</button><button type="button" data-jump="takes">Takes</button><button type="button" data-jump="acq">VFX</button><button type="button" data-jump="f-notes">Notes</button></nav>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
@@ -1065,7 +1070,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 117 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 118 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1082,7 +1087,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 117</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 118</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1675,6 +1680,7 @@ function render() {
   byId('prev').disabled = cur === 0;
   byId('next').disabled = cur === shots.length - 1;
   updateLegend();
+  jumpWho();
   hideConfirm(); closePdfMenu();
 }
 /* v115: tapping into a carried (blue italic) box confirms it: it turns normal, changed or not.
@@ -1689,6 +1695,14 @@ form.addEventListener('focusin', e => {
   if (!tapped && Date.now() - userKeyAt > 800) return;
   delete s.carried[el.name]; el.classList.remove('carried'); updateLegend(); s.updated = Date.now(); save();
 });
+/* v118: the jump bar's first pill shows this shot's scene and shot; tap = back to the top */
+function jumpWho() {
+  const s = shot(), el = byId('jumpWho'); if (!s || !el) return;
+  const sc = (s.values.Scene || '').trim(), sh = (s.values.Shot || '').trim();
+  el.innerHTML = sc || sh ? '<span><b>Sc</b> ' + (esc(sc) || '–') + '</span><span><b>Sh</b> ' + (esc(sh) || '–') + '</span>' : '<span class="jtopw">Top</span>';
+  byId('jumpTop').setAttribute('aria-label', 'Back to the top' + (sc || sh ? ' of scene ' + (sc || '–') + ', shot ' + (sh || '–') : ''));
+}
+form.addEventListener('input', e => { if (e.target.name === 'Scene' || e.target.name === 'Shot') jumpWho(); });
 function updateLegend() {
   const s = shot();
   byId('legend').hidden = !(Object.keys(s.carried).some(k => s.values[k]) || Object.keys(s.photoCarried).some(k => s.photos[k]));
@@ -3843,7 +3857,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 117'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 118'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

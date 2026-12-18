@@ -816,7 +816,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 60 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 61 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -830,7 +830,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 60</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 61</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2756,7 +2756,10 @@ document.addEventListener('click', e => {
   if (go) { /* the magnifier: with words in the box, close the keyboard and show the results; empty, start typing */
     e.preventDefault(); const inp = byId(go.dataset.go);
     if (!inp.value.trim()) { inp.focus(); return; }
-    searchMark(inp); inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
+    if (inp.dataset.done && !go._typing) { /* results already showing: the magnifier works like Show all */
+      searchMark(inp); inp.value = ''; delete inp.dataset.done; inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
+    }
+    inp.dataset.done = '1'; searchMark(inp); inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
   }
   const b = e.target.closest('.sclear, [data-clear]'); if (!b) return;
   e.preventDefault(); /* × or Show all: end the search, everything comes back */
@@ -2781,7 +2784,11 @@ function searchHold(inp) {
   put(); requestAnimationFrame(put); setTimeout(put, 350); setTimeout(put, 700); /* again as the keyboard finishes closing */
 }
 for (const id of ['projSearch', 'search']) {
-  const inp = byId(id);
+  const inp = byId(id), mag = inp.closest('.searchwrap').querySelector('.slabel');
+  /* the first tap runs the search; once the results are showing, the next tap ends it */
+  mag.addEventListener('pointerdown', () => { mag._typing = document.activeElement === inp; }, true);
+  inp.addEventListener('input', e => { if (e.isTrusted) delete inp.dataset.done; });
+  inp.addEventListener('blur', () => { if (inp.value.trim()) inp.dataset.done = '1'; });
   inp.addEventListener('pointerdown', () => { SP[id] = null; searchMark(inp); }); /* before iPhone scrolls for the keyboard */
   inp.addEventListener('focus', () => searchMark(inp));
   inp.addEventListener('blur', () => { if (inp.dataset.holding || Date.now() - lastTapAt < 400) return; /* tapped something else: leave the page alone */ inp.dataset.holding = '1'; searchHold(inp); setTimeout(() => { delete inp.dataset.holding; SP[id] = null; }, 800); });

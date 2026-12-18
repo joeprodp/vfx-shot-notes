@@ -961,6 +961,17 @@ body.exporting .ghost{display:none!important}
 @media print{.ghost{display:none}}
 /* v108: the roll hint reads as an example */
 #camgrid input[name$="Camera roll"]::placeholder{font-style:italic;opacity:.6}
+/* v110: Lens arrow on the level */
+.lvhero{position:relative}
+.lvlens{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border-radius:999px;background:var(--hl);color:var(--hl-ink);font:800 13px var(--sans);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+.lvlens i{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor}
+.lvlens[data-edge="top"]{top:10px;left:50%;transform:translateX(-50%)}
+.lvlens[data-edge="bottom"]{bottom:10px;left:50%;transform:translateX(-50%) }
+.lvlens[data-edge="bottom"] i{transform:rotate(180deg)}
+.lvlens[data-edge="right"]{right:10px;top:50%;transform:translateY(-50%);flex-direction:row-reverse;padding:5px 9px 5px 11px}
+.lvlens[data-edge="right"] i{transform:rotate(90deg)}
+.lvlens[data-edge="left"]{left:10px;top:50%;transform:translateY(-50%)}
+.lvlens[data-edge="left"] i{transform:rotate(-90deg)}
 </style>
 </head>
 <body>
@@ -1044,7 +1055,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 109 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 110 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1061,7 +1072,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 109</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 110</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1972,7 +1983,7 @@ lvEl.innerHTML =
     '<span class="seg lvmode" role="group" aria-label="How the phone sits"><button type="button" data-lvmode="handle" aria-pressed="true">Along the handle</button><button type="button" data-lvmode="back" aria-pressed="false">Upright on edge</button></span>' +
     '<p class="lvhint" id="lvHint"></p>' +
     '<button type="button" id="lvStart" class="primary" hidden>Tap anywhere to start</button>' +
-    '<div class="lvhero" id="lvHero"><div class="lvheroin" id="lvBig"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span><button type="button" id="lvFreeze" class="lvhold" aria-pressed="false">Hold</button></div></div>' +
+    '<div class="lvhero" id="lvHero"><span class="lvlens" id="lvLens" data-edge="top" aria-hidden="true"><i></i>Lens</span><div class="lvheroin" id="lvBig"><small>Tilt</small><b id="lvTilt">–</b><span id="lvTiltDir">&nbsp;</span><button type="button" id="lvFreeze" class="lvhold" aria-pressed="false">Hold</button></div></div>' +
     '<div class="lvread"><div class="lvmini"><div class="lvdial" aria-hidden="true"><span class="lvring"></span><span class="lvbubble" id="lvBubble"></span></div></div>' +
       '<div><small>Dutch</small><b id="lvRoll">–</b><span id="lvRollDir">&nbsp;</span></div>' +
       '<div><small>Heading</small><b id="lvHead">–</b><span id="lvHeadDir">&nbsp;</span></div></div>' +
@@ -1980,8 +1991,8 @@ lvEl.innerHTML =
     '<p class="lvhint">Fills the box with: <span class="lvwill" id="lvWill">–</span></p>' +
   '</div>';
 document.body.appendChild(lvEl);
-const LV_HINT = {handle: 'Lay the phone lengthwise along the top handle or baseplate, on its long edge or flat, with the phone’s camera end toward the lens.',
-  back: 'Stand the phone on its edge, screen facing you, like a spirit level. It reads the phone’s turn in the screen’s plane: up = right edge higher.'};
+const LV_HINT = {handle: 'Lay the phone lengthwise along the top handle or baseplate, on its long edge or flat, with the Lens arrow (the phone’s camera end) toward the lens.',
+  back: 'Stand the phone on its edge, screen facing you, like a spirit level, with the Lens arrow toward the lens. Up = that side higher.'};
 const compass = d => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d / 45) % 8];
 const fmt1 = v => (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
 function lvText() {
@@ -2005,6 +2016,12 @@ function lvShow() {
   const bub = byId('lvBubble');
   bub.style.transform = 'translate(calc(-50% + ' + clamp(bx * k) + '%), calc(-50% + ' + clamp(by * k) + '%))';
   byId('lvBig').style.transform = 'rotate(' + LV.rot + 'deg)'; /* stays upright however the phone is turned */
+  /* Lens arrow: which edge of the phone faces the lens, so "up" means lens up. Along the handle: the phone's camera end;
+     upright on edge: the right-hand edge as you face the screen. Placed on the matching edge of the screen. */
+  let lx, ly;
+  if (LV.mode === 'back') { const r = LV.rot * Math.PI / 180; lx = Math.cos(r); ly = -Math.sin(r); }
+  else { const sa2 = lvScreenAngle(); lx = LV_CR[sa2][1]; ly = LV_CU[sa2][1]; }
+  byId('lvLens').dataset.edge = Math.abs(lx) > Math.abs(ly) ? (lx > 0 ? 'right' : 'left') : (ly > 0 ? 'top' : 'bottom');
   lvFitHero();
   bub.classList.toggle('ok', LV.have && Math.abs(t) < .5 && Math.abs(r) < .5);
   byId('lvWill').textContent = LV.have ? lvText() : '–';

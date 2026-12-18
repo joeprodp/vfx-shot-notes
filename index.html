@@ -1042,7 +1042,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 106 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 107 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1059,7 +1059,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 106</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 107</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1236,7 +1236,7 @@ byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
     camInput('f-' + slug(name), name, mode, cap, ' cg-shared', 'shared')).join('') + '</div>';
 const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the log itself grows as you go */
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
-    [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','',' purpose']].map(([name, mode, cls]) => {
+    [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', '', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','',' purpose']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
       return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') ? ' placeholder=" "' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea>' + (name.startsWith('Purpose') ? '<span class="phint" aria-hidden="true">Purpose / settings / issues</span>' : '') + '</label>';
     }).join('') + '</div>';

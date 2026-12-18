@@ -941,6 +941,8 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 body.locked #sheet .box{cursor:default}
 body.locked .logfoot,body.locked .addrow,body.locked .cammore{opacity:.45}
 body.exporting .lockchip{display:none}
+#lockProj{display:inline-flex;align-items:center;gap:8px;background:var(--hl)!important;color:var(--hl-ink)!important;border:1.5px solid var(--hl-line)!important;font-weight:700}
+#lockProj svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media print{.lockchip,.lockglow{display:none}}
 </style>
 </head>
@@ -1025,7 +1027,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 93 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 94 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1042,7 +1044,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 93</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 94</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3664,7 +3666,7 @@ function updateLock() {
   form.querySelectorAll('.box').forEach(b => { b.readOnly = on; });
   const ls = byId('lockShot');
   ls.textContent = pl ? 'Project is locked' : s?.locked ? 'Unlock this shot' : 'Lock this shot'; ls.disabled = pl;
-  const lp = byId('lockProj'); if (lp) { lp.textContent = pl ? 'Unlock project' : 'Lock project'; lp.classList.toggle('primary', !pl); }
+  const lp = byId('lockProj'); if (lp) { lp.innerHTML = lockSvg() + (pl ? 'Unlock project' : 'Lock project'); }
 }
 let lockSaid = 0;
 function lockBump(why) {

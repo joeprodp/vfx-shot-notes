@@ -920,7 +920,10 @@ body:not(.exporting) .log.many .row>.cell.purpose{justify-self:start;width:var(-
 body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!important;border-left-width:1px!important;min-height:36px;border-bottom-color:color-mix(in srgb,var(--line) 55%,var(--fg))}
 :root[data-theme="light"] body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-left-width:2px!important}}
-#takes .cell.purpose .box::placeholder{font-style:italic;color:var(--muted);opacity:.75}
+#takes .cell.purpose{position:relative;min-width:0}
+#takes .cell.purpose .box{overflow-wrap:break-word;width:100%;min-width:0}
+#takes .cell.purpose .phint{display:none;position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;font:italic 15px -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;white-space:nowrap;overflow:hidden;max-width:calc(100% - 26px)}
+body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:block}
 /* v93: lock */
 .lockchip{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:10px;min-height:28px;padding:2px 10px 2px 8px;border-radius:999px;border:1.5px solid var(--hl-line);background:var(--hl);color:var(--hl-ink);font:700 12px var(--sans);letter-spacing:.02em;position:relative;top:-2px}
 .lockchip svg,.plock svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1025,7 +1028,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 97 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 98 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1042,7 +1045,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 97</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 98</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1221,7 +1224,7 @@ const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the 
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
     [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', 'decimal', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','',' purpose']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
-      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') ? ' placeholder="Purpose / settings / issues"' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea></label>';
+      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') ? ' placeholder=" "' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea>' + (name.startsWith('Purpose') ? '<span class="phint" aria-hidden="true">Purpose / settings / issues</span>' : '') + '</label>';
     }).join('') + '</div>';
 byId('takes').innerHTML =
   '<div class="row head"><span class="cap">Take</span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap purpcap">Purpose / settings / issues</span></div>' +

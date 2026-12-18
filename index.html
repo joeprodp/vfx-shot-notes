@@ -1059,7 +1059,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 114 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 115 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1076,7 +1076,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 114</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 115</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1164,7 +1164,7 @@ body.exporting .ghost{display:none!important}
   </div>
 <div class="titlebar"><h1>VFX On-Set Shot Notes</h1><span id="sheetno" class="sheetno"></span></div>
 <div id="camsTitle" class="camstitle" hidden></div>
-<div id="legend" class="legend" hidden>Blue italic = unchanged from the previous setup</div>
+<div id="legend" class="legend" hidden>Blue italic = unchanged from the previous setup · tap a box to confirm it</div>
 <form id="shot" autocomplete="off">
   <h2>Shot details</h2>
   <div id="details"></div>
@@ -1671,6 +1671,18 @@ function render() {
   updateLegend();
   hideConfirm(); closePdfMenu();
 }
+/* v115: tapping into a carried (blue italic) box confirms it: it turns normal, changed or not.
+   Only a real tap or keyboard move counts, so New Fill's own focus on Shot doesn't confirm anything. */
+let userActAt = 0, userTapOn = null, userKeyAt = 0;
+document.addEventListener('pointerdown', e => { userActAt = Date.now(); userTapOn = e.target; }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Tab') userKeyAt = Date.now(); }, true); /* moving box to box */
+form.addEventListener('focusin', e => {
+  const el = e.target, s = shot();
+  if (!el.classList?.contains('box') || !s?.carried?.[el.name] || shotLocked()) return;
+  const tapped = Date.now() - userActAt < 800 && userTapOn && (userTapOn === el || el.closest('label, .cgc')?.contains(userTapOn));
+  if (!tapped && Date.now() - userKeyAt > 800) return;
+  delete s.carried[el.name]; el.classList.remove('carried'); updateLegend(); s.updated = Date.now(); save();
+});
 function updateLegend() {
   const s = shot();
   byId('legend').hidden = !(Object.keys(s.carried).some(k => s.values[k]) || Object.keys(s.photoCarried).some(k => s.photos[k]));
@@ -2657,7 +2669,7 @@ byId('carry').onclick = () => {
   const from = cur + 1;
   addShot(n); touchProject(); /* new shots always go at the end of the day */
   go(shots.length - 1);
-  status.textContent = 'New Fill from shot ' + from + '. Blue italic boxes are unchanged; anything you edit turns normal. The take log starts empty.';
+  status.textContent = 'New Fill from shot ' + from + '. Blue italic boxes are unchanged; tap one to confirm it. The take log starts empty.';
   byId('f-shot').focus();
 };
 byId('blank').onclick = () => {

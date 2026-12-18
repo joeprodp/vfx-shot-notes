@@ -1055,7 +1055,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 111 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 112 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1072,7 +1072,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 111</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 112</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1992,7 +1992,7 @@ lvEl.innerHTML =
   '</div>';
 document.body.appendChild(lvEl);
 const LV_HINT = {handle: 'Lay the phone lengthwise along the top handle or baseplate, on its long edge or flat, with the Lens arrow (the phone’s camera end) toward the lens.',
-  back: 'Stand the phone on its edge, screen facing you, like a spirit level, with the Lens arrow toward the lens. Up = that side higher.'};
+  back: 'Stand the phone on its edge, screen facing you, like a spirit level, with the Lens arrow toward the lens.'};
 const compass = d => ['N','NE','E','SE','S','SW','W','NW'][Math.round(d / 45) % 8];
 const fmt1 = v => (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
 function lvText() {
@@ -2019,7 +2019,7 @@ function lvShow() {
   /* Lens arrow: which edge of the phone faces the lens, so "up" means lens up. Along the handle: the phone's camera end;
      upright on edge: the right-hand edge as you face the screen. Placed on the matching edge of the screen. */
   let lx, ly;
-  if (LV.mode === 'back') { const r = LV.rot * Math.PI / 180; lx = -Math.cos(r); ly = Math.sin(r); }
+  if (LV.mode === 'back') { const r = LV.rot * Math.PI / 180; lx = Math.cos(r); ly = -Math.sin(r); } /* v112: arrow on the right edge (Joe) */
   else { const sa2 = lvScreenAngle(); lx = LV_CR[sa2][1]; ly = LV_CU[sa2][1]; }
   byId('lvLens').dataset.edge = Math.abs(lx) > Math.abs(ly) ? (lx > 0 ? 'right' : 'left') : (ly > 0 ? 'top' : 'bottom');
   lvFitHero();
@@ -2052,7 +2052,7 @@ function lvOrient(e) {
     /* upright on edge (v109): a spirit level. Tilt = the phone's turn in the screen's plane, measured from whichever edge
        is nearest level, so it works standing on a short or a long edge; up = right edge higher. Dutch = lean toward / away. */
     const a = deg(Math.atan2(U[0], U[1])), q = Math.round(a / 90) * 90;
-    tilt = q - a; /* v111: up = LEFT edge higher (Joe's convention); the Lens arrow points left */
+    tilt = q - a; /* v111: up = LEFT edge higher (Joe's convention) */
     roll = deg(Math.asin(Math.max(-1, Math.min(1, -U[2]))));
   } else {
     const F = [0, 1, 0];

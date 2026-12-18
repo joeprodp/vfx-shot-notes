@@ -303,7 +303,8 @@ body.exporting .undogroup{display:none}
 @media print{.undogroup{display:none}}
 /* Menu for the less frequent shot actions */
 .menuwrap{position:relative}
-#menuBtn{font-size:18px;line-height:1;padding:8px 13px}
+#menuBtn{font-size:18px;line-height:1;padding:8px 13px;display:inline-flex;align-items:center;gap:6px}
+#menuBtn .mword{font-size:15px;font-weight:700}
 .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;display:grid;gap:2px;padding:6px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .menu button{text-align:left;border:0;background:transparent;width:100%;min-height:44px;font-size:15px}
 .menu button:hover{background:var(--field)}
@@ -768,7 +769,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
       <button id="pdfCancel" type="button">Cancel</button>
     </span>
     <button id="sharePdf" class="primary" type="button" hidden>Share PDF</button>
-    <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions">☰</button>
+    <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><span aria-hidden="true">☰</span> <span class="mword">Menu</span></button>
       <span id="menu" class="menu" role="menu" hidden>
         <button id="findNote" type="button" role="menuitem">Search this note…</button>
         <button id="findProj" type="button" role="menuitem">Search this project…</button>
@@ -816,7 +817,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 63 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 64 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -830,7 +831,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 63</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 64</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2744,23 +2745,22 @@ function showProjects() {
   byId('libStatus').textContent = ''; byId('restoreAsk').hidden = true; incoming = null;
 }
 byId('projSearch').addEventListener('input', renderProjects);
-/* a search still in a box is lit up, with a line saying what's hidden and a Show all button */
+/* a search still in a box is lit up, with a line saying what's hidden and a Clear search button */
 function searchState(inputId, noteId, text) {
   const inp = byId(inputId), q = inp.value.trim(), note = byId(noteId), wrap = inp.closest('.searchwrap');
   wrap.classList.toggle('on', !!q); wrap.querySelector('.sclear').hidden = !q;
   note.hidden = !q; if (!q) return;
-  note.innerHTML = '<span>' + esc(text) + ' <mark>' + esc(q) + '</mark></span><button type="button" data-clear="' + inputId + '">Show all</button>';
+  note.innerHTML = '<span>' + esc(text) + ' <mark>' + esc(q) + '</mark></span><button type="button" data-clear="' + inputId + '">Clear search</button>';
 }
 document.addEventListener('click', e => {
   const go = e.target.closest('.slabel[data-go]');
-  if (go) { /* the magnifier: empty box, start typing; with words in it, Show all */
+  if (go) { /* the magnifier: empty box, start typing; with words in it, keyboard away and the results stay */
     e.preventDefault(); const inp = byId(go.dataset.go);
     if (!inp.value.trim()) { inp.focus(); return; }
-    /* with words in the box, even mid-typing, the magnifier works exactly like Show all */
-    searchMark(inp); inp.value = ''; inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
+    searchMark(inp); inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
   }
   const b = e.target.closest('.sclear, [data-clear]'); if (!b) return;
-  e.preventDefault(); /* × or Show all: end the search, everything comes back */
+  e.preventDefault(); /* × or Clear search: end the search, everything comes back */
   const inp = byId(b.dataset.for || b.dataset.clear); searchMark(inp); inp.value = ''; inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp);
 });
 /* The search box stays where it was on screen when you started: remembered when you tap into it,

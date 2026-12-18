@@ -749,7 +749,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 49 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 50 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -763,7 +763,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 49</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 50</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1780,37 +1780,60 @@ drawEl.innerHTML =
     '<div class="drow">' + DRAW_COLORS.map(([c, n]) => '<button type="button" class="swatch" data-color="' + c + '" style="--sw:' + c + '" aria-label="' + n + '" aria-pressed="false"></button>').join('') +
       '<span class="sp"></span>' + DRAW_SIZES.map(([z, n]) => '<button type="button" class="size" data-size="' + z + '" aria-label="' + n + '" aria-pressed="false"><i style="width:' + (z + 4) + 'px;height:' + (z + 4) + 'px"></i></button>').join('') +
       '</div>' +
-    '<p class="dhint" id="dHint">Pinch to zoom · two fingers to move around</p>' +
+    '<p class="dhint" id="dHint">Zoom out for more page · two fingers to move</p>' +
   '</div>';
 document.body.appendChild(drawEl);
 const dc = byId('dcanvas'), dx = dc.getContext('2d'), dTextBox = byId('dText'), dSel = byId('dSel');
 /* strokes is the drawing; past / future hold earlier versions for Undo and Redo */
 const D = {key: null, base: null, W: 0, H: 0, strokes: [], past: [], future: [], tool: 'pen', color: '#111111', size: 7, cur: null, done: null, pointer: null,
   sel: null, edit: null, typing: null, drag: null, blurAt: 0, legacy: false, r0: 1, view: {z: 1, x: 0, y: 0}, gesture: null, gestureEnd: 0};
-function dScale() { return Math.max(D.W, D.H) / 1000; }
+function dScale() { return D.unit || Math.max(D.W, D.H) / 1000; } /* fixed when the page is made, so growing the page doesn't change line widths */
 const dStageEl = byId('dStage');
 function dFit() { /* zoom 1 shows the whole canvas inside the stage, keeping its shape */
   const r = Math.min((dStageEl.clientWidth - 20) / D.W, (dStageEl.clientHeight - 20) / D.H);
   if (!(r > 0)) return;
-  D.r0 = r; dApplyView();
+  if (!D.typing || !D.r0) D.r0 = r; /* the keyboard coming up doesn't shrink the drawing */
+  dApplyView();
 }
 /* pan limits: a drawing smaller than the screen stays centred; a bigger one can't be pushed off the screen */
 const dClampPan = (p, c, S) => c + 20 <= S ? (S - c) / 2 : Math.min(10, Math.max(S - c - 10, p));
 function dApplyView() {
   const V = D.view, SW = dStageEl.clientWidth, SH = dStageEl.clientHeight;
-  if (V.z < 1.02) V.z = 1;
+  if (!D.gesture && V.z > .97 && V.z < 1.03) V.z = 1;
   const k = D.r0 * V.z, cw = D.W * k, ch = D.H * k;
-  V.x = dClampPan(V.x, cw, SW); V.y = dClampPan(V.y, ch, SH);
+  if (!D.typing && !(D.gesture && V.z < 1)) { V.x = dClampPan(V.x, cw, SW); V.y = dClampPan(V.y, ch, SH); } /* typing: the drawing stays where it is */
   Object.assign(dc.style, {width: cw + 'px', height: ch + 'px', left: V.x + 'px', top: V.y + 'px'});
   const zb = byId('dZoom'); zb.hidden = V.z === 1; zb.textContent = Math.round(V.z * 100) + '% · Fit';
   dPlaceTyping(); dPlaceSel(); dPlaceSize();
 }
+/* zoom out past the page and the page grows to fill the screen: more room to draw */
+const D_ZMIN = .3, D_MAXPX = 3600;
+const dShift = (st, dx, dy) => st.tool === 'clear' ? st : st.tool === 'text' ? {...st, x: st.x + dx, y: st.y + dy} : {...st, pts: st.pts.map(q => [q[0] + dx, q[1] + dy])};
+function dExpand() {
+  const V = D.view; if (V.z >= .97) { dApplyView(); return; }
+  const SW = dStageEl.clientWidth, SH = dStageEl.clientHeight, k = D.r0 * V.z;
+  const grow = (a, b, size, cap) => { /* new page edges covering what's on screen, within the size limit */
+    let l = Math.max(0, -a), r = Math.max(0, b - size);
+    if (size + l + r > cap) { const f = Math.max(0, cap - size) / (l + r); l *= f; r *= f; }
+    return [Math.floor(l), Math.ceil(r)];
+  };
+  const [l, r] = grow((10 - V.x) / k, (SW - 10 - V.x) / k, D.W, Math.max(D.W, D_MAXPX));
+  const [t, b] = grow((10 - V.y) / k, (SH - 10 - V.y) / k, D.H, Math.max(D.H, D_MAXPX));
+  if (l + r + t + b > 0) {
+    const mv = list => list.map(st => dShift(st, l, t));
+    D.strokes = mv(D.strokes); D.past = D.past.map(mv); D.future = D.future.map(mv);
+    D.bx = (D.bx || 0) + l; D.by = (D.by || 0) + t; D.grew = true;
+    V.x -= l * k; V.y -= t * k; D.W += l + r; D.H += t + b;
+    dc.width = D.W; dc.height = D.H; D.done.width = D.W; D.done.height = D.H;
+  }
+  const r0 = Math.min((SW - 20) / D.W, (SH - 20) / D.H); V.z = k / r0; D.r0 = r0; /* same size on screen as before */
+  dRedraw(); dApplyView();
+}
 function dZoomAt(z, mx, my) { /* zoom keeping the drawing point under (mx, my) in place */
   const V = D.view, k0 = D.r0 * V.z, cx = (mx - V.x) / k0, cy = (my - V.y) / k0;
-  V.z = Math.max(1, Math.min(6, z)); const k = D.r0 * V.z; V.x = mx - cx * k; V.y = my - cy * k; dApplyView();
+  V.z = Math.max(D_ZMIN, Math.min(6, z)); const k = D.r0 * V.z; V.x = mx - cx * k; V.y = my - cy * k; dApplyView();
 }
-function dEnsureVisible(x, y) { /* keep a drawing point (the word being typed) on screen when zoomed in */
-  if (D.view.z === 1) return;
+function dEnsureVisible(x, y) { /* keep a drawing point (the word being typed) on screen: the drawing slides, it doesn't shrink */
   const V = D.view, k = D.r0 * V.z, SW = dStageEl.clientWidth, SH = dStageEl.clientHeight, px = V.x + x * k, py = V.y + y * k;
   if (px < 30) V.x += 30 - px; else if (px > SW - 120) V.x -= px - (SW - 120);
   if (py < 40) V.y += 40 - py; else if (py > SH - 80) V.y -= py - (SH - 80);
@@ -1857,7 +1880,7 @@ function dStroke(ctx, st) {
 }
 function dRedraw() { /* everything committed goes on a cached canvas; the stroke in progress is drawn on top */
   const c = D.done.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, D.W, D.H);
-  if (D.base) c.drawImage(D.base, 0, 0, D.W, D.H);
+  if (D.base) c.drawImage(D.base, D.bx || 0, D.by || 0, D.base.naturalWidth || D.W, D.base.naturalHeight || D.H);
   D.strokes.forEach((st, i) => { if (i !== D.edit) dStroke(c, st); }); dShow();
 }
 function dShow() {
@@ -1949,20 +1972,20 @@ function dHitText(p) {
   return null;
 }
 function dPress() {
-  byId('dHint').textContent = D.tool === 'text' ? 'Tap to type · tap a word to move, resize or edit it · pinch to zoom' : 'Pinch to zoom · two fingers to move around';
+  byId('dHint').textContent = D.tool === 'text' ? 'Tap to type · tap a word to move, resize or edit it · pinch to zoom' : 'Zoom out for more page · two fingers to move';
   drawEl.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === D.tool));
   drawEl.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === D.color));
   drawEl.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.size === D.size));
 }
 async function openDrawing(key) {
-  const s = shot(); Object.assign(D, {key, strokes: [], past: [], future: [], cur: null, base: null, sel: null, edit: null, typing: null, drag: null, legacy: false, gesture: null, view: {z: 1, x: 0, y: 0}});
+  const s = shot(); Object.assign(D, {key, strokes: [], past: [], future: [], cur: null, base: null, sel: null, edit: null, typing: null, drag: null, legacy: false, gesture: null, view: {z: 1, x: 0, y: 0}, unit: 0, bx: 0, by: 0, grew: false, r0: 0, W: 0, H: 0});
   dTextBox.hidden = true; dSizeEl.hidden = true; drawEl.classList.remove('typing');
   document.body.classList.add('drawingmode'); drawEl.hidden = false; document.activeElement?.blur();
   byId('dCancelAsk').hidden = byId('dClearAsk').hidden = true;
   byId('dTitle').textContent = key ? key : 'New drawing';
   const data = key && s.drawData?.[key];
   if (data) { /* saved with its strokes: every word and line can still be changed */
-    D.W = data.W; D.H = data.H; D.strokes = data.strokes || [];
+    D.W = data.W; D.H = data.H; D.strokes = data.strokes || []; D.unit = data.unit || 0; D.bx = data.bx || 0; D.by = data.by || 0;
     if (data.base) { const im = new Image(); im.src = data.base; try { await im.decode(); D.base = im; } catch {} }
   } else if (key && s.photos[key]) { /* drawings saved before v49 come back as a picture */
     const u = URL.createObjectURL(s.photos[key]), im = new Image(); im.src = u;
@@ -1972,6 +1995,7 @@ async function openDrawing(key) {
     const st = byId('dStage').getBoundingClientRect(), k = Math.min(2, 2400 / Math.max(st.width - 20, st.height - 20));
     D.W = Math.round((st.width - 20) * k); D.H = Math.round((st.height - 20) * k);
   }
+  if (!D.unit) D.unit = Math.max(D.W, D.H) / 1000;
   dc.width = D.W; dc.height = D.H; D.done = document.createElement('canvas'); D.done.width = D.W; D.done.height = D.H;
   dFit(); dRedraw(); dPress();
 }
@@ -2061,14 +2085,14 @@ byId('dKeep').onclick = () => { byId('dCancelAsk').hidden = true; };
 byId('dDiscard').onclick = () => closeDrawing();
 byId('dDone').onclick = async () => {
   if (D.typing) dFinishTyping(); D.sel = null; dRedraw(); const s = shot();
-  if (!D.past.length) return closeDrawing(); /* nothing changed: nothing to save */
+  if (!D.past.length && !D.grew) return closeDrawing(); /* nothing changed: nothing to save */
   const blob = await new Promise(r => D.done.toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
   const key = D.key || 'Drawing ' + (drawKeys(s).length + 1), old = s.drawData?.[key];
   let base = old ? old.base || null : null;
   if (D.legacy && s.photos[key]) { try { base = await toDataUrl(s.photos[key]); } catch { base = null; } } /* the old picture becomes the background */
   pushUndo(D.key ? 'editing ' + key.toLowerCase() : 'adding a drawing');
   s.photos[key] = blob; delete s.photoCarried[key];
-  s.drawData = {...(s.drawData || {}), [key]: {W: D.W, H: D.H, strokes: D.strokes, base}}; /* keeps every word editable later */
+  s.drawData = {...(s.drawData || {}), [key]: {W: D.W, H: D.H, unit: D.unit, strokes: D.strokes, base, bx: D.bx, by: D.by}}; /* keeps every word editable later */
   s.updated = Date.now(); touchProject();
   closeDrawing(); renderDrawings(s); updateLegend(); save();
   const tile = form.querySelector('.photo[data-name="' + key + '"]'); if (tile) { tile.scrollIntoView({block: 'center'}); flash([tile]); }
@@ -2098,7 +2122,7 @@ function dGestureMove() {
   if (!g.pinch && Math.abs(d / g.d0 - 1) > .12) { /* fingers spread or closed: zoom from here; otherwise the zoom stays put */
     g.pinch = true; g.d0 = d; g.z0 = V.z; const k = D.r0 * V.z; g.c = [(m[0] - V.x) / k, (m[1] - V.y) / k];
   }
-  if (g.pinch) V.z = Math.max(1, Math.min(6, g.z0 * d / g.d0));
+  if (g.pinch) V.z = Math.max(D_ZMIN, Math.min(6, g.z0 * d / g.d0));
   const k = D.r0 * V.z; V.x = m[0] - g.c[0] * k; V.y = m[1] - g.c[1] * k; dApplyView();
 }
 dStageEl.addEventListener('pointerdown', e => {
@@ -2112,13 +2136,14 @@ window.addEventListener('pointermove', e => {
 }, true);
 const dTouchEnd = e => {
   if (!dTouches.delete(e.pointerId)) return;
-  if (D.gesture && D.gesture.ids.includes(e.pointerId)) { D.gesture = null; D.gestureEnd = Date.now(); }
+  if (D.gesture && D.gesture.ids.includes(e.pointerId)) { D.gesture = null; D.gestureEnd = Date.now(); if (D.view.z < 1) dExpand(); else dApplyView(); }
 };
 window.addEventListener('pointerup', dTouchEnd, true); window.addEventListener('pointercancel', dTouchEnd, true);
 drawEl.addEventListener('gesturestart', e => e.preventDefault()); /* iPhone: no page zoom while drawing */
 dStageEl.addEventListener('wheel', e => { /* trackpad / mouse: pinch or ⌘-scroll zooms, scrolling moves around */
   e.preventDefault(); const [mx, my] = dStagePt(e);
-  if (e.ctrlKey || e.metaKey) dZoomAt(D.view.z * Math.exp(-e.deltaY * .01), mx, my);
+  if (e.ctrlKey || e.metaKey) { D.gesture = D.gesture || {wheel: true, ids: []}; dZoomAt(D.view.z * Math.exp(-e.deltaY * .01), mx, my);
+    clearTimeout(D.wheelT); D.wheelT = setTimeout(() => { if (D.gesture?.wheel) D.gesture = null; if (D.view.z < 1) dExpand(); else dApplyView(); }, 250); }
   else if (D.view.z > 1) { D.view.x -= e.deltaX; D.view.y -= e.deltaY; dApplyView(); }
 }, {passive: false});
 byId('dZoom').onclick = () => { D.view.z = 1; dApplyView(); };

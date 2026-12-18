@@ -927,7 +927,9 @@ body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:
 /* v93: lock */
 .lockchip{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:10px;min-height:28px;padding:2px 10px 2px 8px;border-radius:999px;border:1.5px solid var(--hl-line);background:var(--hl);color:var(--hl-ink);font:700 12px var(--sans);letter-spacing:.02em;position:relative;top:-2px}
 .lockchip svg,.plock svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.plock{display:inline-flex;vertical-align:middle;margin-left:8px;color:var(--hl-line);position:relative;top:-1px}
+.p-name.haslock{display:flex!important;align-items:center;min-width:0}
+.p-name.haslock .p-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plock{flex:none;display:inline-flex;vertical-align:middle;margin-left:8px;color:var(--hl-line);position:relative;top:-1px}
 .plock svg{width:17px;height:17px}
 .toolbar .projname .lockchip{background:var(--hl)!important;color:var(--hl-ink)!important;border:1.5px solid var(--hl-line)!important;min-height:28px!important;width:auto!important;padding:2px 10px 2px 8px!important;font:700 12px var(--sans)!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important}
 .lockchip.bump{animation:lockbump .9s ease-out}
@@ -1028,7 +1030,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 98 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 99 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1045,7 +1047,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 98</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 99</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2999,7 +3001,7 @@ function renderProjects() {
     if (q && !p.name.toLowerCase().includes(q) && !hits) continue;
     shown++;
     html += '<button type="button" class="pcard' + (p.id === curProject ? ' last' : '') + '" data-id="' + p.id + '">' +
-      '<span class="p-name">' + esc(p.name) + (p.locked ? '<span class="plock" title="Locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') + '</span>' +
+      '<span class="p-name' + (p.locked ? ' haslock' : '') + '"><span class="p-nm">' + esc(p.name) + '</span>' + (p.locked ? '<span class="plock" title="Locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') + '</span>' +
       '<span class="p-side">' + (hits ? '<span class="hits">' + total + (total === 1 ? ' hit' : ' hits') + '</span>' : '') + /* searching: the hits, plus the usual shot count */
         '<span class="p-count">' + ps.length + (ps.length === 1 ? ' shot' : ' shots') + '</span></span>' +
       '<span class="p-meta">Created ' + day(p.created) + (p.updated && p.updated - p.created > 60000 ? ' · last edit ' + when(p.updated) : '') + '</span>' +

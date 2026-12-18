@@ -307,14 +307,7 @@ body.exporting .undogroup{display:none}
 #menuBtn .mword{font-size:15px;font-weight:700}
 #searchBtn{padding:8px 11px;display:inline-flex;align-items:center;gap:5px}
 #searchBtn .mword{font-size:15px;font-weight:700}
-@media (max-width:440px){ /* New Fill · New Blank · Search · Menu on one line on a phone */
-  .toolbar .actions{gap:6px}
-  .toolbar .actions>#carry,.toolbar .actions>#blank{padding-left:7px;padding-right:7px;font-size:14px}
-  .toolbar .actions #searchBtn,.toolbar .actions #menuBtn{padding-left:7px;padding-right:7px;gap:4px}
-  .toolbar .actions .mword{font-size:14px}
-  .toolbar .actions #searchBtn svg{width:17px;height:17px}
-  #menuBtn{font-size:15px}
-}
+
 @media (max-width:383px){
   .toolbar .actions{gap:5px}
   .toolbar .actions>#carry,.toolbar .actions>#blank,.toolbar .actions .mword{font-size:13px}
@@ -772,33 +765,38 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 .sclear{background:var(--hl-line)}
 .filternote{background:var(--hl-soft);border-color:color-mix(in srgb,var(--hl-line) 50%,transparent)}
 .filternote mark{background:color-mix(in srgb,var(--hl) 65%,transparent)}
-/* v74 trial: the header's buttons as two table strips (thin dividers) instead of separate bubbles */
-body.view-sheet .toolbar .nav{gap:10px}
-body.view-sheet .navstrip{flex:1 1 100%}
-body.view-sheet .navstrip,body.view-sheet .toolbar .actions{display:flex;align-items:stretch;gap:0;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(255,255,255,.05)}
-body.view-sheet .toolbar .actions{flex:1 1 100%}
-body.view-sheet .navstrip .shotnav,body.view-sheet .toolbar .actions>.menuwrap{display:contents}
-body.view-sheet :is(.navstrip>button,.navstrip .shotnav>*,.toolbar .actions>button:not(#sharePdf),.toolbar .actions>.menuwrap>button){
-  flex:1 1 auto;min-height:44px;margin:0;border:0;border-left:1px solid rgba(255,255,255,.2);border-radius:0;background:transparent;box-shadow:none;color:#fff;
-  display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 6px;font-weight:700}
-body.view-sheet :is(.navstrip>button:first-child,.toolbar .actions>button:first-child){border-left:0;border-radius:11px 0 0 11px}
-body.view-sheet :is(.navstrip .shotnav>:last-child,.toolbar .actions>.menuwrap:last-of-type>button){border-radius:0 11px 11px 0}
-body.view-sheet .navstrip .count{flex:0 0 auto;min-width:4.2em;font-weight:700}
-body.view-sheet .navstrip button.tri{flex:0 0 46px;color:#fff}
-body.view-sheet .navstrip button.tri svg{fill:currentColor}
-body.view-sheet .navstrip button.tri:disabled{color:rgba(255,255,255,.3);background:transparent}
-body.view-sheet .toolbar .actions>button.carry{background:#fff;color:var(--bar-accent)}
-body.view-sheet :is(.navstrip>button,.navstrip .shotnav>button,.toolbar .actions>button,.toolbar .actions>.menuwrap>button):active:not(:disabled){background:rgba(255,255,255,.16)}
-body.view-sheet .toolbar .actions>button.carry:active{background:#e8eefb}
-body.view-sheet .toolbar .actions>.menuwrap>button[aria-expanded="true"]{background:rgba(255,255,255,.16)}
-body.view-sheet .toolbar .actions>:is(#confirm,#pdfMenu,#sharePdf){flex:1 1 100%;padding:8px}
-/* Delete confirm / Export choices take over the bottom strip while open */
+/* ===== v75: one designed header on the sheet ===== */
+body.view-sheet .toolbar{padding:10px 12px 12px;display:block}
+body.view-sheet .toolbar .nav{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+body.view-sheet .navtop{display:flex;justify-content:space-between;align-items:center}
+body.view-sheet :is(#toProjects,#dirBtn){display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 6px;margin:0 -6px;background:transparent;border:0;box-shadow:none;color:rgba(255,255,255,.82);font:600 15px var(--sans)}
+body.view-sheet #dirBtn{gap:6px}
+body.view-sheet :is(#toProjects,#dirBtn) svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body.view-sheet #dirBtn svg{width:17px;height:17px;stroke-width:2}
+body.view-sheet .toolbar .projname{order:0;font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.15;padding:0 2px 4px;color:#fff}
+body.view-sheet .shotnav{display:grid;grid-template-columns:56px 1fr 56px;align-items:stretch;gap:0;height:44px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);overflow:hidden}
+body.view-sheet .shotnav button.tri{min-height:0;height:100%;width:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;display:grid;place-items:center}
+body.view-sheet .shotnav button.tri svg{width:20px;height:20px;fill:currentColor}
+body.view-sheet .shotnav button.tri:disabled{background:transparent;color:rgba(255,255,255,.28)}
+body.view-sheet .shotnav button#prev{border-right:1px solid rgba(255,255,255,.14)}
+body.view-sheet .shotnav button#next{border-left:1px solid rgba(255,255,255,.14)}
+body.view-sheet .shotnav .count{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;color:#fff;font:700 16px var(--sans)}
+body.view-sheet .shotnav .count .cw{display:inline;white-space:pre}
+body.view-sheet .toolbar .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);width:100%}
+body.view-sheet .toolbar .actions>.menuwrap{position:relative;display:block}
+body.view-sheet .toolbar :is(.actions>#carry,.actions>#blank,.actions>.menuwrap>button){width:100%;min-height:56px;margin:0;padding:6px 2px 4px;border:0;border-radius:12px;background:transparent;box-shadow:none;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px/1.1 var(--sans)}
+body.view-sheet .toolbar :is(.actions>#carry,.actions>#blank,.actions>.menuwrap>button) svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.view-sheet .toolbar .actions :is(#carry,#blank,#searchBtn,#menuBtn) .mword{font-size:12px;font-weight:600}
+body.view-sheet .toolbar .actions :is(#searchBtn,#menuBtn)[aria-expanded="true"]{background:var(--hl);color:var(--hl-ink);animation:none} /* an open list marks its button bronze */
+body.view-sheet .toolbar .actions .menu{top:calc(100% + 6px);right:0}
+body.view-sheet .toolbar .actions>.menuwrap:nth-last-of-type(2) .menu{right:-40%}
+/* Delete confirm / Export choices take the row while open */
 body.view-sheet .toolbar .actions:has(>#confirm:not([hidden]),>#pdfMenu:not([hidden]),>#sharePdf:not([hidden]))>:is(#carry,#blank,.menuwrap){display:none}
-body.view-sheet .toolbar .actions>#confirm:not([hidden]),body.view-sheet .toolbar .actions>#pdfMenu:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-body.view-sheet .toolbar .actions>#sharePdf{margin:6px;border-radius:10px}
-body.view-sheet .toolbar .actions .menu{top:calc(100% + 8px)}
+body.view-sheet .toolbar .actions>:is(#confirm,#pdfMenu,#sharePdf){grid-column:1/-1}
+body.view-sheet .toolbar .actions>#confirm:not([hidden]),body.view-sheet .toolbar .actions>#pdfMenu:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0}
 /* the cell you tap flashes bronze */
-@keyframes cellflash{0%,30%{background:var(--hl);color:var(--hl-ink)}100%{}}
+@keyframes cellflash{0%,35%{background:var(--hl);color:var(--hl-ink)}100%{}}
 body.view-sheet .toolbar button.cellflash{animation:cellflash .55s ease-out}
 body.view-sheet .toolbar button.cellflash svg{transition:none}
 </style>
@@ -807,20 +805,19 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
 <script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
+    <span class="navtop"><button id="toProjects" type="button" aria-label="All projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="tprojects">Projects</span></button><button id="dirBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>All shots</button></span>
     <span id="projName" class="projname"></span>
-    <span class="navstrip"><button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
     <span class="shotnav">
       <button id="prev" class="icon tri" type="button" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5v15L5 12z"/></svg></button>
       <span id="count" class="count" aria-live="polite">Shot 1 of 1</span>
       <button id="next" class="icon tri" type="button" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L19 12z"/></svg></button>
-      <button id="dirBtn" type="button">All shots</button>
-    </span></span>
+    </span>
   </div>
   <button id="back" type="button">‹ Back to shot</button>
   <button id="backSettings" type="button">‹ All shots</button>
   <div class="actions">
-    <button id="carry" class="carry" type="button" title="New Fill: a new shot filled in from this one">New Fill</button>
-    <button id="blank" type="button" title="New Blank: a new empty shot">New Blank</button>
+    <button id="carry" class="carry" type="button" title="New Fill: a new shot filled in from this one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="mword">New Fill</span></button>
+    <button id="blank" type="button" title="New Blank: a new empty shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M12 12.5v5M9.5 15h5"/></svg><span class="mword">New Blank</span></button>
     <span id="confirm" hidden><button id="confirmYes" class="danger" type="button">Delete this shot</button> <button id="confirmNo" type="button">Keep</button></span>
     <span id="pdfMenu" class="pdfmenu" hidden>
       <span class="seg fmtseg" role="group" aria-label="Export format"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">Spreadsheet</button></span>
@@ -835,7 +832,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
         <button id="findNote" type="button" role="menuitem">Search this note…</button>
         <button id="findProj" type="button" role="menuitem">Search this project…</button>
       </span></span>
-    <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><span aria-hidden="true">☰</span> <span class="mword">Menu</span></button>
+    <span class="menuwrap"><button id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="mword">Menu</span></button>
       <span id="menu" class="menu" role="menu" hidden>
         <button id="pdf" type="button" role="menuitem">Export…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
@@ -880,7 +877,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 74 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 75 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -894,7 +891,7 @@ body.view-sheet .toolbar button.cellflash svg{transition:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 74</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 75</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3239,7 +3236,7 @@ form.addEventListener('input', () => { if (byId('findBar').hidden) return; clear
 { const plain = render; render = function () { const r = plain.apply(this, arguments); if (!byId('findBar').hidden) { if (document.body.classList.contains('view-sheet')) findRun(false); else closeFind(); } return r; }; }
 /* header table: the tapped cell flashes bronze */
 document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('.navstrip button, .toolbar .actions > button, .toolbar .actions > .menuwrap > button');
+  const b = e.target.closest('.navtop button, .shotnav button, .toolbar .actions > button:not(#sharePdf), .toolbar .actions > .menuwrap > button');
   if (!b || b.disabled || !document.body.classList.contains('view-sheet')) return;
   b.classList.remove('cellflash'); void b.offsetWidth; b.classList.add('cellflash');
   clearTimeout(b._cf); b._cf = setTimeout(() => b.classList.remove('cellflash'), 600);

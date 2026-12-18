@@ -355,7 +355,7 @@ body.finding{padding-top:58px}
 #draw.typing .dtools{display:none}
 #draw.typing{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--kbd,0px))}
 #dText{min-width:0;max-width:none;transform:translateY(-50%)}
-#dSel{position:absolute;z-index:3;border:2px dashed var(--accent);border-radius:6px;background:rgba(29,95,209,.07);touch-action:none;cursor:move}
+#dSel{position:absolute;z-index:3;border:2px dashed var(--accent);border-radius:6px;background:color-mix(in srgb,var(--accent) 9%,transparent);touch-action:none;cursor:move}
 #dSel[hidden]{display:none}
 .dselbar{position:absolute;bottom:100%;left:-2px;margin-bottom:8px;display:flex;gap:6px;white-space:nowrap}
 .dselbar button{min-height:34px;padding:4px 13px;border-radius:999px;font:700 13px var(--sans);box-shadow:0 4px 12px -4px rgba(8,26,60,.45)}
@@ -391,7 +391,7 @@ body.finding{padding-top:58px}
 .camcolors button{width:30px;height:30px;min-height:0;min-width:0;padding:0;border-radius:50%;background:var(--sw);border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line)}
 .camcolors button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
 .camcolors button.ccauto{width:auto;padding:0 10px;border-radius:999px;background:var(--field);border:1px solid var(--line);box-shadow:none;font:700 12px var(--sans);color:var(--fg);text-transform:none;letter-spacing:0}
-.camcolors button.ccauto[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:var(--btn)}
+.camcolors button.ccauto[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink,#fff);border-color:var(--btn)}
 
 /* ===== v42 ===== */
 @media(max-width:640px){.log .box{font-size:15px;padding-left:6px;padding-right:6px}}
@@ -513,7 +513,7 @@ body.levelmode .undogroup,body.levelmode #kb,body.levelmode #updateBar{display:n
 .lvread span{display:block;font:600 12px var(--sans);color:var(--muted)}
 .lvread .lvtilt b{font-size:34px;color:var(--accent)}
 .lvopts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.lvopts button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.lvopts button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink,#fff)}
 .lvhint{font-size:13px;color:var(--muted);text-align:center;max-width:420px;margin:0}
 .lvwill{font:700 15px var(--mono);color:var(--fg)}
 #lvStart{min-height:48px;padding:10px 22px;font-size:16px}
@@ -548,7 +548,7 @@ body.drawingmode .undogroup,body.drawingmode #kb,body.drawingmode #updateBar{dis
 .drow .sp{flex:1}
 .dtools button{min-height:44px;min-width:44px;padding:6px 10px;border-radius:12px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 11px/1 var(--sans);box-shadow:none}
 .dtools button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.dtools button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.dtools button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink,#fff)}
 .dtools .swatch{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--sw);border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line)}
 .dtools .swatch[aria-pressed="true"]{background:var(--sw);border-color:var(--sheet);box-shadow:0 0 0 3px var(--accent)}
 .dtools .size i{display:block;border-radius:50%;background:currentColor}
@@ -570,11 +570,11 @@ body.exporting .camnote.screenonly{display:none}
 /* Light / Dark / Auto */
 .seg{display:inline-flex;padding:3px;gap:3px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
 .seg button{min-height:36px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--fg);font-weight:600;box-shadow:none}
-.seg button[aria-pressed="true"]{background:var(--btn);color:#fff;box-shadow:0 2px 8px -3px rgba(8,30,80,.5)}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink,#fff);box-shadow:0 2px 8px -3px rgba(8,30,80,.5)}
 .menu .seg{margin:4px 6px 2px;display:flex}
 .menu .seg button{flex:1;min-height:38px;text-align:center;justify-content:center;font-size:14px}
 .toolbar .menu .seg button{color:var(--fg)}
-.toolbar .menu .seg button[aria-pressed="true"]{background:var(--btn);color:#fff}
+.toolbar .menu .seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink,#fff)}
 .menulabel{font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:6px 10px 0}
 .approw{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
 /* Update ready: floats just above the bottom of the screen, over the Undo pill; easy to tap, easy to dismiss */
@@ -598,7 +598,7 @@ body{background:var(--bg);background-image:radial-gradient(1200px 420px at 50% -
 .toolbar button.tri{background:#fff;border-color:#fff;color:var(--bar-accent)}
 .toolbar button.tri:disabled{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.35)}
 .toolbar button.carry{background:#fff;border-color:#fff;color:var(--bar-accent)}
-.toolbar button.primary{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+.toolbar button.primary{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--btn-ink,#fff)}
 .toolbar button.danger{background:#fff;border-color:#fff;color:var(--warn)}
 .toolbar .pdfmenu{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);border-radius:12px}
 .toolbar #confirm{color:#fff}
@@ -613,7 +613,7 @@ body{background:var(--bg);background-image:radial-gradient(1200px 420px at 50% -
 button,.restore{border-radius:10px;font-weight:600;transition:background-color .12s,box-shadow .12s,transform .08s}
 button{background:var(--sheet);border-color:var(--line);color:var(--fg)}
 button:hover{background:var(--field)}
-button.primary{background:var(--btn);border-color:var(--btn);color:#fff;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--btn) 70%,transparent)}
+button.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink,#fff);box-shadow:0 4px 12px -4px color-mix(in srgb,var(--btn) 70%,transparent)}
 button.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
 button.danger{background:var(--sheet)}
 .restore{background:var(--sheet)}
@@ -682,7 +682,11 @@ label.cell.row>.box{border-radius:8px}
 #kb{background:linear-gradient(135deg,var(--accent),var(--bar2));border-color:transparent;box-shadow:0 8px 22px -6px rgba(8,30,80,.55)}
 
 /* PDF export keeps the light blue look */
-body.exporting{--bar1:#123a7a;--bar2:#0b2447;--accent:#1d5fd1;--accent-strong:#164bb0;--card-edge:transparent}
+/* ===== v52: pale bronze accents on the blue theme (⚙︎ Accent: Bronze | Blue) ===== */
+:root[data-accent="bronze"]{--accent:#9a7444;--accent-strong:#c29c63;--btn:#d1b07e;--btn-ink:#13284a;--bar-accent:#86602f;--glow:rgba(209,176,126,.3);--title:#14325f}
+@media (prefers-color-scheme: dark){:root[data-accent="bronze"]:not([data-theme="light"]){--accent:#ddbd8e;--accent-strong:#c9a56f;--btn:#d4b382;--btn-ink:#0b1a33;--bar-accent:#86602f;--glow:rgba(221,189,142,.22);--title:#e6cfa8}}
+:root[data-accent="bronze"][data-theme="dark"]{--accent:#ddbd8e;--accent-strong:#c9a56f;--btn:#d4b382;--btn-ink:#0b1a33;--bar-accent:#86602f;--glow:rgba(221,189,142,.22);--title:#e6cfa8}
+body.exporting{--btn-ink:#fff;--title:#0f2f63;--bar1:#123a7a;--bar2:#0b2447;--accent:#1d5fd1;--accent-strong:#164bb0;--card-edge:transparent}
 body.exporting main{box-shadow:none;border:0;border-radius:0}
 body.exporting .titlebar{background:#0f3270;border-radius:6px}
 body.exporting .box{border-radius:0!important}
@@ -697,7 +701,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 </style>
 </head>
 <body>
-<script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("vfx-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}document.documentElement.dataset.accent="bronze";try{if(localStorage.getItem("vfx-accent")==="blue")document.documentElement.dataset.accent="blue"}catch(e){}</script>
 <div class="toolbar">
   <div class="nav">
     <button id="toProjects" type="button" aria-label="All projects">‹ Projects</button>
@@ -779,7 +783,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 51 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 52 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -790,10 +794,12 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <h2 class="sethead">Appearance</h2>
     <span class="seg themeseg" role="group" aria-label="Appearance"><button type="button" data-theme="auto">Auto</button><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button></span>
     <p class="libnote">Auto follows your iPhone's Light / Dark setting. Saved on this device. PDFs always print light.</p>
+    <span class="seg accentseg" role="group" aria-label="Accent colour" style="margin-top:10px"><button type="button" data-accent="bronze">Bronze</button><button type="button" data-accent="blue">Blue</button></span>
+    <p class="libnote">Accent colour for buttons, headings and highlights. PDFs and spreadsheets keep their usual colours.</p>
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 51</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 52</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1431,6 +1437,13 @@ function setTheme(t) {
   document.querySelectorAll('.themeseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === themeNow()));
 }
 document.querySelectorAll('.themeseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setTheme(b.dataset.theme); }));
+function setAccent(a) {
+  document.documentElement.dataset.accent = a;
+  try { a === 'blue' ? localStorage.setItem('vfx-accent', 'blue') : localStorage.removeItem('vfx-accent'); } catch {}
+  document.querySelectorAll('.accentseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent === a));
+}
+document.querySelectorAll('.accentseg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setAccent(b.dataset.accent); }));
+setAccent(document.documentElement.dataset.accent || 'bronze');
 setTheme(themeNow());
 
 /* ---------- Spreadsheet export: one row per camera, grouped by shoot day, like an on-set VFX log ---------- */

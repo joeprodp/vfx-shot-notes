@@ -946,6 +946,19 @@ body.exporting .lockchip{display:none}
 @media print{.lockchip,.lockglow{display:none}}
 /* v97: scrolling as before v95; taller log window for two-line takes */
 #takes .logbody{max-height:min(560px,62vh)}
+/* v105: current shot number stands out in the header */
+.toolbar #count .cnow{color:var(--hl);font-weight:900;font-size:1.12em;letter-spacing:.01em}
+.toolbar #count .cnow .cw{color:inherit}
+.toolbar #count .cof{font-weight:600;opacity:.72;white-space:pre}
+/* v105: text assist - grey suggestion inside the box; the bubble above the keyboard is gone */
+.ghost{position:absolute;z-index:3;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ghost[hidden]{display:none}
+.ghost .gtext{overflow:hidden;text-overflow:ellipsis;opacity:.55}
+.box.ghosting::placeholder{color:transparent!important}
+.ghost .gkey{flex:none;font:700 11px var(--sans);line-height:1;padding:3px 6px;border-radius:6px;background:var(--hl);color:var(--hl-ink)}
+#sheet .box.cellflash{animation:cellflash .6s ease-out}
+body.exporting .ghost{display:none!important}
+@media print{.ghost{display:none}}
 </style>
 </head>
 <body>
@@ -1029,7 +1042,7 @@ body.exporting .lockchip{display:none}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 104 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 106 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1046,7 +1059,7 @@ body.exporting .lockchip{display:none}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 104</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 106</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1632,7 +1645,7 @@ function render() {
   });
   renderExtras(s); renderDrawings(s); showTakes(s); showCams(s); form.querySelectorAll('.photo.asking').forEach(t => t.classList.remove('asking')); hideCamAsk();
   PHOTO_NAMES.forEach(n => setPhoto(n, s.photos[n], s.photoCarried[n]));
-  byId('count').innerHTML = '<span class="cw">Shot </span>' + (cur + 1) + ' of ' + shots.length;
+  byId('count').innerHTML = '<b class="cnow"><span class="cw">Shot </span>' + (cur + 1) + '</b><span class="cof"> of ' + shots.length + '</span>';
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
   byId('projName').textContent = project()?.name || '';
   updateLock();
@@ -3546,31 +3559,49 @@ function pickValues(base, own) {
   });
   return [...seen.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).slice(0, 10);
 }
-const pickBar = document.createElement('div'); pickBar.id = 'picks'; pickBar.className = 'picks'; pickBar.hidden = true; document.body.appendChild(pickBar);
-let pickFor = null;
-function showPicks(el) {
-  const base = pickBase(el.name || '');
-  if (base === 'Date') { /* offer today's date; type over it any time */
-    const today = fmtDate(new Date());
-    const used = pickValues('Date', el.value).filter(v => v !== today).slice(0, 5);
-    pickFor = el; pickBar.hidden = false;
-    pickBar.innerHTML = '<span class="pklabel">' + (used.length ? 'Today, or a date used in this project' : 'Tap to fill today’s date') + '</span><span class="pkrow"><button type="button" class="pktoday" data-v="' + today + '">Today · ' + today + '</button>' + used.map(v => '<button type="button" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('') + '</span>';
-    return;
-  }
-  const vals = PICK_FIELDS.has(base) ? pickValues(base, el.value) : [];
-  pickFor = vals.length ? el : null; pickBar.hidden = !vals.length; if (!vals.length) return;
-  pickBar.innerHTML = '<span class="pklabel">Used in this project</span><span class="pkrow">' + vals.map(v => '<button type="button">' + esc(v) + '</button>').join('') + '</span>';
+/* Text assist: a grey suggestion inside the box, from values used in this project (Date also offers today).
+   Tap the suggestion, or press Return after typing its start, to accept it; keep typing to ignore it. */
+const ghost = document.createElement('span'); ghost.className = 'ghost'; ghost.hidden = true;
+ghost.innerHTML = '<span class="gtext"></span><span class="gkey" aria-hidden="true">↵</span>';
+let ghostFor = null, ghostVal = '';
+const gctx = document.createElement('canvas').getContext('2d');
+function suggestFor(el) {
+  const base = pickBase(el.name || ''), typed = el.value, t = typed.trim().toLowerCase();
+  let list = [];
+  if (base === 'Date') list = [fmtDate(new Date()), ...pickValues('Date', '')];
+  else if (PICK_FIELDS.has(base)) list = pickValues(base, '');
+  else return '';
+  return list.find(v => t ? v.toLowerCase().startsWith(t) && v.length > typed.length : true) || '';
 }
-form.addEventListener('focusin', e => { if (e.target.classList?.contains('box')) showPicks(e.target); });
-form.addEventListener('focusout', () => setTimeout(() => { if (!form.contains(document.activeElement) || !document.activeElement.classList.contains('box')) { pickBar.hidden = true; pickFor = null; } }, 150));
-pickBar.addEventListener('pointerdown', e => e.preventDefault()); /* keep the box focused */
-pickBar.addEventListener('touchstart', e => { if (e.target.closest('button')) e.preventDefault(); }, {passive: false});
-const pickTap = e => {
-  const b = e.target.closest('.pkrow button'); if (!b || !pickFor) return; e.preventDefault();
-  pickFor.value = b.dataset.v ?? b.textContent; pickFor.dispatchEvent(new Event('input', {bubbles: true}));
-  b.classList.add('cellflash'); pickBar.hidden = true; const el = pickFor; pickFor = null; setTimeout(() => showPicks(el), 400);
-};
-pickBar.addEventListener('touchend', pickTap, {passive: false}); pickBar.addEventListener('click', pickTap);
+function hideGhost() { ghostFor?.classList.remove('ghosting'); ghost.hidden = true; ghostFor = null; ghostVal = ''; }
+function showGhost(el) {
+  if (!el || el.tagName !== 'INPUT' || el.readOnly || document.activeElement !== el) return hideGhost();
+  const v = suggestFor(el); if (!v || v === el.value) return hideGhost();
+  const cs = getComputedStyle(el); gctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const typed = el.value, left = el.offsetLeft + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) + gctx.measureText(typed).width;
+  const room = el.offsetLeft + el.offsetWidth - parseFloat(cs.paddingRight) - left;
+  if (room < 28) return hideGhost();
+  const host = el.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  if (ghost.parentElement !== host) host.appendChild(ghost);
+  ghost.firstChild.textContent = typed ? v.slice(typed.length) : v;
+  Object.assign(ghost.style, {left: left + 'px', top: el.offsetTop + 'px', height: el.offsetHeight + 'px', maxWidth: room + 'px', font: cs.font});
+  if (ghostFor && ghostFor !== el) ghostFor.classList.remove('ghosting');
+  ghost.hidden = false; ghostFor = el; ghostVal = v; el.classList.add('ghosting');
+}
+function acceptGhost() {
+  const el = ghostFor; if (!el || !ghostVal) return;
+  el.value = ghostVal; el.dispatchEvent(new Event('input', {bubbles: true})); hideGhost();
+  el.classList.remove('cellflash'); void el.offsetWidth; el.classList.add('cellflash'); setTimeout(() => el.classList.remove('cellflash'), 700);
+  try { el.setSelectionRange(el.value.length, el.value.length); } catch {}
+}
+form.addEventListener('focusin', e => showGhost(e.target));
+form.addEventListener('input', e => { if (e.target === document.activeElement) showGhost(e.target); });
+form.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement !== ghostFor) hideGhost(); }, 0));
+form.addEventListener('keydown', e => { if (e.key === 'Enter' && ghostFor === e.target && e.target.value.trim()) acceptGhost(); }, true);
+ghost.addEventListener('pointerdown', e => e.preventDefault()); /* keep the box focused */
+ghost.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+ghost.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); acceptGhost(); }, {passive: false});
+ghost.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); acceptGhost(); });
 /* Quick-peek zoom: spread two fingers to look closer; let go and it snaps back */
 {
   const root = document.documentElement; let z = null;

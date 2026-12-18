@@ -799,7 +799,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <input id="newProjName" placeholder="New project name, e.g. BIGFOOT" aria-label="New project name" enterkeyhint="done">
     <button class="primary" type="submit">+ New project</button>
   </form>
-  <label class="searchwrap" for="projSearch"><button type="button" class="slabel" data-go="projSearch" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="projSearch" class="search" type="search" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></label>
+  <div class="searchwrap"><button type="button" class="slabel" data-go="projSearch" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="projSearch" class="search" type="search" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
   <p id="projFilter" class="filternote" role="status" hidden></p>
   <div id="projList" class="plist"></div>
 
@@ -817,7 +817,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 64 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 65 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -831,7 +831,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 64</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 65</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -846,7 +846,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <section id="dir" aria-label="All shots">
   <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">All shots</div><h1 id="dirTitle">Project</h1></div><span id="dirCount" class="sheetno"></span></div>
   <div class="projtools"><button id="settingsBtn" type="button">Project settings</button> <button id="selBtn" type="button">Move notes</button> <button id="foldAll" class="linkbtn" type="button">Open all days</button></div>
-  <label class="searchwrap" for="search"><button type="button" class="slabel" data-go="search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="search" class="search" type="search" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></label>
+  <div class="searchwrap"><button type="button" class="slabel" data-go="search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="search" class="search" type="search" placeholder="scene, shot, lens, location, notes…" aria-label="Search this project's shots" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="search" aria-label="Clear search" hidden>×</button></div>
   <p id="dirFilter" class="filternote" role="status" hidden></p>
   <p id="moveStatus" class="libnote" role="status" style="margin-top:8px"></p>
   <div id="dirList"></div>
@@ -895,7 +895,7 @@ body.exporting .photo{border-radius:6px;border-style:solid}
 <main id="sheet">
   <!-- Search this note: same look and place as the project search; stays in view while you scroll -->
   <div id="findBar" class="findbar" role="search" hidden>
-    <label class="searchwrap" for="findIn"><button type="button" class="slabel" id="findGo" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="findIn" class="search" type="search" placeholder="this note" aria-label="Search this note" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sclear" id="findClear" aria-label="Clear search" hidden>×</button></label>
+    <div class="searchwrap"><button type="button" class="slabel" id="findGo" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button><input id="findIn" class="search" type="search" placeholder="this note" aria-label="Search this note" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sclear" id="findClear" aria-label="Clear search" hidden>×</button></div>
     <div class="findrow">
       <span id="findCount" class="findcount" aria-live="polite"></span>
       <button type="button" id="findPrev" class="findnav" aria-label="Previous match"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
@@ -2754,7 +2754,7 @@ function searchState(inputId, noteId, text) {
 }
 document.addEventListener('click', e => {
   const go = e.target.closest('.slabel[data-go]');
-  if (go) { /* the magnifier: empty box, start typing; with words in it, keyboard away and the results stay */
+  if (go) { /* the magnifier = the keyboard's ✓: empty box, start typing; with words in it, keyboard away and the results stay */
     e.preventDefault(); const inp = byId(go.dataset.go);
     if (!inp.value.trim()) { inp.focus(); return; }
     searchMark(inp); inp.blur(); inp.dispatchEvent(new Event('input', {bubbles: true})); searchHold(inp); return;
@@ -2787,6 +2787,8 @@ for (const id of ['projSearch', 'search']) {
   inp.addEventListener('focus', () => searchMark(inp));
   inp.addEventListener('blur', () => { if (inp.dataset.holding || Date.now() - lastTapAt < 400) return; /* tapped something else: leave the page alone */ inp.dataset.holding = '1'; searchHold(inp); setTimeout(() => { delete inp.dataset.holding; SP[id] = null; }, 800); });
 }
+/* the magnifier and × never take the cursor (so iPhone doesn't bring the keyboard back): the tap acts, then the keyboard goes */
+document.addEventListener('pointerdown', e => { if (e.target.closest('.searchwrap .slabel, .searchwrap .sclear')) e.preventDefault(); }, true);
 /* the keyboard's Search key also closes the keyboard and shows the results */
 byId('projSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); byId('projSearch').blur(); } }); /* blur puts the box back in its place */
 byId('projList').addEventListener('click', e => {
@@ -3149,7 +3151,7 @@ byId('findIn').addEventListener('keydown', e => {
 byId('findPrev').onclick = () => findStep(-1);
 byId('findNext').onclick = () => findStep(1);
 byId('findDone').onclick = closeFind;
-byId('findGo').onclick = e => { e.preventDefault(); const i = byId('findIn'); if (i.value.trim()) { i.blur(); findRun(false); } else i.focus(); }; /* magnifier: keyboard away, first match */
+byId('findGo').onclick = e => { e.preventDefault(); const i = byId('findIn'); if (i.value.trim()) i.blur(); else i.focus(); }; /* magnifier = the keyboard's ✓: keyboard away, matches stay */
 byId('findClear').onclick = e => { e.preventDefault(); byId('findIn').value = ''; findRun(false); byId('findIn').focus(); };
 byId('findAll').onclick = () => { const q = byId('findIn').value.trim(); closeFind(); openDir(q); };
 let findT = 0;

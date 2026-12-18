@@ -1033,6 +1033,8 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
 /* v129: the top of the Projects page stays put while the project list scrolls */
 #projects .phead{position:sticky;top:0;z-index:25;margin:-22px -24px 0;padding:calc(22px + env(safe-area-inset-top,0px)) 24px 12px;background:var(--sheet);border-radius:18px 18px 0 0;transition:box-shadow .2s}
 #projects .phead.stuck{border-radius:0;box-shadow:0 10px 18px -14px rgba(10,30,60,.45)}
+#projects .phead{transition:transform .28s ease,box-shadow .2s}
+#projects .phead.tucked{transform:translateY(calc(-100% - 12px));box-shadow:none}
 #projects .phead .newproj{margin-bottom:10px}
 </style>
 </head>
@@ -1119,7 +1121,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 129 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 130 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1136,7 +1138,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 129</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 130</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3132,9 +3134,17 @@ const when = t => new Date(t).toLocaleString([], {month:'short', day:'numeric', 
 const day = t => new Date(t).toLocaleDateString([], {month:'short', day:'numeric', year:'numeric'});
 /* A sheet counts as a shot once anything besides the auto-filled Project box is filled in */
 const hasContent = s => Object.entries(s.values || {}).some(([k, v]) => k !== 'Project' && String(v).trim()) || Object.values(s.photos || {}).some(Boolean);
-{ /* shadow under the pinned top once the list scrolls beneath it */
-  const ph = byId('phead'); const stick = () => { if (document.body.classList.contains('view-projects')) ph.classList.toggle('stuck', ph.getBoundingClientRect().top <= 0 && window.scrollY > 4); };
-  window.addEventListener('scroll', stick, {passive: true});
+{ /* v130: the pinned top slides away while you scroll down the list and comes back as soon as you scroll up */
+  const ph = byId('phead'); let lastY = window.scrollY, travel = 0;
+  const onScroll = () => {
+    if (!document.body.classList.contains('view-projects')) return;
+    const y = window.scrollY, dy = y - lastY; lastY = y;
+    ph.classList.toggle('stuck', ph.getBoundingClientRect().top <= 0 && y > 4);
+    if (y < ph.offsetHeight || ph.contains(document.activeElement)) { ph.classList.remove('tucked'); travel = 0; return; } /* near the top, or typing in it */
+    travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+    if (travel > 24) ph.classList.add('tucked'); else if (travel < -12) ph.classList.remove('tucked');
+  };
+  window.addEventListener('scroll', onScroll, {passive: true});
 }
 function renderProjects() {
   const q = byId('projSearch').value.trim().toLowerCase();
@@ -3937,7 +3947,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 129'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 130'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

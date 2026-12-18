@@ -988,7 +988,13 @@ body.exporting .ghost{display:none!important}
 #lvLens.swap{animation:lvswap .5s ease-out}
 @keyframes lvswap{0%{box-shadow:0 0 0 0 var(--hl)}40%{box-shadow:0 0 0 8px color-mix(in srgb,var(--hl) 40%,transparent)}100%{box-shadow:0 2px 8px rgba(0,0,0,.25)}}
 /* v120: the sticky bar is All Projects · Scene · Shot, full text */
-.jumpbar.crumbs{align-items:center;gap:6px;padding:6px 10px 6px 4px}
+.jumpbar.crumbs{align-items:center;gap:4px;padding:5px}
+.jumpbar.crumbs .crnav{flex:0 0 52px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--field);color:var(--accent)}
+.jumpbar.crumbs .crnav svg{width:20px;height:20px;fill:currentColor}
+.jumpbar.crumbs .crnav:active:not(:disabled){background:var(--hl);color:var(--hl-ink)}
+.jumpbar.crumbs .crnav:disabled{opacity:.3}
+.jumpbar.crumbs .crshot{text-align:center!important}
+.jumpbar.crumbs .jss{align-items:center}
 .jumpbar.crumbs .crhome{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:38px;padding:4px 10px 4px 4px;color:var(--accent);font:700 14px var(--sans);border-right:1px solid var(--line);border-radius:10px 0 0 10px}
 .jumpbar.crumbs .crhome svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .jumpbar.crumbs .crshot{flex:1 1 auto;min-width:0;display:block;text-align:left;padding:4px 4px 4px 6px;white-space:normal;color:var(--fg)}
@@ -1048,7 +1054,7 @@ body.exporting .ghost{display:none!important}
   </span>
 </span>
 <span id="saved" class="savedpill" aria-hidden="true">Saved ✓</span>
-<nav id="jumpbar" class="jumpbar crumbs" aria-label="Where you are"><button type="button" id="crumbHome" class="crhome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>All Projects</button><button type="button" id="jumpTop" class="crshot" aria-label="Back to the top"><span class="jss" id="jumpWho"></span></button></nav>
+<nav id="jumpbar" class="jumpbar crumbs" aria-label="Where you are"><button type="button" id="fPrev" class="crnav" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5v15L5 12z"/></svg></button><button type="button" id="jumpTop" class="crshot" aria-label="Back to the top"><span class="jss" id="jumpWho"></span></button><button type="button" id="fNext" class="crnav" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L19 12z"/></svg></button></nav>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
@@ -1079,7 +1085,7 @@ body.exporting .ghost{display:none!important}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 120 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 121 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1096,7 +1102,7 @@ body.exporting .ghost{display:none!important}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 120</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 121</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1696,8 +1702,8 @@ function render() {
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
   byId('projName').textContent = project()?.name || '';
   updateLock();
-  byId('prev').disabled = cur === 0;
-  byId('next').disabled = cur === shots.length - 1;
+  byId('prev').disabled = byId('fPrev').disabled = cur === 0;
+  byId('next').disabled = byId('fNext').disabled = cur === shots.length - 1;
   updateLegend();
   jumpWho();
   hideConfirm(); closePdfMenu();
@@ -3599,7 +3605,9 @@ function showSaved() {
 }
 /* Section jump bar: one tap to a part of the note; the part you're in is lit */
 const JUMPS = [...document.querySelectorAll('#jumpbar button[data-jump]')]; /* v120: none; the bar is All Projects · Scene · Shot */
-byId('crumbHome').onclick = () => showProjects();
+/* v121: the floating arrows change shot but keep your place on the page, so the same section can be compared shot to shot */
+const flip = id => { const y = window.scrollY; byId(id).click(); window.scrollTo({top: y}); requestAnimationFrame(() => window.scrollTo({top: y})); };
+byId('fPrev').onclick = () => flip('prev'); byId('fNext').onclick = () => flip('next');
 byId('jumpTop').onclick = () => window.scrollTo({top: 0, behavior: 'smooth'}); /* back to the header */
 byId('jumpbar').addEventListener('click', e => {
   const b = e.target.closest('button[data-jump]'); if (!b) return;
@@ -3877,7 +3885,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 120'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 121'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

@@ -807,18 +807,18 @@ body.view-sheet .toolbar .actions>#confirm:not([hidden]),body.view-sheet .toolba
 body.view-sheet .toolbar button.cellflash{animation:cellflash .55s ease-out}
 body.view-sheet .toolbar button.cellflash svg{transition:none}
 /* v76: slightly thicker grid lines on the sheet in light mode (not in exports) */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box{border-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d9e5}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box{border-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet #takes{border-bottom-width:2px}:root:not([data-theme="dark"]) body:not(.exporting) #sheet .box:not(:focus){border-color:#8fb1cf}}
 :root[data-theme="light"] body:not(.exporting) #sheet .box{border-width:2px}
 :root[data-theme="light"] body:not(.exporting) #sheet .cell+.cell .box{border-left-width:0}
 :root[data-theme="light"] body:not(.exporting) #sheet .log .row:not(.head)+.row .box{border-top-width:0}
 :root[data-theme="light"] body:not(.exporting) #sheet .cgc{margin:-2px 0 0 -2px}
 :root[data-theme="light"] body:not(.exporting) #sheet .cg-l{border-bottom-width:2px}
 :root[data-theme="light"] body:not(.exporting) #sheet #takes{border-bottom-width:2px}
-:root[data-theme="light"] body:not(.exporting) #sheet .box:not(:focus){border-color:#c3d9e5}
+:root[data-theme="light"] body:not(.exporting) #sheet .box:not(:focus){border-color:#8fb1cf}
 /* v77: slightly bolder lines on the Projects page in light mode */
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) #projects :is(.pcard,.newproj input,.search,.library button,.restore,.gear){border-width:2px}:root:not([data-theme="dark"]) #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#c3d9e5}:root:not([data-theme="dark"]) #projects .searchwrap.on .search{border-color:var(--hl-line)}:root:not([data-theme="dark"]) #projects .dirhead{border-bottom-width:2px}:root:not([data-theme="dark"]) #projects .section-label{border-top-width:2px}}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) #projects :is(.pcard,.newproj input,.search,.library button,.restore,.gear){border-width:2px}:root:not([data-theme="dark"]) #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#8fb1cf}:root:not([data-theme="dark"]) #projects .searchwrap.on .search{border-color:var(--hl-line)}:root:not([data-theme="dark"]) #projects .dirhead{border-bottom-width:2px}:root:not([data-theme="dark"]) #projects .section-label{border-top-width:2px}}
 :root[data-theme="light"] #projects :is(.pcard,.newproj input,.search,.library button,.restore,.gear){border-width:2px}
-:root[data-theme="light"] #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#c3d9e5}
+:root[data-theme="light"] #projects :is(.pcard:not(.last),.newproj input,.search,.library button,.restore,.gear):not(:focus){border-color:#8fb1cf}
 :root[data-theme="light"] #projects .searchwrap.on .search{border-color:var(--hl-line)}
 :root[data-theme="light"] #projects .dirhead{border-bottom-width:2px}
 :root[data-theme="light"] #projects .section-label{border-top-width:2px}
@@ -1036,6 +1036,23 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
 #projects .phead{transition:transform .28s ease,box-shadow .2s}
 #projects .phead.tucked{transform:translateY(calc(-100% - 12px));box-shadow:none}
 #projects .phead .newproj{margin-bottom:10px}
+/* v131: Blue look — darker blue lines, richer blue boxes */
+:root[data-theme="light"]:not(.warm):not(.bronze){--line:#8fb1cf;--field:#e1eef9;--rule:#b7cfe3;--carried-field:#e4e8fb}
+@media (prefers-color-scheme: light){:root:not([data-theme]){--line:#8fb1cf;--field:#e1eef9;--rule:#b7cfe3;--carried-field:#e4e8fb}}
+/* v131: bold Projects header — the same deep gradient as the shot pages, white text, white boxes */
+#projects .phead{background:linear-gradient(135deg,var(--bar1),var(--bar2))!important;color:#fff;margin-bottom:14px;border-radius:18px 18px 16px 16px;padding-bottom:16px;box-shadow:0 12px 26px -14px rgba(6,26,60,.6)}
+#projects .phead.stuck{border-radius:0 0 16px 16px}
+#projects .phead .brand b{color:#fff}
+#projects .phead .brand small{color:rgba(255,255,255,.72)}
+#projects .phead .brand svg{box-shadow:0 6px 16px -6px rgba(0,0,0,.55);outline:1.5px solid rgba(255,255,255,.35);outline-offset:-1px;border-radius:11px}
+#projects .phead .gear{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important}
+#projects .phead .dirhead{border-bottom:1.5px solid rgba(255,255,255,.22)!important}
+#projects .phead .dirhead h1{color:#fff}
+#projects .phead #projCount{color:rgba(255,255,255,.8)}
+#projects .phead :is(.newproj input,.search){background:#fff!important;color:#0f1b2d;border:0!important;box-shadow:0 2px 8px -3px rgba(0,0,0,.3)}
+#projects .phead .newproj button.primary{background:#fff!important;color:var(--bar1)!important;border-color:#fff!important;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)!important}
+#projects .phead .slabel{color:var(--bar1)}
+#projects .phead .filternote{color:rgba(255,255,255,.85)}
 </style>
 </head>
 <body>
@@ -1121,7 +1138,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 130 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 131 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1138,7 +1155,7 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 130</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 131</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3947,7 +3964,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 130'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 131'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

@@ -1120,7 +1120,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </span>
 </span>
 <span id="saved" class="savedpill" aria-hidden="true">Saved ✓</span>
-<nav id="jumpbar" class="jumpbar crumbs" aria-label="Where you are"><button type="button" id="fPrev" class="crnav" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5v15L5 12z"/></svg></button><button type="button" id="jumpDir" class="crdir" aria-label="All shots in this project"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button><button type="button" id="jumpTop" class="crshot" aria-label="Back to the top"><span class="jss" id="jumpWho"></span></button><button type="button" id="fNext" class="crnav" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L19 12z"/></svg></button></nav>
+<nav id="jumpbar" class="jumpbar crumbs" aria-label="Where you are"><button type="button" id="jumpTop" class="crshot" aria-label="Back to the top"><span class="jss" id="jumpWho"></span></button><button type="button" id="fPrev" class="crnav" aria-label="Previous shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5v15L5 12z"/></svg></button><button type="button" id="jumpDir" class="crdir" aria-label="All shots in this project"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button><button type="button" id="fNext" class="crnav" aria-label="Next shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5v15L19 12z"/></svg></button></nav>
 <span id="status" role="status">Tap anywhere in a box to type. Return moves to the next box. New Fill starts a new shot filled in from this one; blue italic marks anything you haven't changed yet.</span>
 
 <!-- Projects: the top level -->
@@ -1153,7 +1153,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 143 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 144 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1170,7 +1170,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 143</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 144</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -4108,7 +4108,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 143'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 144'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

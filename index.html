@@ -1148,7 +1148,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 135 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 136 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1165,7 +1165,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 135</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 136</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2641,7 +2641,9 @@ byId('dKeep').onclick = () => { byId('dCancelAsk').hidden = true; };
 byId('dDiscard').onclick = () => closeDrawing();
 byId('dDone').onclick = async () => {
   if (D.typing) dFinishTyping(); D.sel = null; dRedraw(); const s = shot();
-  if (!D.past.length && !D.grew) return closeDrawing(); /* nothing changed: nothing to save */
+  const fb = dFrameBox(), roomy = fb && (fb.w < D.W * .9 || fb.h < D.H * .9); /* an old, oversized page gets trimmed too */
+  if (!D.past.length && !D.grew && !roomy) return closeDrawing(); /* nothing changed: nothing to save */
+  dTrimPage();
   const blob = await new Promise(r => dFramed().toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
   const key = D.key || 'Drawing ' + (drawKeys(s).length + 1), old = s.drawData?.[key];
   let base = old ? old.base || null : null;
@@ -2656,7 +2658,7 @@ byId('dDone').onclick = async () => {
 };
 /* v134: the saved picture is framed on the work itself — whatever the zoom or how far the page grew — with a safe margin,
    a sensible shape, and drawn fresh at full detail. The editable drawing keeps its whole page. */
-function dFramed() {
+function dFrameBox() { /* the work's bounds plus a safe margin, shaped between 3:4 and 16:9; null if nothing is drawn */
   let from = 0; D.strokes.forEach((st, i) => { if (st.tool === 'clear') from = i + 1; });
   const live = D.strokes.slice(from);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -2668,11 +2670,24 @@ function dFramed() {
     const h = st.size * dScale() / 2 + (st.tool === 'arrow' ? Math.max(st.size * dScale() * 4, 18 * dScale()) : 0);
     for (const [x, y] of st.pts) add(x - h, y - h, x + h, y + h);
   }
-  if (!(x1 > x0) || !(y1 > y0)) return D.done; /* nothing drawn: the page as it is */
+  if (!(x1 > x0) || !(y1 > y0)) return null;
   const m = Math.max(x1 - x0, y1 - y0) * .07 + 24 * dScale(); /* safe margin around the work */
   x0 -= m; y0 -= m; x1 += m; y1 += m;
   let w = x1 - x0, h = y1 - y0; /* keep the frame between portrait 3:4 and wide 16:9, padding the short side evenly */
   if (w / h > 16 / 9) { const nh = w * 9 / 16; y0 -= (nh - h) / 2; h = nh; } else if (w / h < 3 / 4) { const nw = h * 3 / 4; x0 -= (nw - w) / 2; w = nw; }
+  const minL = 600 * dScale(); /* never smaller than 60% of a fresh page, so lines keep a sensible weight */
+  if (Math.max(w, h) < minL) { const f = minL / Math.max(w, h); x0 -= (w * f - w) / 2; y0 -= (h * f - h) / 2; w *= f; h *= f; }
+  return {x0, y0, w, h};
+}
+function dTrimPage() { /* v136: the editable page itself shrinks back to the work, so it reopens filling the screen */
+  const f = dFrameBox(); if (!f) return;
+  const x0 = Math.floor(f.x0), y0 = Math.floor(f.y0), W = Math.ceil(f.w), H = Math.ceil(f.h);
+  if (x0 === 0 && y0 === 0 && W === D.W && H === D.H) return;
+  D.strokes = D.strokes.map(st => dShift(st, -x0, -y0)); D.bx = (D.bx || 0) - x0; D.by = (D.by || 0) - y0; D.W = W; D.H = H;
+}
+function dFramed() {
+  const f = dFrameBox(); if (!f) return D.done; /* nothing drawn: the page as it is */
+  let {x0, y0, w, h} = f;
   const sc = Math.min(4, 2400 / Math.max(w, h)), cv = document.createElement('canvas');
   cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
   const c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
@@ -4035,7 +4050,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 135'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 136'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

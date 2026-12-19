@@ -407,6 +407,8 @@ body:not(.exporting) .photo.findcur{outline:4px solid var(--hl-line);outline-off
 /* v49: zoom and pan, size slider */
 #draw .dstage{display:block;touch-action:none}
 #dcanvas{position:absolute;left:0;top:0}
+#dsharp{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+#dsharp[hidden]{display:none}
 .dsize{position:absolute;z-index:4;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 14px;
   width:min(300px,calc(100% - 24px));box-sizing:border-box;background:var(--sheet);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 18px -6px rgba(8,26,60,.5);touch-action:none;user-select:none;-webkit-user-select:none}
 .dsize[hidden]{display:none}
@@ -1146,7 +1148,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 134 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 135 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1163,7 +1165,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 134</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 135</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2288,7 +2290,7 @@ drawEl.innerHTML =
   '<div class="dbar"><button type="button" id="dCancel">Cancel</button><button type="button" id="dClear" class="dicon" aria-label="Clear drawing">' + DI.clear + '</button><h2 id="dTitle">New drawing</h2><button type="button" id="dDone" class="primary">Done</button></div>' +
   '<div class="dask" id="dCancelAsk" hidden><span>Discard this drawing?</span><button type="button" id="dDiscard" class="danger">Discard</button><button type="button" id="dKeep">Keep drawing</button></div>' +
   '<div class="dask" id="dClearAsk" hidden><span>Clear the whole drawing?</span><button type="button" id="dClearYes" class="danger">Clear</button><button type="button" id="dClearNo">Keep</button></div>' +
-  '<div class="dstage" id="dStage"><canvas id="dcanvas"></canvas>' +
+  '<div class="dstage" id="dStage"><canvas id="dcanvas"></canvas><canvas id="dsharp" aria-hidden="true"></canvas>' +
     '<input id="dText" hidden autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="Text">' +
     '<div id="dSel" hidden><span class="dselbar"><button type="button" id="dSelEdit">Edit</button><button type="button" id="dSelDel" class="danger">Delete</button></span></div>' +
     '<div id="dSize" class="dsize" hidden role="slider" aria-label="Text size" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="-1"><span class="a1">A</span><div class="dtrack" id="dTrack"><i id="dTrackFill"></i><b id="dThumb"></b></div><span class="a2">A</span></div>' +
@@ -2317,12 +2319,45 @@ function dFit() { /* zoom 1 shows the whole canvas inside the stage, keeping its
 }
 /* pan limits: a drawing smaller than the screen stays centred; a bigger one can't be pushed off the screen */
 const dClampPan = (p, c, S) => c + 20 <= S ? (S - c) / 2 : Math.min(10, Math.max(S - c - 10, p));
+/* v135: sharp zoom. When zoomed in past the canvas's own detail, the visible part is redrawn from the vector strokes
+   at the screen's full resolution on an overlay, so lines and words stay crisp at any zoom. */
+const dSharpEl = byId('dsharp'), dsx = dSharpEl.getContext('2d');
+let dSharpT = 0, dSharpCache = null;
+function dSharpOn() { const dpr = window.devicePixelRatio || 1; return !drawEl.hidden && D.W && D.r0 * D.view.z * dpr > 1.05; }
+function dSharpSoon() { /* while pinching or panning, show the plain canvas; redraw sharp once the view settles */
+  clearTimeout(dSharpT); dSharpCache = null;
+  if (!dSharpOn()) { dSharpEl.hidden = true; return; }
+  if (D.gesture) dSharpEl.hidden = true;
+  dSharpT = setTimeout(dSharpBuild, D.gesture ? 160 : 30);
+}
+function dSharpBuild() {
+  if (D.gesture || D.drag) { dSharpEl.hidden = true; dSharpT = setTimeout(dSharpBuild, 120); return; }
+  if (!dSharpOn()) { dSharpEl.hidden = true; return; }
+  const dpr = window.devicePixelRatio || 1, SW = dStageEl.clientWidth, SH = dStageEl.clientHeight, V = D.view, k = D.r0 * V.z;
+  const c = document.createElement('canvas'); c.width = Math.round(SW * dpr); c.height = Math.round(SH * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.save(); g.beginPath(); g.rect(V.x, V.y, D.W * k, D.H * k); g.clip(); g.fillStyle = '#ffffff'; g.fillRect(V.x, V.y, D.W * k, D.H * k);
+  g.translate(V.x, V.y); g.scale(k, k);
+  if (D.base) g.drawImage(D.base, D.bx || 0, D.by || 0, D.base.naturalWidth || D.W, D.base.naturalHeight || D.H);
+  D.strokes.forEach((st, i) => { if (i !== D.edit) dStroke(g, st); }); g.restore();
+  dSharpCache = {c, k, x: V.x, y: V.y, dpr};
+  dSharpEl.width = c.width; dSharpEl.height = c.height; Object.assign(dSharpEl.style, {width: SW + 'px', height: SH + 'px'});
+  dSharpEl.hidden = false; dSharpPaint();
+}
+function dSharpPaint() { /* the settled sharp picture, plus the stroke being drawn right now */
+  if (dSharpEl.hidden || !dSharpCache) return;
+  if ((dSharpCache.strokes && dSharpCache.strokes !== D.strokes) || ('edit' in dSharpCache && dSharpCache.edit !== D.edit) || D.drag) { if (D.drag) dSharpEl.hidden = true; dSharpSoon(); return; }
+  dSharpCache.strokes = D.strokes; dSharpCache.edit = D.edit;
+  dsx.setTransform(1, 0, 0, 1, 0, 0); dsx.clearRect(0, 0, dSharpEl.width, dSharpEl.height); dsx.drawImage(dSharpCache.c, 0, 0);
+  if (D.cur) { const {dpr, k, x, y} = dSharpCache; dsx.save(); dsx.setTransform(dpr * k, 0, 0, dpr * k, dpr * x, dpr * y); dStroke(dsx, D.cur); dsx.restore(); }
+}
 function dApplyView() {
   const V = D.view, SW = dStageEl.clientWidth, SH = dStageEl.clientHeight;
   if (!D.gesture && V.z > .97 && V.z < 1.03) V.z = 1;
   const k = D.r0 * V.z, cw = D.W * k, ch = D.H * k;
   if (!D.typing && !(D.gesture && V.z < 1)) { V.x = dClampPan(V.x, cw, SW); V.y = dClampPan(V.y, ch, SH); } /* typing: the drawing stays where it is */
   Object.assign(dc.style, {width: cw + 'px', height: ch + 'px', left: V.x + 'px', top: V.y + 'px'});
+  dSharpSoon();
   const zb = byId('dZoom'); zb.hidden = V.z === 1; zb.textContent = Math.round(V.z * 100) + '% · Fit';
   dPlaceTyping(); dPlaceSel(); dPlaceSize();
 }
@@ -2405,6 +2440,7 @@ function dRedraw() { /* everything committed goes on a cached canvas; the stroke
 }
 function dShow() {
   dx.drawImage(D.done, 0, 0); if (D.cur) dStroke(dx, D.cur);
+  dSharpPaint();
   byId('dUndo').disabled = !D.past.length && !D.typing; byId('dRedo').disabled = !D.future.length;
   dPlaceSel();
 }
@@ -3999,7 +4035,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 134'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 135'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

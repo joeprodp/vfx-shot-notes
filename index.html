@@ -1148,7 +1148,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 140 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 141 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1165,7 +1165,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 140</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 141</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2692,6 +2692,9 @@ function dFrameBox() { /* the work's bounds plus a safe margin, shaped between 3
     for (const [x, y] of st.pts) add(x - h, y - h, x + h, y + h);
   }
   if (!(x1 > x0) || !(y1 > y0)) return null;
+  let vis = dVisibleBox(x0, y0, x1 - x0, y1 - y0, from); /* v141: trim to ink you can see: erased marks, stray specks and blank words don't count */
+  if (vis) { const p = Math.max(vis.w, vis.h) * .03; vis = dVisibleBox(vis.x0 - p, vis.y0 - p, vis.w + 2 * p, vis.h + 2 * p, from) || vis; } /* second, finer pass */
+  if (vis) ({x0, y0} = vis, x1 = vis.x0 + vis.w, y1 = vis.y0 + vis.h);
   const m = Math.max(x1 - x0, y1 - y0) * .07 + 24 * dScale(); /* safe margin around the work */
   x0 -= m; y0 -= m; x1 += m; y1 += m;
   let w = x1 - x0, h = y1 - y0; /* keep the frame between portrait 3:4 and wide 16:9, padding the short side evenly */
@@ -2699,6 +2702,19 @@ function dFrameBox() { /* the work's bounds plus a safe margin, shaped between 3
   const minL = 600 * dScale(); /* never smaller than 60% of a fresh page, so lines keep a sensible weight */
   if (Math.max(w, h) < minL) { const f = minL / Math.max(w, h); x0 -= (w * f - w) / 2; y0 -= (h * f - h) / 2; w *= f; h *= f; }
   return {x0, y0, w, h};
+}
+function dVisibleBox(bx, by, bw, bh, from) { /* renders the work small and finds where the ink really is */
+  const N = 700, sc = N / Math.max(bw, bh), W = Math.max(1, Math.ceil(bw * sc)), H = Math.max(1, Math.ceil(bh * sc));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', {willReadFrequently: true});
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H); c.setTransform(sc, 0, 0, sc, -bx * sc, -by * sc);
+  if (D.base && !from) c.drawImage(D.base, D.bx || 0, D.by || 0, D.base.naturalWidth || D.W, D.base.naturalHeight || D.H);
+  D.strokes.forEach(st => dStroke(c, st));
+  const px = c.getImageData(0, 0, W, H).data, G = 4, gw = Math.ceil(W / G), cnt = new Uint16Array(gw * Math.ceil(H / G));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (px[i] < 236 || px[i + 1] < 236 || px[i + 2] < 236) cnt[(y / G | 0) * gw + (x / G | 0)]++; }
+  let a = Infinity, b = Infinity, e = -1, f = -1;
+  cnt.forEach((n, i) => { if (n < 3) return; const gx = i % gw, gy = i / gw | 0; a = Math.min(a, gx); b = Math.min(b, gy); e = Math.max(e, gx); f = Math.max(f, gy); });
+  if (e < 0) return null;
+  return {x0: bx + a * G / sc, y0: by + b * G / sc, w: (e - a + 1) * G / sc, h: (f - b + 1) * G / sc};
 }
 function dTrimPage() { /* v136: the editable page itself shrinks back to the work, so it reopens filling the screen */
   const f = dFrameBox(); if (!f) return;
@@ -4071,7 +4087,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 140'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 141'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

@@ -1146,7 +1146,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 133 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 134 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1163,7 +1163,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 133</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 134</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2606,7 +2606,7 @@ byId('dDiscard').onclick = () => closeDrawing();
 byId('dDone').onclick = async () => {
   if (D.typing) dFinishTyping(); D.sel = null; dRedraw(); const s = shot();
   if (!D.past.length && !D.grew) return closeDrawing(); /* nothing changed: nothing to save */
-  const blob = await new Promise(r => D.done.toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
+  const blob = await new Promise(r => dFramed().toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
   const key = D.key || 'Drawing ' + (drawKeys(s).length + 1), old = s.drawData?.[key];
   let base = old ? old.base || null : null;
   if (D.legacy && s.photos[key]) { try { base = await toDataUrl(s.photos[key]); } catch { base = null; } } /* the old picture becomes the background */
@@ -2618,6 +2618,33 @@ byId('dDone').onclick = async () => {
   const tile = form.querySelector('.photo[data-name="' + key + '"]'); if (tile) { tile.scrollIntoView({block: 'center'}); flash([tile]); }
   status.textContent = (D.key ? key + ' saved.' : 'Drawing added.') + ' It prints on an extra page after this sheet.';
 };
+/* v134: the saved picture is framed on the work itself — whatever the zoom or how far the page grew — with a safe margin,
+   a sensible shape, and drawn fresh at full detail. The editable drawing keeps its whole page. */
+function dFramed() {
+  let from = 0; D.strokes.forEach((st, i) => { if (st.tool === 'clear') from = i + 1; });
+  const live = D.strokes.slice(from);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+  if (D.base && !from) add(D.bx || 0, D.by || 0, (D.bx || 0) + (D.base.naturalWidth || D.W), (D.by || 0) + (D.base.naturalHeight || D.H));
+  for (const st of live) {
+    if (st.tool === 'eraser') continue;
+    if (st.tool === 'text') { const b = tBox(st); add(b.x, b.y, b.x + b.w, b.y + b.h); continue; }
+    const h = st.size * dScale() / 2 + (st.tool === 'arrow' ? Math.max(st.size * dScale() * 4, 18 * dScale()) : 0);
+    for (const [x, y] of st.pts) add(x - h, y - h, x + h, y + h);
+  }
+  if (!(x1 > x0) || !(y1 > y0)) return D.done; /* nothing drawn: the page as it is */
+  const m = Math.max(x1 - x0, y1 - y0) * .07 + 24 * dScale(); /* safe margin around the work */
+  x0 -= m; y0 -= m; x1 += m; y1 += m;
+  let w = x1 - x0, h = y1 - y0; /* keep the frame between portrait 3:4 and wide 16:9, padding the short side evenly */
+  if (w / h > 16 / 9) { const nh = w * 9 / 16; y0 -= (nh - h) / 2; h = nh; } else if (w / h < 3 / 4) { const nw = h * 3 / 4; x0 -= (nw - w) / 2; w = nw; }
+  const sc = Math.min(4, 2400 / Math.max(w, h)), cv = document.createElement('canvas');
+  cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+  const c = cv.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
+  c.setTransform(sc, 0, 0, sc, -x0 * sc, -y0 * sc);
+  if (D.base) c.drawImage(D.base, D.bx || 0, D.by || 0, D.base.naturalWidth || D.W, D.base.naturalHeight || D.H);
+  D.strokes.forEach(st => dStroke(c, st));
+  return cv;
+}
 byId('addDrawing').onclick = () => openDrawing(null);
 form.addEventListener('click', e => { const d = e.target.closest('.dedit'); if (d) { e.preventDefault(); openDrawing(d.closest('.photo').dataset.name); } });
 window.addEventListener('resize', () => { if (!drawEl.hidden) { dFit(); dPlaceTyping(); dPlaceSel(); } });
@@ -3972,7 +3999,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 133'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 134'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

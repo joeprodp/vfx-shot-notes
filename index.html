@@ -1148,7 +1148,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 141 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 142 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1165,7 +1165,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 141</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 142</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -2390,7 +2390,7 @@ function dExpand() {
   const [l, r] = grow((10 - V.x) / k, (SW - 10 - V.x) / k, D.W, Math.max(D.W, D_PAGEMAX));
   const [t, b] = grow((10 - V.y) / k, (SH - 10 - V.y) / k, D.H, Math.max(D.H, D_PAGEMAX));
   if (l + r + t + b > 0) {
-    const mv = list => list.map(st => dShift(st, l, t));
+    const memo = new Map(), mv = list => list.map(st => memo.get(st) || (memo.set(st, dShift(st, l, t)), memo.get(st))); /* a stroke shared by several Undo steps stays shared */
     D.strokes = mv(D.strokes); D.past = D.past.map(mv); D.future = D.future.map(mv);
     D.bx = (D.bx || 0) + l; D.by = (D.by || 0) + t; D.grew = true;
     V.x -= l * k; V.y -= t * k; D.W += l + r; D.H += t + b;
@@ -2459,6 +2459,19 @@ function dShow() {
   dSharpPaint();
   byId('dUndo').disabled = !D.past.length && !D.typing; byId('dRedo').disabled = !D.future.length;
   dPlaceSel();
+}
+/* v142: each drawing keeps its own Undo / Redo steps (the last D_HIST), saved with it, so a later visit can still undo.
+   Stored compactly: every stroke once in a pool, each step a list of pool numbers. */
+const D_HIST = 60;
+function dHistPack() {
+  const pool = [], ids = new Map(), id = st => { if (!ids.has(st)) { ids.set(st, pool.length); pool.push(st); } return ids.get(st); };
+  const list = l => l.slice(-D_HIST).map(step => step.map(id));
+  const past = list(D.past), future = list(D.future);
+  return past.length || future.length ? {pool, past, future} : null;
+}
+function dHistUnpack(h) {
+  try { const get = step => step.map(i => h.pool[i]).filter(Boolean); D.past = (h.past || []).map(get); D.future = (h.future || []).map(get); }
+  catch { D.past = []; D.future = []; }
 }
 function dChange(next) { D.past.push(D.strokes); D.future = []; D.strokes = next; } /* every change is one Undo step */
 const dHasMarks = () => D.strokes.length > 0;
@@ -2556,8 +2569,10 @@ async function openDrawing(key) {
   byId('dCancelAsk').hidden = byId('dClearAsk').hidden = true;
   byId('dTitle').textContent = key ? key : 'New drawing';
   const data = key && s.drawData?.[key];
+  D.strokes0 = null;
   if (data) { /* saved with its strokes: every word and line can still be changed */
     D.W = data.W; D.H = data.H; D.strokes = data.strokes || []; D.unit = data.unit || 0; D.bx = data.bx || 0; D.by = data.by || 0;
+    if (data.hist) dHistUnpack(data.hist);
     if (data.base) { const im = new Image(); im.src = data.base; try { await im.decode(); D.base = im; } catch {} }
   } else if (key && s.photos[key]) { /* drawings saved before v49 come back as a picture */
     const u = URL.createObjectURL(s.photos[key]), im = new Image(); im.src = u;
@@ -2569,7 +2584,7 @@ async function openDrawing(key) {
   }
   if (!D.unit) D.unit = Math.max(D.W, D.H) / 1000;
   D.done = null; dSizeCanvas();
-  dFit(); dRedraw(); dPress();
+  D.strokes0 = D.strokes; dFit(); dRedraw(); dPress();
 }
 function closeDrawing() { D.typing = null; D.gesture = null; dTouches.clear(); dTextBox.hidden = true; dSizeEl.hidden = true; drawEl.classList.remove('typing'); drawEl.hidden = true; document.body.classList.remove('drawingmode'); D.base = null; }
 const dPt = e => { const r = dc.getBoundingClientRect(); return [(e.clientX - r.left) * D.W / r.width, (e.clientY - r.top) * D.H / r.height]; };
@@ -2657,13 +2672,13 @@ byId('dRedo').onclick = () => { if (!D.future.length) return; D.past.push(D.stro
 byId('dClear').onclick = () => { if (D.typing) dFinishTyping(); byId('dClearAsk').hidden = false; };
 byId('dClearNo').onclick = () => { byId('dClearAsk').hidden = true; };
 byId('dClearYes').onclick = () => { byId('dClearAsk').hidden = true; D.sel = null; dChange([...D.strokes, {tool: 'clear'}]); dRedraw(); }; /* Undo brings it back */
-byId('dCancel').onclick = () => { if (D.typing) dFinishTyping(); if (dHasMarks()) byId('dCancelAsk').hidden = false; else closeDrawing(); };
+byId('dCancel').onclick = () => { if (D.typing) dFinishTyping(); if (dHasMarks() && D.strokes !== D.strokes0) byId('dCancelAsk').hidden = false; else closeDrawing(); };
 byId('dKeep').onclick = () => { byId('dCancelAsk').hidden = true; };
 byId('dDiscard').onclick = () => closeDrawing();
 byId('dDone').onclick = async () => {
   if (D.typing) dFinishTyping(); D.sel = null; dRedraw(); const s = shot();
   const fb = dFrameBox(), roomy = fb && (fb.w < D.W * .9 || fb.h < D.H * .9); /* an old, oversized page gets trimmed too */
-  if (!D.past.length && !D.grew && !roomy) return closeDrawing(); /* nothing changed: nothing to save */
+  if (D.strokes === D.strokes0 && !D.grew && !roomy) return closeDrawing(); /* nothing changed: nothing to save */
   dTrimPage();
   const blob = await new Promise(r => dFramed().toBlob(r, 'image/jpeg', .92)); if (!blob) return closeDrawing();
   const key = D.key || 'Drawing ' + (drawKeys(s).length + 1), old = s.drawData?.[key];
@@ -2671,7 +2686,7 @@ byId('dDone').onclick = async () => {
   if (D.legacy && s.photos[key]) { try { base = await toDataUrl(s.photos[key]); } catch { base = null; } } /* the old picture becomes the background */
   pushUndo(D.key ? 'editing ' + key.toLowerCase() : 'adding a drawing');
   s.photos[key] = blob; delete s.photoCarried[key];
-  s.drawData = {...(s.drawData || {}), [key]: {W: D.W, H: D.H, unit: D.unit, strokes: D.strokes, base, bx: D.bx, by: D.by}}; /* keeps every word editable later */
+  s.drawData = {...(s.drawData || {}), [key]: {W: D.W, H: D.H, unit: D.unit, strokes: D.strokes, base, bx: D.bx, by: D.by, hist: dHistPack()}}; /* keeps every word editable later */
   s.updated = Date.now(); touchProject();
   closeDrawing(); renderDrawings(s); updateLegend(); save();
   const tile = form.querySelector('.photo[data-name="' + key + '"]'); if (tile) { tile.scrollIntoView({block: 'center'}); flash([tile]); }
@@ -2720,7 +2735,7 @@ function dTrimPage() { /* v136: the editable page itself shrinks back to the wor
   const f = dFrameBox(); if (!f) return;
   const x0 = Math.floor(f.x0), y0 = Math.floor(f.y0), W = Math.ceil(f.w), H = Math.ceil(f.h);
   if (x0 === 0 && y0 === 0 && W === D.W && H === D.H) return;
-  D.strokes = D.strokes.map(st => dShift(st, -x0, -y0)); D.bx = (D.bx || 0) - x0; D.by = (D.by || 0) - y0; D.W = W; D.H = H;
+  const memo = new Map(), mv = list => list.map(st => memo.get(st) || (memo.set(st, dShift(st, -x0, -y0)), memo.get(st))); D.strokes = mv(D.strokes); D.past = D.past.map(mv); D.future = D.future.map(mv); D.bx = (D.bx || 0) - x0; D.by = (D.by || 0) - y0; D.W = W; D.H = H;
 }
 function dFramed() {
   const f = dFrameBox(); if (!f) return D.done; /* nothing drawn: the page as it is */
@@ -4087,7 +4102,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 141'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 142'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

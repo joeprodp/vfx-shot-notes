@@ -1148,7 +1148,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 136 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 137 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1165,7 +1165,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 136</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 137</b> · updated Dec 17, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3902,7 +3902,7 @@ ghost.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); 
 /* ===== v84: words that match the phone (iPhone / Android) ===== */
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 const PLAT = IS_ANDROID
-  ? {dev: 'phone', os: 'Android', browser: 'Chrome', install: 'tap ⋮ (top right), then Add to Home screen or Install app'}
+  ? {dev: /Mobile/.test(navigator.userAgent) ? 'phone' : 'tablet', os: 'Android', browser: 'Chrome', install: 'tap ⋮ (top right), then Add to Home screen or Install app'}
   : {dev: /iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'iPad' : 'iPhone', os: 'iOS', browser: 'Safari', install: 'tap Share, then Add to Home Screen'};
 document.querySelectorAll('.pdev').forEach(e => e.textContent = PLAT.dev);
 document.querySelectorAll('.pos').forEach(e => e.textContent = PLAT.os);
@@ -4050,7 +4050,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 136'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 137'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

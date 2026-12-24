@@ -1187,7 +1187,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 154 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 155 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1204,7 +1204,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 154</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 155</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1835,7 +1835,15 @@ function takeSuggest(s) {
   tk.querySelectorAll('[data-sugg]').forEach(b => b.removeAttribute('data-sugg'));
   if (!s || s.locked || (typeof projLocked === 'function' && projLocked())) return;
   const val = k => String(s.values?.[k] || '').trim(), used = takesUsed(s), cur = used.length ? used[used.length - 1] : 0;
-  if (!cur) return;
+  const place = (col, target, nxt) => {
+    const box = form.querySelector('[name="' + col + ' ' + target + '"]'); if (!box || box.value || box.readOnly) return;
+    const cell = box.parentElement; let tag = cell.querySelector('.tsugg');
+    if (!tag) { tag = document.createElement('span'); tag.className = 'tsugg'; tag.setAttribute('aria-hidden', 'true'); cell.appendChild(tag); if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative'; }
+    const cs = getComputedStyle(box); tag.style.font = 'italic ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    tag.style.paddingLeft = (box.offsetLeft + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) + 'px';
+    tag.textContent = nxt; tag.hidden = false; box.dataset.sugg = nxt;
+  };
+  if (!cur) { place('Take', 1, '1'); return; } /* v155: a new setup starts by suggesting Take 1 */
   const cols = ['Take', ...CAMS.slice(0, camCount(s)).map(([, kp]) => kp + 'Roll / clip')];
   for (const col of cols) {
     let L = 0; for (let r = cur; r >= 1; r--) if (val(col + ' ' + r)) { L = r; break; }
@@ -1843,12 +1851,7 @@ function takeSuggest(s) {
     const target = L >= cur ? L + 1 : cur, nxt = nextSeq(val(col + ' ' + L));
     if (!nxt || target > MAX_TAKES) continue;
     if (target > takeRowsShown) { ensureTakeRows(target); tk.querySelectorAll('.row[data-row]').forEach(r => { r.hidden = +r.dataset.row >= target; }); takeRowsShown = target; }
-    const box = form.querySelector('[name="' + col + ' ' + target + '"]'); if (!box || box.value || box.readOnly) continue;
-    const cell = box.parentElement; let tag = cell.querySelector('.tsugg');
-    if (!tag) { tag = document.createElement('span'); tag.className = 'tsugg'; tag.setAttribute('aria-hidden', 'true'); cell.appendChild(tag); if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative'; }
-    const cs = getComputedStyle(box); tag.style.font = 'italic ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; /* lines up with what you'd type */
-    tag.style.paddingLeft = (box.offsetLeft + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) + 'px';
-    tag.textContent = nxt; tag.hidden = false; box.dataset.sugg = nxt;
+    place(col, target, nxt);
   }
 }
 { /* only a real tap on the box takes the suggestion */
@@ -4372,7 +4375,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 154'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 155'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

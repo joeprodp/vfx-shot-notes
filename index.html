@@ -1019,12 +1019,6 @@ body:not(.exporting) #takes .cell .box:placeholder-shown~.chint{display:block}
 .lpring circle{stroke:#fff;opacity:.6}
 .lpring .lpfill{stroke:currentColor;opacity:1;stroke-dasharray:0 200;transition:stroke-dasharray .2s}
 .lockpanel.holding .lpfill{stroke-dasharray:100 200;transition:stroke-dasharray 3s linear!important} /* the clock runs even with Reduce Motion on */
-/* the panel fills too, so the progress shows around your finger */
-.lockpanel{overflow:hidden}
-.lockpanel>*{position:relative}
-.lockpanel::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.42);transform:scaleX(0);transform-origin:left;transition:transform .2s}
-.lockpanel.holding::before{transform:scaleX(1);transition:transform 3s linear!important}
-.lockpanel.done::before{display:none}
 .lptext b{display:block;font:700 21px/1.25 var(--sans)}
 .lptext span{display:block}
 .lptext strong{font-size:22px;font-weight:800;margin-left:4px;font-variant-numeric:tabular-nums}
@@ -1128,7 +1122,12 @@ html.warm ::selection{background:rgba(201,166,70,.35)}
 #projects .phead.stuck{border-radius:0;box-shadow:0 10px 18px -14px rgba(10,30,60,.45)}
 #projects .phead{transition:transform .28s ease,box-shadow .2s}
 #projects .phead.tucked{transform:translateY(calc(-100% - 12px));box-shadow:none}
-#projects .phead .newproj{margin-bottom:10px}
+#projects .phead .newproj,#projects .phead .newprojopen{margin-bottom:10px}
+.newproj[hidden],.newprojopen[hidden]{display:none!important}
+#projects .phead .newprojopen{display:block;width:100%;margin-top:14px;min-height:44px;border-radius:7px;font-weight:700;background:#fff!important;color:var(--bar1)!important;border-color:#fff!important;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)!important}
+#projects .phead .newproj .newprojno{flex:none;width:40px;min-height:40px;padding:0;border:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:400 26px/1 var(--sans)}
+.newproj input.need{animation:npneed .45s ease-out}
+@keyframes npneed{25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
 /* v131: Blue look — darker blue lines, richer blue boxes */
 :root[data-theme="light"]:not(.warm):not(.bronze){--line:#8fb1cf;--field:#e1eef9;--rule:#b7cfe3;--carried-field:#e4e8fb}
 @media (prefers-color-scheme: light){:root:not([data-theme]){--line:#8fb1cf;--field:#e1eef9;--rule:#b7cfe3;--carried-field:#e4e8fb}}
@@ -1219,9 +1218,11 @@ body.sorting,body.sorting *{cursor:grabbing}
   <div class="phead" id="phead">
   <div class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="bg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bf5"/><stop offset="1" stop-color="#0b2447"/></linearGradient></defs><rect width="512" height="512" rx="0" fill="url(#bg-g)"/><rect x="126" y="214" width="260" height="176" rx="22" fill="#fff"/><g transform="translate(126 196) rotate(-12)"><rect y="-46" width="262" height="46" rx="12" fill="#fff"/><path fill="#154db8" d="M20-46h24L20 0H-4zM66-46h24L66 0H42zM112-46h24l-24 46H88zM158-46h24l-24 46h-24zM204-46h24l-24 46h-24zM250-46h12v20l-10 26h-24z"/></g><circle cx="140" cy="200" r="9" fill="#fff"/><path d="M196 244h-30v30M316 244h30v30M196 360h-30v-30M316 360h30v-30M240 302h32M256 286v32" fill="none" stroke="#154db8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>VFX Shot Notes</b><small>On-set VFX notes</small></div><button id="sysBtn" class="gear" type="button" aria-label="System settings" title="System settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.4-.9-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z"/></svg></button></div>
   <div class="dirhead"><h1>Projects</h1><span id="projCount" class="sheetno"></span></div>
-  <form id="newProj" class="newproj" autocomplete="off">
-    <input id="newProjName" placeholder="New project name, e.g. BIGFOOT" aria-label="New project name" enterkeyhint="done">
-    <button class="primary" type="submit">+ New project</button>
+  <button type="button" id="newProjOpen" class="primary newprojopen">+ New project</button>
+  <form id="newProj" class="newproj" autocomplete="off" hidden>
+    <input id="newProjName" placeholder="Name your project" aria-label="Name your project" enterkeyhint="go">
+    <button class="primary" type="submit">Create</button>
+    <button type="button" id="newProjNo" class="newprojno" aria-label="Cancel new project">×</button>
   </form>
   <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="projSearch" class="search" type="search" autocapitalize="off" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
   <p id="projFilter" class="filternote" role="status" hidden></p>
@@ -1245,7 +1246,7 @@ body.sorting,body.sorting *{cursor:grabbing}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 165 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 166 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1262,7 +1263,7 @@ body.sorting,body.sorting *{cursor:grabbing}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 165</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 166</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -4067,13 +4068,14 @@ function renderProjects() {
       '<span class="p-meta">' + (p.imported ? 'Imported' + (p.imported > 1 ? ' ' + day(p.imported) : '') : 'Created ' + day(p.created)) + (p.updated && p.updated - Math.max(p.created, +p.imported || 0) > 60000 ? ' · last edit ' + when(p.updated) : '') + '</span>' +
       '</button>';
   }
-  byId('projList').innerHTML = shown ? html : '<p class="empty">' + (q ? 'Nothing matches “' + esc(q) + '”.' : 'No projects yet. Name your first project above and tap New project.') + '</p>';
+  byId('projList').innerHTML = shown ? html : '<p class="empty">' + (q ? 'Nothing matches “' + esc(q) + '”.' : 'No projects yet. Tap + New project above to start your first one.') + '</p>';
   { const o = byId('projOrder'), own = lib.projects.some(p => p.pos != null); o.hidden = !!q || lib.projects.length < 2;
     o.firstElementChild.textContent = own ? 'In your own order. ' : 'Last edited first. Press and hold a project to move it.'; byId('projAuto').hidden = !own; }
   byId('projCount').textContent = lib.projects.length + (lib.projects.length === 1 ? ' project' : ' projects');
   searchState('projSearch', 'projFilter', 'Showing ' + shown + ' of ' + lib.projects.length + (lib.projects.length === 1 ? ' project' : ' projects') + ' matching');
 }
 function showProjects() {
+  if (!byId('newProj').hidden) newProjBox(false);
   if (curProject && shots[cur]?.projectId === curProject) curByProject[curProject] = cur; /* not at start-up, before a project is open */
   setView('projects'); renderProjects(); showLastBackup();
   byId('libStatus').textContent = ''; byId('restoreAsk').hidden = true; incoming = null;
@@ -4192,11 +4194,20 @@ byId('projList').addEventListener('click', e => {
   const q = byId('projSearch').value.trim();
   if (q) { openProject(c.dataset.id); openDir(q); } else openProject(c.dataset.id);
 });
+/* v166: tap + New project, then name it. An empty name box folds away again */
+function newProjBox(open) {
+  const f = byId('newProj'), i = byId('newProjName'); f.hidden = !open; byId('newProjOpen').hidden = open;
+  if (open) i.focus(); else { i.value = ''; i.blur(); }
+}
+byId('newProjOpen').onclick = () => newProjBox(true);
+byId('newProjNo').onclick = () => newProjBox(false);
+byId('newProjName').addEventListener('keydown', e => { if (e.key === 'Escape') newProjBox(false); });
+document.addEventListener('click', e => { if (!byId('newProj').hidden && !byId('newProjName').value.trim() && !e.target.closest('#newProj, #newProjOpen')) newProjBox(false); });
 byId('newProj').addEventListener('submit', e => {
   e.preventDefault();
   const input = byId('newProjName'), name = input.value.trim();
-  if (!name) { input.focus(); return; }
-  pushUndo('creating “' + name + '”'); const p = newProject(name); input.value = '';
+  if (!name) { input.focus(); input.classList.remove('need'); void input.offsetWidth; input.classList.add('need'); return; }
+  pushUndo('creating “' + name + '”'); const p = newProject(name); newProjBox(false);
   save(); openProject(p.id);
   status.textContent = 'New project “' + p.name + '”. The Project box fills in automatically on every new shot.';
 });
@@ -4953,7 +4964,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 165'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 166'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

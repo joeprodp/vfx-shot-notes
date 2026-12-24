@@ -943,6 +943,10 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 #takes .cell.purpose .phint{display:none;position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;font:italic 15px -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;white-space:nowrap;overflow:hidden;max-width:calc(100% - 26px)}
 body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:block}
 #takes .head .cap[data-cam] .campill{cursor:pointer}
+body.exporting #takes .head .pw{display:inline!important}
+body.exporting #takes .head .campill{white-space:normal;line-height:1.15;text-align:center}
+#takes .head .xnum{display:none}
+body.exporting #takes .head .xnum{display:inline}
 #takes .head .cap[data-cam] .campill:active{filter:brightness(.9)}
 /* v151: edit a camera's roll from its take-log pill; + New card adds "/003" */
 #rollPop{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));padding:12px;border-radius:9px;background:var(--sheet);border:2px solid var(--hl);box-shadow:0 8px 28px rgba(0,0,0,.28)}
@@ -1183,7 +1187,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 152 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 153 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1200,7 +1204,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 152</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 153</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1382,7 +1386,7 @@ const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
       return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') || name.endsWith('Roll / clip') ? ' placeholder=" "' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea>' + (name.startsWith('Purpose') ? '<span class="phint" aria-hidden="true">Purpose / settings / issues</span>' : name.endsWith('Roll / clip') ? '<span class="chint" aria-hidden="true">Clip</span>' : '') + '</label>';
     }).join('') + '</div>';
 byId('takes').innerHTML =
-  '<div class="row head"><span class="cap">Take</span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap purpcap">Purpose / settings / issues</span></div>' +
+  '<div class="row head"><span class="cap">Take<span class="xnum"> #</span></span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap purpcap">Purpose / settings / issues</span></div>' +
   '<div class="logbody" id="takeBody">' + Array.from({length:TAKE_ROWS}, (_, i) => takeRowHtml(i)).join('') + '</div>';
 byId('acq').innerHTML =
   row('33.3fr 33.3fr 33.4fr', '1fr', [['Clean plate','Clean plate'],['Color chart','Color chart'],['HDRI / 360°','HDRI']]) +
@@ -1708,7 +1712,7 @@ function takeRollLabel(s, i) {
 }
 function takeHead(s, i, t = form.querySelector('#takes .head .cap[data-cam="' + i + '"] .campill')) {
   if (!t) return; const L = camLabel(s, i), r = takeRollLabel(s, i);
-  t.innerHTML = r ? esc(r) : esc(L) + '<span class="pw"> clip</span>';
+  t.innerHTML = (r ? esc(r) : esc(L)) + '<span class="pw"> clip</span>'; /* v153: "clip" always printed in exports */
   t.classList.toggle('hasroll', !!r); t.title = r ? L + ' cam · roll ' + r + ' · tap to edit' : 'Tap to add ' + L + ' cam roll'; t.setAttribute('role', 'button'); t.tabIndex = 0;
 }
 { /* tap a camera's pill in the take log to edit its roll (same box as the camera table) */
@@ -2064,8 +2068,8 @@ function xlNotes(s) {
   const takes = [], used = takesUsed(s);
   if (used.length > 6) takes.push(used.length + ' takes – see the Takes tab');
   else for (const r of used) {
-    const clips = CAMS.slice(0, n).map(([L, kp], i) => v(kp + 'Roll / clip ' + r) && camLabel(s, i) + ' ' + v(kp + 'Roll / clip ' + r)).filter(Boolean);
-    const line = [v('Take ' + r) && 'Tk ' + v('Take ' + r), v('TC ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
+    const clips = CAMS.slice(0, n).map(([L, kp], i) => v(kp + 'Roll / clip ' + r) && camLabel(s, i) + ' clip ' + v(kp + 'Roll / clip ' + r)).filter(Boolean);
+    const line = [v('Take ' + r) && 'Take ' + v('Take ' + r), v('TC ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
     if (line) takes.push(line);
   }
   if (takes.length) out.push(takes.join('\n'));
@@ -2188,7 +2192,7 @@ async function exportSheet(indices, filename, out) { /* out: collect the file th
     const names = [], nameColor = {};
     for (const s of list) for (const r of takesUsed(s)) for (let i = 0; i < camCount(s); i++)
       if ((s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim() && !names.includes(camLabel(s, i))) { names.push(camLabel(s, i)); nameColor[camLabel(s, i)] = camColor(s, i); }
-    const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take', 8], ['TC', 9], ...names.map(n => [n + ' clip', 12]), ['Purpose / settings / issues', 60]];
+    const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take #', 8], ['TC', 9], ...names.map(n => [n + ' clip #', 12]), ['Purpose / settings / issues', 60]];
     const trows = [], tl = colName(tcols.length - 1);
     const tAdd = (cells, ht) => { const r = trows.length + 1; trows.push('<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells(r) + '</row>'); };
     tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, c >= 5 && c < 5 + names.length ? camStyle(nameColor[names[c - 5]]) : 2, h)).join(''), 30);
@@ -3223,11 +3227,11 @@ async function drawingPages(pdf, s, i, m, alias) {
   return added;
 }
 /* Takes past the four on the sheet: a table at the end of the shot's pages, every camera's clip in one column */
-const takeClips = (s, r) => Array.from({length: camCount(s)}, (_, i) => [camLabel(s, i), (s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim()]).filter(([, x]) => x).map(([L, x]) => L + ' ' + x).join('  ·  ');
+const takeClips = (s, r) => Array.from({length: camCount(s)}, (_, i) => [camLabel(s, i), (s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim()]).filter(([, x]) => x).map(([L, x]) => L + ' clip ' + x).join('  ·  ');
 async function takesPages(pdf, s, i, m) {
   const v = k => (s.values[k] || '').trim(), rows = takesUsed(s).filter(r => r > TAKE_ROWS), cw = 8.5 - 2 * m;
   const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
-  const colW = [.6, .75, 2.1, cw - .6 - .75 - 2.1], heads = ['Take', 'TC', 'Clips (by camera)', 'Purpose / settings / issues'], pad = .07, lh = .17;
+  const colW = [.6, .75, 2.1, cw - .6 - .75 - 2.1], heads = ['Take #', 'TC', 'Clip # by camera', 'Purpose / settings / issues'], pad = .07, lh = .17;
   let y = 14, page = 0, shade = false;
   const header = () => {
     pdf.addPage([8.5,14], 'portrait');
@@ -4362,7 +4366,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 152'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 153'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

@@ -1034,8 +1034,20 @@ body.exporting .lockpanel{display:none}
 body.locked #sheet .box{cursor:default}
 body.locked .logfoot,body.locked .addrow,body.locked .cammore{opacity:.45}
 body.exporting .lockchip{display:none}
-#lockProj{display:inline-flex;align-items:center;gap:8px;background:var(--hl)!important;color:var(--hl-ink)!important;border:1.5px solid var(--hl-line)!important;font-weight:700}
-#lockProj svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* v167: Menu > Lock / Unlock opens two rows: this shot, the whole project */
+#lockLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.llarrow{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+#lockLine[aria-expanded="true"] .llarrow{transform:rotate(180deg)}
+.lockrows{display:grid;gap:4px;margin:0 2px 4px;padding:4px;border-radius:8px;background:var(--field)}
+.lockrows[hidden]{display:none}
+.lockrows button{display:flex!important;align-items:center;justify-content:space-between;gap:16px;padding:6px 6px 6px 10px!important}
+.lockrows .lr{display:block;min-width:0;line-height:1.25}
+.lockrows .lr b{display:block;font-weight:600;white-space:nowrap}
+.lockrows .lr small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.lockrows .lp{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:94px;min-height:36px;padding:0 11px;border-radius:7px;background:var(--hl);color:var(--hl-ink);border:1.5px solid var(--hl-line);font-weight:700;font-size:14px}
+.lockrows .lp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.lockrows button:disabled{opacity:1}
+.lockrows button:disabled .lp{display:none}
 @media print{.lockchip,.lockglow,.lockpanel{display:none}}
 /* v97: scrolling as before v95; taller log window for two-line takes */
 #takes .logbody{max-height:min(560px,62vh)}
@@ -1196,7 +1208,11 @@ body.sorting,body.sorting *{cursor:grabbing}
       <span id="menu" class="menu" role="menu" hidden>
         <button id="pdf" type="button" role="menuitem">Export…</button>
         <button id="menuSettings" type="button" role="menuitem">Project settings</button>
-        <button id="lockShot" type="button" role="menuitem">Lock this shot</button>
+        <button id="lockLine" type="button" role="menuitem" aria-expanded="false" aria-controls="lockRows"><span>Lock / Unlock</span><svg class="llarrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <span id="lockRows" class="lockrows" hidden>
+          <button id="lockShot" type="button" role="menuitem"></button>
+          <button id="lockProj" type="button" role="menuitem"></button>
+        </span>
         <hr>
         <button id="del" class="danger" type="button" role="menuitem">Delete shot</button>
       </span></span>
@@ -1246,7 +1262,7 @@ body.sorting,body.sorting *{cursor:grabbing}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 166 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 167 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1263,7 +1279,7 @@ body.sorting,body.sorting *{cursor:grabbing}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 166</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 167</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1311,12 +1327,6 @@ body.sorting,body.sorting *{cursor:grabbing}
       <button class="primary" type="submit">Save name</button>
     </form>
     <p class="libnote">Renaming also updates the Project box on this project's sheets.</p>
-  </div>
-
-  <div class="setblock">
-    <h2 class="sethead">Lock project</h2>
-    <p class="libnote">Locks every shot in this project so nothing changes by accident: no typing, photos, drawings, new shots or deleting. You can still read, search and export. Unlock any time.</p>
-    <button id="lockProj" type="button">Lock project</button>
   </div>
 
   <div class="setblock">
@@ -3982,7 +3992,7 @@ function showZoeDiffs(list, done) {
   const b = byId('zoeDiffs'); b.hidden = !list.length; if (!list.length) return;
   b.innerHTML = '<summary>' + nOf(list.length, 'box').replace('boxs', 'boxes') + (list.length === 1 ? ' differs' : ' differ') + ' from ZoeLog. ' + (done ? 'Yours were kept.' : 'Yours will be kept.') + '</summary><ul>' + list.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
 }
-byId('importZoe').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); byId('dirStatus').textContent = 'Unlock the project before importing shots into it.'; } });
+byId('importZoe').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); lockBump('Unlock the project before importing shots into it.'); } });
 byId('importZoe').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const ds = byId('dirStatus'), ask = byId('zoeAsk'); ds.textContent = ''; ask.hidden = true; zoePlan = null; showZoeDiffs([]);
@@ -4853,9 +4863,9 @@ function updateLock() {
   pn.querySelector('.lockchip')?.remove();
   if (on) pn.insertAdjacentHTML('beforeend', '<button type="button" class="lockchip" id="lockChip" aria-label="Locked. Press and hold to unlock">' + lockSvg() + '<span>' + (pl ? 'Project locked' : 'Locked') + '</span></button>');
   form.querySelectorAll('.box').forEach(b => { b.readOnly = on; });
-  const ls = byId('lockShot');
-  ls.textContent = pl ? 'Project is locked' : s?.locked ? 'Unlock this shot' : 'Lock this shot'; ls.disabled = pl;
-  const lp = byId('lockProj'); if (lp) { lp.innerHTML = lockSvg() + (pl ? 'Unlock project' : 'Lock project'); }
+  const row = (id, what, locked, note) => { byId(id).innerHTML = '<span class="lr"><b>' + what + '</b><small>' + (note || (locked ? 'Locked' : 'Not locked')) + '</small></span><span class="lp">' + (locked ? openLockSvg() + 'Unlock' : lockSvg() + 'Lock') + '</span>'; };
+  row('lockShot', 'This shot', !!s?.locked, pl ? 'Locked with the project' : ''); byId('lockShot').disabled = pl;
+  row('lockProj', 'This project', pl);
 }
 let lockDownAt = Infinity, lockEat = false; /* the touch that closed the panel, or unlocked, doesn't also count as a tap */
 let lockDoneT = 0;
@@ -4892,17 +4902,17 @@ guard('carry', projLocked);
 guard('blank', projLocked);
 guard('del', shotLocked);
 guard('delProj', projLocked, 'Unlock the project before deleting it.');
-byId('importPdf').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); byId('dirStatus').textContent = 'Unlock the project before importing shots into it.'; } }, true);
-byId('renameForm').addEventListener('submit', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); byId('dirStatus').textContent = 'Unlock the project before renaming it.'; } }, true);
+byId('importPdf').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); lockBump('Unlock the project before importing shots into it.'); } }, true);
+byId('renameForm').addEventListener('submit', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); lockBump('Unlock the project before renaming it.'); } }, true);
 byId('lockShot').onclick = () => {
   const s = shot(); if (!s || projLocked()) return; closeMenu(); if (s.locked) { lockEat = false; lockBump(); return; } /* one way to unlock: the hold */
   s.locked = !s.locked; save(); updateLock();
   status.textContent = s.locked ? 'Shot ' + (cur + 1) + ' locked. Press and hold the lock to unlock it.' : 'Shot ' + (cur + 1) + ' unlocked.';
 };
 byId('lockProj').onclick = () => {
-  const p = project(); if (!p) return; if (p.locked) { lockEat = false; lockBump(); return; }
+  const p = project(); if (!p) return; closeMenu(); if (p.locked) { lockEat = false; lockBump(); return; }
   p.locked = !p.locked; save(); updateLock();
-  byId('dirStatus').textContent = p.locked ? '“' + p.name + '” is locked. Every shot in it is read-only until you unlock it here or with the lock on a shot.' : '“' + p.name + '” unlocked.';
+  status.textContent = 'Project locked: every shot in “' + p.name + '” is read-only. Press and hold the lock to unlock it.';
 };
 function unlockNow() { /* the project's lock first, if that's what holds this shot. Nothing scrolls and no box is entered */
   const p = project(), s = shot(), at = document.elementFromPoint(innerWidth / 2, innerHeight / 2), y = at?.getBoundingClientRect().top; let title, sub = 'You can edit it now';
@@ -4934,7 +4944,7 @@ function unlockNow() { /* the project's lock first, if that's what holds this sh
 }
 /* ---------- Menu and Undo controls ---------- */
 function closeMenu() { /* closes the ☰ Menu and the search list */
-  byId('menu').hidden = byId('searchMenu').hidden = true;
+  byId('menu').hidden = byId('searchMenu').hidden = true; byId('lockRows').hidden = true; byId('lockLine').setAttribute('aria-expanded', 'false');
   byId('menuBtn').setAttribute('aria-expanded', 'false'); byId('searchBtn').setAttribute('aria-expanded', 'false');
 }
 byId('searchBtn').onclick = e => {
@@ -4949,6 +4959,7 @@ byId('menuBtn').onclick = e => {
 };
 document.addEventListener('click', e => { if ((!byId('menu').hidden || !byId('searchMenu').hidden) && !e.target.closest('.menuwrap')) closeMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+byId('lockLine').onclick = () => { const r = byId('lockRows'); r.hidden = !r.hidden; byId('lockLine').setAttribute('aria-expanded', String(!r.hidden)); };
 byId('menuSettings').onclick = () => { closeMenu(); openSettings(); };
 byId('pdf').addEventListener('click', closeMenu);
 byId('del').addEventListener('click', closeMenu);
@@ -4964,7 +4975,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 166'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 167'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

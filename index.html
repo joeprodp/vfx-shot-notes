@@ -236,6 +236,7 @@ mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;p
   .camgrid{grid-template-columns:72px repeat(var(--n,2),minmax(0,1fr))}
   .campill{padding:2px 5px;letter-spacing:.03em}
   .log .pw{display:none}
+  #takes .head .campill.hasroll{letter-spacing:0}
   .cg-l{font-size:10px;padding-right:4px}
 }
 /* Export: fixed sheet width, light palette, no controls */
@@ -941,6 +942,7 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 #takes .cell.purpose .box{overflow-wrap:break-word;width:100%;min-width:0}
 #takes .cell.purpose .phint{display:none;position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;font:italic 15px -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;white-space:nowrap;overflow:hidden;max-width:calc(100% - 26px)}
 body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:block}
+#takes .head .campill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 /* v149: next take / clip suggested in faint italic; a tap on the box takes it, otherwise it stays blank (that camera didn't roll) */
 #takes .tsugg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 4px;pointer-events:none;text-align:left;color:var(--accent);opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #takes .tsugg[hidden],body.exporting #takes .tsugg{display:none}
@@ -1162,7 +1164,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 149 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 150 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1179,7 +1181,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 149</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 150</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1679,6 +1681,22 @@ function camView(from, to) {
   else t.style.setProperty('--cols', only ? '10fr 14fr' + ' 22fr'.repeat(k) : logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
     k === 1 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 24fr 53fr' : 'minmax(48px,9fr) minmax(64px,11fr) 18fr 62fr') : k <= 2 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 17fr 17fr 43fr' : 'minmax(48px,9fr) minmax(64px,11fr) 14fr 14fr 52fr') : k === 3 ? '9fr 11fr 13fr 13fr 13fr 41fr' : '8fr 10fr' + ' 11fr'.repeat(k) + ' 38fr');
 }
+/* v150: the take log's camera pills show that camera's roll from the camera table: A → A001 (a roll typed as 001 still reads A001) */
+function takeRollLabel(s, i) {
+  const L = camLabel(s, i), r = String(s?.values?.[CAMS[i][1] + 'Camera roll'] || '').trim();
+  if (!r) return '';
+  return r.toUpperCase().startsWith(L.toUpperCase()) ? r : /^\d/.test(r) ? L + r : L + ' ' + r;
+}
+function takeHead(s, i, t = form.querySelector('#takes .head .cap[data-cam="' + i + '"] .campill')) {
+  if (!t) return; const L = camLabel(s, i), r = takeRollLabel(s, i);
+  t.innerHTML = r ? esc(r) : esc(L) + '<span class="pw"> clip</span>';
+  t.classList.toggle('hasroll', !!r); t.title = r ? L + ' cam · roll ' + r : '';
+}
+form.addEventListener('input', e => { /* follows the Camera roll box as you type */
+  const m = (e.target.name || '').match(/^(?:([A-Z]) )?Camera roll$/); if (!m) return;
+  const i = CAMS.findIndex(c => c[1] === (m[1] ? m[1] + ' ' : '')); const s = shot();
+  if (i >= 0 && s) setTimeout(() => { if (shot() === s) takeHead(s, i); }, 0);
+});
 function showCams(s) {
   const n = camCount(s);
   camView(0, document.body.classList.contains('exporting') ? Math.min(n, PDF_CAMS) : n);
@@ -1689,7 +1707,7 @@ function showCams(s) {
     form.querySelectorAll('[data-cam="' + i + '"]').forEach(el => { if (el.style.getPropertyValue('--c0') !== col) { el.style.setProperty('--c0', col); el.style.setProperty('--ct', ink); } });
     const L = camLabel(s, i), g = form.querySelector('#camgrid .cg-h[data-cam="' + i + '"] .campill'), t = form.querySelector('#takes .head .cap[data-cam="' + i + '"] .campill');
     if (g.dataset.label !== L) { g.dataset.label = L; g.innerHTML = esc(L) + '<span class="pcam"> cam</span>'; g.setAttribute('aria-label', 'Rename ' + L + ' cam'); }
-    t.innerHTML = esc(L) + '<span class="pw"> clip</span>';
+    takeHead(s, i, t);
     const roll = byId(CAMS[i][2] + 'camera-roll'); if (roll) roll.placeholder = 'e.g. ' + L + '001';
   }
   const note = byId('camNote'), over = n > PDF_CAMS;
@@ -4287,7 +4305,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 149'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 150'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

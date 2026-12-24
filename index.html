@@ -1187,7 +1187,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 153 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 154 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1204,7 +1204,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 153</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 154</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3033,12 +3033,18 @@ byId('toProjects').onclick = () => showProjects();
 function go(i) { cur = Math.max(0, Math.min(i, shots.length - 1)); render(); save(); window.scrollTo({top:0}); }
 byId('prev').onclick = () => go(cur - 1);
 byId('next').onclick = () => go(cur + 1);
+/* v154: a card swapped mid-scene (C002/003) carries into New Fill as the card in the camera now: C003 */
+function lastCard(v) {
+  const parts = String(v).split('/').map(x => x.trim()).filter(Boolean); if (parts.length < 2) return v;
+  const last = parts[parts.length - 1]; if (/[A-Za-z]/.test(last)) return last;
+  const pre = (parts[0].match(/^(.*?)\d+$/) || [, ''])[1]; return pre + last;
+}
 byId('carry').onclick = () => {
   pushUndo('New Fill');
   const s = shot(), n = emptyShot();
   for (const [k, v] of Object.entries(s.values)) {
     if (!v || isTakeKey(k)) continue; /* takes start fresh */
-    n.values[k] = v; n.carried[k] = true;
+    n.values[k] = /^(?:[A-Z] )?Camera roll$/.test(k) ? lastCard(v) : v; n.carried[k] = true;
   }
   for (const [k, f] of Object.entries(s.photos)) { if (f) { n.photos[k] = f; n.photoCarried[k] = true; } }
   n.drawData = {...(s.drawData || {})};
@@ -4366,7 +4372,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 153'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 154'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

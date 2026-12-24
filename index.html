@@ -1187,7 +1187,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 155 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 156 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1204,7 +1204,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 155</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 156</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1756,7 +1756,7 @@ function takeHead(s, i, t = form.querySelector('#takes .head .cap[data-cam="' + 
 form.addEventListener('input', e => { /* follows the Camera roll box as you type */
   const m = (e.target.name || '').match(/^(?:([A-Z]) )?Camera roll$/); if (!m) return;
   const i = CAMS.findIndex(c => c[1] === (m[1] ? m[1] + ' ' : '')); const s = shot();
-  if (i >= 0 && s) setTimeout(() => { if (shot() === s) takeHead(s, i); }, 0);
+  if (i >= 0 && s) setTimeout(() => { if (shot() === s) { takeHead(s, i); takeSuggest(s); } }, 0);
 });
 function showCams(s) {
   const n = camCount(s);
@@ -1829,6 +1829,31 @@ function nextSeq(v) {
   const all = [...v.matchAll(/\d+/g)]; if (!all.length) return '';
   const d = all[all.length - 1]; return bump(v, d.index, d[0]);
 }
+/* v156: a camera's first clip in a setup carries on from its last clip in an earlier setup of this project, since the card keeps
+   counting. On a new card (roll A003 after A002) the count starts again at 1. A setup with no roll, when the earlier one had one
+   (New Blank), gets no suggestion. */
+const cardNo = v => { const d = String(v || '').match(/\d+/g); return d ? +d[d.length - 1] : null; };
+const CLIP_CARD = /^([A-Za-z]*)(\d+)([^0-9]*C)(\d+)(.*)$/i; /* A002C014, B001_C012_1224XY: the card number is inside the clip name */
+function clipOnCard(clip, card, prevCard) {
+  const m = clip.match(CLIP_CARD), have = m ? +m[2] : cardNo(prevCard), want = cardNo(card);
+  if (want == null) return prevCard ? '' : nextSeq(clip);
+  if (have == null || have === want) return nextSeq(clip);
+  const one = d => '1'.padStart(d.length, '0');
+  if (m) return m[1] + String(want).padStart(m[2].length, '0') + m[3] + one(m[4]) + m[5];
+  const all = [...clip.matchAll(/\d+/g)]; if (!all.length) return '';
+  const d = all[all.length - 1]; return clip.slice(0, d.index) + one(d[0]) + clip.slice(d.index + d[0].length);
+}
+function firstClip(s, i) {
+  const L = camLabel(s, i), card = String(s.values?.[CAMS[i][1] + 'Camera roll'] || '').split('/')[0].trim(); let latest = null;
+  for (let k = shots.indexOf(s) - 1; k >= 0; k--) {
+    const q = shots[k], j = Array.from({length: camCount(q)}, (_, x) => x).find(x => camLabel(q, x) === L); if (j === undefined) continue;
+    const clip = takesUsed(q).map(r => String(q.values[CAMS[j][1] + 'Roll / clip ' + r] || '').trim()).filter(Boolean).pop(); if (!clip) continue;
+    const prev = lastCard(String(q.values[CAMS[j][1] + 'Camera roll'] || '').trim()), m = clip.match(CLIP_CARD);
+    latest = latest || [clip, prev];
+    if ((m ? +m[2] : cardNo(prev)) === cardNo(card)) { latest = [clip, prev]; break; } /* the last setup on this same card */
+  }
+  return latest ? clipOnCard(latest[0], card, latest[1]) : '';
+}
 function takeSuggest(s) {
   const tk = byId('takes'); if (!tk) return;
   tk.querySelectorAll('.tsugg').forEach(x => { x.hidden = true; x.textContent = ''; });
@@ -1843,12 +1868,13 @@ function takeSuggest(s) {
     tag.style.paddingLeft = (box.offsetLeft + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) + 'px';
     tag.textContent = nxt; tag.hidden = false; box.dataset.sugg = nxt;
   };
-  if (!cur) { place('Take', 1, '1'); return; } /* v155: a new setup starts by suggesting Take 1 */
+  if (!cur) place('Take', 1, '1'); /* v155: a new setup starts by suggesting Take 1 */
   const cols = ['Take', ...CAMS.slice(0, camCount(s)).map(([, kp]) => kp + 'Roll / clip')];
-  for (const col of cols) {
+  for (const [ci, col] of cols.entries()) {
     let L = 0; for (let r = cur; r >= 1; r--) if (val(col + ' ' + r)) { L = r; break; }
-    if (!L) continue;
-    const target = L >= cur ? L + 1 : cur, nxt = nextSeq(val(col + ' ' + L));
+    if (!L) { const f = ci ? firstClip(s, ci - 1) : ''; if (f) place(col, cur || 1, f); continue; }
+    const target = L >= cur ? L + 1 : cur, last = val(col + ' ' + L), roll = ci ? val(CAMS[ci - 1][1] + 'Camera roll') : '';
+    const nxt = roll.includes('/') && CLIP_CARD.test(last) ? clipOnCard(last, lastCard(roll), '') : nextSeq(last); /* card swapped mid-scene: A003C001 */
     if (!nxt || target > MAX_TAKES) continue;
     if (target > takeRowsShown) { ensureTakeRows(target); tk.querySelectorAll('.row[data-row]').forEach(r => { r.hidden = +r.dataset.row >= target; }); takeRowsShown = target; }
     place(col, target, nxt);
@@ -4375,7 +4401,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 155'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 156'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

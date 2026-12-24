@@ -1159,7 +1159,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 147 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 148 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1176,7 +1176,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 147</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 148</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1994,7 +1994,8 @@ async function exportSheet(indices, filename, out) { /* out: collect the file th
       const notes = xlNotes(s), notesLines = xlLines(notes, XL_COLS[4][1]);
       const photoKey = [...PHOTO_NAMES, ...extraKeys(s), ...drawKeys(s)].find(k => s.photos[k]);
       const thumb = photoKey ? await thumbJpeg(s.photos[photoKey]) : null;
-      const picPx = 168, picH = thumb ? Math.round(picPx * thumb.h / thumb.w) : 0;
+      const picPx = 156, /* the Set Ref column is 168 px wide in Excel: 6 px clear on each side */
+         picH = thumb ? Math.round(picPx * thumb.h / thumb.w) : 0;
       const need = Math.max(notesLines * 13 + 10, thumb ? picH * .75 + 12 : 0, 30); /* points for the whole shot */
       const each = Math.max(30, Math.ceil(need / cams.length)), t = new Date(s.created);
       const time = (t.getHours() * 60 + t.getMinutes()) / 1440;
@@ -2022,7 +2023,7 @@ async function exportSheet(indices, filename, out) { /* out: collect the file th
       '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>' + (pics.length ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
     const EMU = 9525;
     const drawing = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-      pics.map((p, j) => '<xdr:oneCellAnchor><xdr:from><xdr:col>3</xdr:col><xdr:colOff>' + 4 * EMU + '</xdr:colOff><xdr:row>' + (p.row - 1) + '</xdr:row><xdr:rowOff>' + 4 * EMU + '</xdr:rowOff></xdr:from>' +
+      pics.map((p, j) => '<xdr:oneCellAnchor><xdr:from><xdr:col>3</xdr:col><xdr:colOff>' + 6 * EMU + '</xdr:colOff><xdr:row>' + (p.row - 1) + '</xdr:row><xdr:rowOff>' + 4 * EMU + '</xdr:rowOff></xdr:from>' +
         '<xdr:ext cx="' + p.px * EMU + '" cy="' + p.pxH * EMU + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (j + 2) + '" name="Set ref ' + (j + 1) + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
         '<xdr:blipFill><a:blip r:embed="rId' + (j + 1) + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + p.px * EMU + '" cy="' + p.pxH * EMU + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>').join('') + '</xdr:wsDr>';
     const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
@@ -4237,7 +4238,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 147'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 148'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

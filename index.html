@@ -941,6 +941,9 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 #takes .cell.purpose .box{overflow-wrap:break-word;width:100%;min-width:0}
 #takes .cell.purpose .phint{display:none;position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;font:italic 15px -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;white-space:nowrap;overflow:hidden;max-width:calc(100% - 26px)}
 body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:block}
+/* v149: next take / clip suggested in faint italic; a tap on the box takes it, otherwise it stays blank (that camera didn't roll) */
+#takes .tsugg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 4px;pointer-events:none;text-align:left;color:var(--accent);opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#takes .tsugg[hidden],body.exporting #takes .tsugg{display:none}
 /* v93: lock */
 .lockchip{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:10px;min-height:28px;padding:2px 10px 2px 8px;border-radius:999px;border:1.5px solid var(--hl-line);background:var(--hl);color:var(--hl-ink);font:700 12px var(--sans);letter-spacing:.02em;position:relative;top:-2px}
 .lockchip svg,.plock svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1159,7 +1162,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 148 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 149 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1176,7 +1179,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 148</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 149</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1736,6 +1739,51 @@ function ensureTakeRows(n) {
   boxes = [...form.querySelectorAll('.box')];
   boxes.forEach(b => { if (b.hasAttribute('inputmode') && b.dataset.num === undefined) { b.dataset.num = ''; b.inputMode = 'decimal'; } });
 }
+/* v149: next take and clip numbers. In each column (Take, and each camera's clips) the box after its last entry shows the next
+   number in faint italic. A tap on that box fills it; Tab/Next or leaving it alone keeps it blank. Clip numbers step the digits
+   after a C (A001C003 -> A001C004), else the last run of digits, keeping zero padding. */
+function nextSeq(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  const bump = (str, i, d) => str.slice(0, i) + String(+d + 1).padStart(d.length, '0') + str.slice(i + d.length);
+  let m, last = null; const re = /C(\d+)/gi; while ((m = re.exec(v))) last = m;
+  if (last) return bump(v, last.index + 1, last[1]);
+  const all = [...v.matchAll(/\d+/g)]; if (!all.length) return '';
+  const d = all[all.length - 1]; return bump(v, d.index, d[0]);
+}
+function takeSuggest(s) {
+  const tk = byId('takes'); if (!tk) return;
+  tk.querySelectorAll('.tsugg').forEach(x => { x.hidden = true; x.textContent = ''; });
+  tk.querySelectorAll('[data-sugg]').forEach(b => b.removeAttribute('data-sugg'));
+  if (!s || s.locked || (typeof projLocked === 'function' && projLocked())) return;
+  const val = k => String(s.values?.[k] || '').trim(), used = takesUsed(s), cur = used.length ? used[used.length - 1] : 0;
+  if (!cur) return;
+  const cols = ['Take', ...CAMS.slice(0, camCount(s)).map(([, kp]) => kp + 'Roll / clip')];
+  for (const col of cols) {
+    let L = 0; for (let r = cur; r >= 1; r--) if (val(col + ' ' + r)) { L = r; break; }
+    if (!L) continue;
+    const target = L >= cur ? L + 1 : cur, nxt = nextSeq(val(col + ' ' + L));
+    if (!nxt || target > MAX_TAKES) continue;
+    if (target > takeRowsShown) { ensureTakeRows(target); tk.querySelectorAll('.row[data-row]').forEach(r => { r.hidden = +r.dataset.row >= target; }); takeRowsShown = target; }
+    const box = form.querySelector('[name="' + col + ' ' + target + '"]'); if (!box || box.value || box.readOnly) continue;
+    const cell = box.parentElement; let tag = cell.querySelector('.tsugg');
+    if (!tag) { tag = document.createElement('span'); tag.className = 'tsugg'; tag.setAttribute('aria-hidden', 'true'); cell.appendChild(tag); if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative'; }
+    const cs = getComputedStyle(box); tag.style.font = 'italic ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; /* lines up with what you'd type */
+    tag.style.paddingLeft = (box.offsetLeft + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)) + 'px';
+    tag.textContent = nxt; tag.hidden = false; box.dataset.sugg = nxt;
+  }
+}
+{ /* only a real tap on the box takes the suggestion */
+  let tapAt = 0, tapEl = null;
+  form.addEventListener('pointerdown', e => { const b = e.target.closest?.('#takes .cell')?.querySelector('[data-sugg]'); tapEl = b || null; tapAt = Date.now(); }, true);
+  form.addEventListener('focusin', e => {
+    const b = e.target; if (!b.dataset?.sugg || b.value || tapEl !== b || Date.now() - tapAt > 800) return;
+    b.value = b.dataset.sugg; b.removeAttribute('data-sugg'); const tag = b.parentElement.querySelector('.tsugg'); if (tag) tag.hidden = true;
+    b.dispatchEvent(new Event('input', {bubbles: true}));
+    const sel = () => { try { b.setSelectionRange(0, b.value.length); } catch {} }; sel(); setTimeout(sel, 0); setTimeout(sel, 80); /* typing replaces it */
+    b.classList.remove('cellflash'); void b.offsetWidth; b.classList.add('cellflash'); setTimeout(() => b.classList.remove('cellflash'), 700);
+  });
+  form.addEventListener('input', e => { if (e.target.dataset?.sugg !== undefined && e.target.value) { const t = e.target.parentElement.querySelector('.tsugg'); if (t) t.hidden = true; } });
+}
 function showTakes(s, n = takeRowCount(s)) {
   const exp = document.body.classList.contains('exporting'), used = takesUsed(s), last = used.length ? used[used.length - 1] : 0;
   n = Math.max(n, TAKE_ROWS); ensureTakeRows(n); takeRowsShown = n;
@@ -1744,6 +1792,7 @@ function showTakes(s, n = takeRowCount(s)) {
   byId('addTake').hidden = n >= MAX_TAKES;
   const note = byId('takeNote'); note.hidden = !(exp && last > TAKE_ROWS);
   if (!note.hidden) note.innerHTML = '<b>Takes ' + (TAKE_ROWS + 1) + '–' + last + '</b> continue in the take log at the end of this shot’s pages.';
+  if (!exp) takeSuggest(s); else takeSuggest(null);
 }
 /* Keep the Take column in view while the log slides sideways */
 { /* pinned Take / TC / notes follow the sideways scroll; clamped so a bounce can't drag them */
@@ -4238,7 +4287,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 148'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 149'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

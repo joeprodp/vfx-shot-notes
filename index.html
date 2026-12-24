@@ -949,9 +949,6 @@ body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:
 .zoesteps{margin:0 0 12px;padding-left:22px;font:14px/1.5 var(--sans)}
 .zoesteps li{margin-bottom:4px}
 #zoeSteps{margin-bottom:14px}
-.zoetypes{list-style:none;margin:0 0 12px;padding:0;font:13px/1.45 var(--sans)}
-.zoetypes li{display:grid;grid-template-columns:74px 1fr;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
-.zoetypes span{color:var(--muted)}
 #zoeAsk .zoewarn{padding:9px 10px;border-radius:5px;background:var(--sheet);border-left:4px solid #d0312d}
 .zoeask p{margin:0 0 10px;font:14px/1.45 var(--sans)}
 .zoediffs{margin-top:10px;font:13px/1.45 var(--sans)}
@@ -1034,6 +1031,19 @@ body.exporting .lockpanel{display:none}
 body.locked #sheet .box{cursor:default}
 body.locked .logfoot,body.locked .addrow,body.locked .cammore{opacity:.45}
 body.exporting .lockchip{display:none}
+#impOpen{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:460px;min-height:44px}
+#impOpen[aria-expanded="true"] .llarrow{transform:rotate(180deg)}
+.imptypes{display:grid;gap:8px;max-width:460px;margin-top:10px}
+.imptypes[hidden]{display:none}
+.impq{margin:4px 0 0;font:700 15px var(--sans)}
+.improw{display:flex!important;justify-content:space-between;gap:12px;padding:10px 12px!important;min-height:56px}
+.improw:hover{background:var(--field)}
+.improw b{font-weight:700;font-size:15px}
+.improw em{font:700 11px var(--sans);padding:2px 7px;margin-left:5px;border-radius:999px;background:var(--hl);color:var(--hl-ink)}
+.improw small{display:block;margin-top:2px;font:500 13px/1.35 var(--sans);color:var(--muted)}
+.improw svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.imphow summary{font:600 14px var(--sans);cursor:pointer;padding:8px 0}
+#impStatus:empty{display:none}
 /* v167: Menu > Lock / Unlock opens two rows: this shot, the whole project */
 #lockLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .llarrow{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
@@ -1262,7 +1272,7 @@ body.sorting,body.sorting *{cursor:grabbing}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 168 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 169 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1279,7 +1289,7 @@ body.sorting,body.sorting *{cursor:grabbing}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 168</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 169</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1330,30 +1340,28 @@ body.sorting,body.sorting *{cursor:grabbing}
   </div>
 
   <div class="setblock">
-    <h2 class="sethead">Import shots from a PDF</h2>
-    <p class="libnote">Add shots from a PDF saved by VFX Shot Notes, for example one a colleague sent you. They go to the end of this project.</p>
-    <span class="restore">Import PDF<input type="file" id="importPdf" accept="application/pdf,.pdf" aria-label="Import shots from a VFX Shot Notes PDF"></span>
-  </div>
-
-  <div class="setblock">
-    <h2 class="sethead">Import from ZoeLog</h2>
-    <p class="libnote">Bring in a camera assistant’s ZoeLog notes. A, B and C cam entries for the same scene and day become one shot. Shots you already have keep what you typed; only empty boxes are filled.</p>
-    <p class="libnote zoebest"><b>Ask for JSON.</b> It’s the most complete file, and it’s easy to miss in ZoeLog. The AC doesn’t need to know what it is, just where to tap:</p>
-    <ol class="zoesteps">
-      <li>In ZoeLog, open the <b>Camera</b> or <b>Entry</b> list and tap the <b>Share</b> icon.</li>
-      <li>The <b>Share Reports</b> screen opens. At the top, choose <b>All</b>, or just the day you need.</li>
-      <li>PDF is already on. Look further down for <b>JSON</b> and turn it on.</li>
-      <li>Tap <b>Send</b> and email, text or AirDrop the file ending in <b>.json</b>.</li>
-    </ol>
-    <button id="zoeSteps" type="button">Send these steps to the AC</button> <span id="zoeSent" class="libnote" role="status"></span>
-    <p class="libnote zoebest"><b>What each file type brings in</b></p>
-    <ul class="zoetypes">
-      <li><b>JSON</b><span>Best. Every setting, take, clip number and time.</span></li>
-      <li><b>CSV</b><span>Good, but crew names are missing and ZoeLog garbles some apostrophes and quotes. The app repairs most of them.</span></li>
-      <li><b>PDF</b><span>Last resort. It has no clip numbers and no take times, so those boxes stay empty.</span></li>
-      <li><b>Text / RTF</b><span>Can’t be imported: no shoot date and no clip numbers.</span></li>
-    </ul>
-    <span class="restore">Import ZoeLog<input type="file" id="importZoe" accept=".json,.csv,.pdf,application/json,text/csv,application/pdf" aria-label="Import a ZoeLog JSON, CSV or PDF file"></span>
+    <h2 class="sethead">Import</h2>
+    <p class="libnote">Bring notes from a file into this project. New shots are added; shots you already have keep what you typed.</p>
+    <button id="impOpen" type="button" aria-expanded="false" aria-controls="impTypes"><span>Import from previous notes</span><svg class="llarrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="impTypes" class="imptypes" hidden>
+      <p class="impq">What are you importing?</p>
+      <span class="restore improw"><span><b>VFX Shot Notes PDF</b><small>Saved from this app, by you or a colleague. Everything comes in, photos too.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="importPdf" accept="application/pdf,.pdf" aria-label="Import a PDF saved from VFX Shot Notes"></span>
+      <span class="restore improw"><span><b>ZoeLog JSON</b> <em>Best</em><small>Every setting, take, clip number and time.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="importZoe" accept=".json,application/json" aria-label="Import a ZoeLog JSON file"></span>
+      <span class="restore improw"><span><b>ZoeLog CSV</b><small>Good, but crew names are missing and ZoeLog garbles some apostrophes and quotes. Most are repaired.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="importZoeCsv" accept=".csv,text/csv" aria-label="Import a ZoeLog CSV file"></span>
+      <span class="restore improw"><span><b>ZoeLog PDF</b><small>Last resort. It has no clip numbers and no take times, so those boxes stay empty.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="importZoePdf" accept="application/pdf,.pdf" aria-label="Import a ZoeLog PDF file"></span>
+      <p class="libnote">ZoeLog’s Text / RTF file can’t be imported: it has no shoot date and no clip numbers.</p>
+      <details class="imphow"><summary>How the AC gets you the ZoeLog JSON</summary>
+        <p class="libnote">It’s easy to miss in ZoeLog. The AC doesn’t need to know what it is, just where to tap:</p>
+        <ol class="zoesteps">
+          <li>In ZoeLog, open the <b>Camera</b> or <b>Entry</b> list and tap the <b>Share</b> icon.</li>
+          <li>The <b>Share Reports</b> screen opens. At the top, choose <b>All</b>, or just the day you need.</li>
+          <li>PDF is already on. Look further down for <b>JSON</b> and turn it on.</li>
+          <li>Tap <b>Send</b> and email, text or AirDrop the file ending in <b>.json</b>.</li>
+        </ol>
+        <button id="zoeSteps" type="button">Send these steps to the AC</button> <span id="zoeSent" class="libnote" role="status"></span>
+      </details>
+    </div>
+    <p id="impStatus" class="libnote" role="status"></p>
     <div id="zoeAsk" class="zoeask" hidden><p id="zoeMsg"></p><p id="zoeWarn" class="zoewarn" hidden></p><button id="zoeYes" class="primary" type="button">Import</button> <button id="zoeNo" type="button">Cancel</button></div>
     <details id="zoeDiffs" class="zoediffs" hidden></details>
   </div>
@@ -3684,13 +3692,12 @@ async function cropTo(blob, rect) {
     return await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
   } finally { URL.revokeObjectURL(u); }
 }
-byId('importPdf').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const ds = byId('dirStatus'); ds.textContent = 'Reading the PDF…';
+async function importAppPdf(f) {
+  const ds = byId('impStatus'); ds.textContent = 'Reading the PDF…';
   try {
     const got = readPdf(await f.arrayBuffer());
     if (got?.data?.app === 'vfx-shot-notes') pushUndo('importing “' + f.name + '”');
-    if (!got || got.data?.app !== 'vfx-shot-notes' || !Array.isArray(got.data.shots)) { ds.textContent = 'This PDF doesn’t carry VFX Shot Notes data. Only PDFs saved from this app (after Nov 12, 2026) can be imported here. For a ZoeLog PDF, use Import ZoeLog below.'; return; }
+    if (!got || got.data?.app !== 'vfx-shot-notes' || !Array.isArray(got.data.shots)) return importZoeFile(f); /* a ZoeLog PDF, perhaps */
     const blank = projBlank(curProject); lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
     const known = new Set(lib.shots.map(s => s.id)); let added = 0, skipped = 0;
     const sheetImg = {}, extraImg = {};
@@ -3705,9 +3712,9 @@ byId('importPdf').addEventListener('change', async e => {
     }
     touchProject(); if (blank && added && project()) project().imported = Date.now(); refreshShots(); save(); renderDir();
     { const n = shots.filter(hasContent).length; byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots'); }
-    ds.textContent = 'Imported ' + added + (added === 1 ? ' shot' : ' shots') + ' from “' + f.name + '”' + (skipped ? ' (' + skipped + ' already here, skipped)' : '') + '. They’re at the end of this project.';
+    ds.textContent = !added ? 'Nothing new in “' + f.name + '”: ' + (skipped === 1 ? 'its shot is' : 'all ' + skipped + ' shots are') + ' already in this app.' : 'Imported ' + added + (added === 1 ? ' shot' : ' shots') + ' from “' + f.name + '”' + (skipped ? ' (' + skipped + ' already here, skipped)' : '') + '. They’re at the end of this project.';
   } catch { ds.textContent = 'Could not read that PDF.'; }
-});
+}
 
 /* ---------- v159: import a ZoeLog camera log (JSON, or its CSV) ----------
    Entries with the same scene and shooting date become one shot, a column per camera. A shot that's already in the project
@@ -3992,19 +3999,30 @@ function showZoeDiffs(list, done) {
   const b = byId('zoeDiffs'); b.hidden = !list.length; if (!list.length) return;
   b.innerHTML = '<summary>' + nOf(list.length, 'box').replace('boxs', 'boxes') + (list.length === 1 ? ' differs' : ' differ') + ' from ZoeLog. ' + (done ? 'Yours were kept.' : 'Yours will be kept.') + '</summary><ul>' + list.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
 }
-byId('importZoe').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); lockBump('Unlock the project before importing shots into it.'); } });
-byId('importZoe').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const ds = byId('dirStatus'), ask = byId('zoeAsk'); ds.textContent = ''; ask.hidden = true; zoePlan = null; showZoeDiffs([]);
+/* v169: one import button. Pick the kind of file, then the file; a file picked under the wrong kind still lands in the right reader */
+function impOpen(open) { byId('impTypes').hidden = !open; byId('impOpen').setAttribute('aria-expanded', String(open)); }
+byId('impOpen').onclick = () => { if (projLocked()) { lockBump('Unlock the project before importing shots into it.'); return; } impOpen(byId('impTypes').hidden); };
+for (const [id, read] of [['importPdf', f => importAppPdf(f)], ['importZoe', f => importZoeFile(f)], ['importZoeCsv', f => importZoeFile(f)], ['importZoePdf', f => importZoeFile(f)]]) {
+  byId(id).addEventListener('click', e => { if (projLocked()) { e.preventDefault(); lockBump('Unlock the project before importing shots into it.'); } });
+  byId(id).addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    byId('impStatus').textContent = ''; byId('zoeAsk').hidden = true; zoePlan = null; showZoeDiffs([]); impOpen(false); await read(f);
+    if (byId('zoeAsk').hidden) byId('impStatus').scrollIntoView({block:'nearest'});
+  });
+}
+async function importZoeFile(f) {
+  const ds = byId('impStatus'), ask = byId('zoeAsk'); ds.textContent = ''; ask.hidden = true; zoePlan = null; showZoeDiffs([]);
   try {
     const buf = await f.arrayBuffer(), magic = String.fromCharCode(...new Uint8Array(buf, 0, Math.min(8, buf.byteLength)));
-    if (magic.startsWith('{\\rtf')) { ds.textContent = 'RTF files can’t be imported: they have no shoot date and no clip numbers. Ask for the JSON file; the steps are above.'; return; }
+    if (magic.startsWith('{\\rtf')) { ds.textContent = 'RTF files can’t be imported: they have no shoot date and no clip numbers. Ask for the ZoeLog JSON file.'; return; }
     let data, kind;
     if (magic.startsWith('%PDF')) {
+      if (readPdf(buf)?.data?.app === 'vfx-shot-notes') return importAppPdf(f);
       kind = 'PDF'; ds.textContent = 'Reading the PDF…'; data = zoeFromPdf(await pdfPages(buf)); ds.textContent = '';
-      if (!data.reports.some(r => r.entries.length)) { ds.textContent = 'That doesn’t look like a ZoeLog camera report. If it was saved from this app, use Import PDF above. For ZoeLog, ask for the JSON file.'; return; }
-    } else { const text = new TextDecoder().decode(buf); data = readZoe(text); kind = /^\s*\{/.test(text) ? 'JSON' : 'CSV'; }
-    if (!data || !data.reports.some(r => r.entries.length)) { ds.textContent = 'That isn’t a ZoeLog JSON, CSV or PDF file. Ask for the JSON file; the steps are above.'; return; }
+      if (!data.reports.some(r => r.entries.length)) { ds.textContent = 'That PDF isn’t from VFX Shot Notes (saved after Nov 12, 2026) or a ZoeLog camera report, so it can’t be imported.'; return; }
+    } else { const text = new TextDecoder().decode(buf); if (/^\s*\{/.test(text) && /"app"\s*:\s*"vfx-shot-notes"/.test(text)) { ds.textContent = 'That’s a VFX Shot Notes backup. Go to Projects and use Restore from backup.'; return; }
+      data = readZoe(text); kind = /^\s*\{/.test(text) ? 'JSON' : 'CSV'; }
+    if (!data || !data.reports.some(r => r.entries.length)) { ds.textContent = 'That file can’t be imported. It isn’t a VFX Shot Notes PDF or a ZoeLog JSON, CSV or PDF file.'; return; }
     const warn = {PDF:'<b>PDF: some information is missing.</b> ZoeLog’s PDFs have no clip numbers and no take times, so those boxes stay empty. Check a few shots against the PDF. If you can get the JSON file, use that instead, or import it later: it fills in the gaps.',
       CSV:'<b>CSV: read the descriptions over.</b> ZoeLog garbles some apostrophes and quotes in this format. Most are repaired, but a few words may still look odd. Crew names are missing. JSON has none of these problems.'}[kind];
     byId('zoeWarn').hidden = !warn; byId('zoeWarn').innerHTML = warn || '';
@@ -4014,8 +4032,8 @@ byId('importZoe').addEventListener('change', async e => {
       (p.fresh.length ? nOf(p.fresh.length, 'new shot') + ' to add. ' : '') + (p.merged.length ? nOf(p.merged.length, 'shot') + ' already in this project: only empty boxes get filled, and notes are added after yours. ' : '') + (p.locked ? nOf(p.locked, 'locked shot') + ' left alone. ' : '') +
       'They go into “' + esc(project()?.name || '') + '”.';
     showZoeDiffs(p.differs); ask.hidden = false; ask.scrollIntoView({block:'nearest'});
-  } catch (err) { console.error('ZoeLog import failed', err); ds.textContent = err.offline ? 'The PDF reader isn’t on this device yet. Connect to the internet and try again, or use the JSON file.' : 'Could not read that file. Ask for the JSON file; the steps are above.'; }
-});
+  } catch (err) { console.error('ZoeLog import failed', err); ds.textContent = err.offline ? 'The PDF reader isn’t on this device yet. Connect to the internet and try again, or use the JSON file.' : 'Could not read that file. If it’s from ZoeLog, ask for the JSON file.'; }
+}
 const ZOE_STEPS = 'Could you send me your ZoeLog notes as a JSON file? It goes straight into my VFX notes, with your clip numbers and take times.\n\n' +
   '1. In ZoeLog, open the Camera or Entry list and tap the Share icon.\n2. On the Share Reports screen, choose All at the top, or just the day we need.\n3. PDF is already on. Look further down for JSON and turn it on.\n4. Tap Send, and email, text or AirDrop me the file ending in .json.\n\nThank you!';
 byId('zoeSteps').onclick = async () => {
@@ -4023,7 +4041,7 @@ byId('zoeSteps').onclick = async () => {
   if (navigator.share) { try { await navigator.share({text:ZOE_STEPS}); say(''); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(ZOE_STEPS); say('Copied. Paste it into a message.'); } catch { say('Couldn’t open the share menu here. The steps are above.'); }
 };
-byId('zoeNo').onclick = () => { zoePlan = null; byId('zoeAsk').hidden = true; showZoeDiffs([]); byId('dirStatus').textContent = 'Nothing was imported.'; };
+byId('zoeNo').onclick = () => { zoePlan = null; byId('zoeAsk').hidden = true; showZoeDiffs([]); byId('impStatus').textContent = 'Nothing was imported.'; };
 byId('zoeYes').onclick = () => {
   const p = zoePlan; zoePlan = null; byId('zoeAsk').hidden = true; if (!p || p.project !== curProject || projLocked()) return;
   pushUndo('importing “' + p.name + '”');
@@ -4032,7 +4050,7 @@ byId('zoeYes').onclick = () => {
   for (const z of p.fresh) { z.projectId = curProject; lib.shots.push(z); }
   touchProject(); if (blank && p.fresh.length && project()) project().imported = Date.now(); refreshShots(); cur = Math.max(0, p.fresh.length ? shots.indexOf(p.fresh[0]) : Math.min(cur, shots.length - 1)); save(); render(); renderDir();
   const n = shots.filter(hasContent).length, filled = p.merged.reduce((a, m) => a + m.filled, 0); byId('setCount').textContent = nOf(n, 'shot');
-  byId('dirStatus').textContent = 'Imported from ZoeLog: ' + [p.fresh.length && nOf(p.fresh.length, 'new shot'), p.merged.length && nOf(filled, 'detail') + ' added to ' + nOf(p.merged.length, 'shot') + ' you already had'].filter(Boolean).join(', ') + '. Undo takes it all back.';
+  byId('impStatus').textContent = 'Imported from ZoeLog: ' + [p.fresh.length && nOf(p.fresh.length, 'new shot'), p.merged.length && nOf(filled, 'detail') + ' added to ' + nOf(p.merged.length, 'shot') + ' you already had'].filter(Boolean).join(', ') + '. Undo takes it all back.';
   showZoeDiffs(p.differs, true);
 };
 
@@ -4394,7 +4412,7 @@ function openSettings() {
   const n = shots.filter(hasContent).length;
   byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots');
   byId('renameInput').value = project()?.name || '';
-  byId('dirStatus').textContent = ''; hideDelProj();
+  byId('dirStatus').textContent = byId('impStatus').textContent = ''; hideDelProj(); impOpen(false);
 }
 byId('settingsBtn').onclick = openSettings;
 byId('backSettings').onclick = () => openDir();
@@ -4458,7 +4476,7 @@ byId('restoreFile').addEventListener('change', async e => {
   const ls = byId('libStatus');
   try {
     const d = JSON.parse(await f.text());
-    if (Array.isArray(d.reports)) { incoming = null; byId('restoreAsk').hidden = true; ls.textContent = 'That’s a ZoeLog file. Open a project, then Menu › Project settings › Import from ZoeLog.'; return; }
+    if (Array.isArray(d.reports)) { incoming = null; byId('restoreAsk').hidden = true; ls.textContent = 'That’s a ZoeLog file. Open a project, then Menu › Project settings › Import from previous notes.'; return; }
     if (d.app !== 'vfx-shot-notes' || !Array.isArray(d.shots)) throw new Error('not a backup');
     const assetBlobs = {};
     const toBlob = v => (typeof v === 'string' && v.startsWith('asset:'))
@@ -4906,7 +4924,6 @@ guard('carry', projLocked);
 guard('blank', projLocked);
 guard('del', shotLocked);
 guard('delProj', projLocked, 'Unlock the project before deleting it.');
-byId('importPdf').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); lockBump('Unlock the project before importing shots into it.'); } }, true);
 byId('renameForm').addEventListener('submit', e => { if (projLocked()) { e.preventDefault(); e.stopImmediatePropagation(); lockBump('Unlock the project before renaming it.'); } }, true);
 byId('lockShot').onclick = () => {
   const s = shot(); if (!s || projLocked()) return; closeMenu(); if (s.locked) { lockEat = false; lockBump(); return; } /* one way to unlock: the hold */
@@ -4979,7 +4996,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 168'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 169'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

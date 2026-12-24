@@ -960,6 +960,11 @@ body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:
 /* v149: next take / clip suggested in faint italic; a tap on the box takes it, otherwise it stays blank (that camera didn't roll) */
 #takes .tsugg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 4px;pointer-events:none;text-align:left;color:var(--accent);opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #takes .tsugg[hidden],body.exporting #takes .tsugg{display:none}
+/* v152: a small grey "Clip" in each empty clip box, so clip numbers aren't mixed up with take numbers */
+#takes .cell[data-cam]{position:relative}
+#takes .cell .chint{display:none;position:absolute;left:8px;top:50%;transform:translateY(-50%);pointer-events:none;font:500 11px var(--sans);letter-spacing:.02em;color:var(--muted);opacity:.65}
+body:not(.exporting) #takes .cell .box:placeholder-shown~.chint{display:block}
+#takes .cell:has(.tsugg:not([hidden])) .chint,#takes .cell .box:focus~.chint{display:none!important}
 /* v93: lock */
 .lockchip{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:10px;min-height:28px;padding:2px 10px 2px 8px;border-radius:999px;border:1.5px solid var(--hl-line);background:var(--hl);color:var(--hl-ink);font:700 12px var(--sans);letter-spacing:.02em;position:relative;top:-2px}
 .lockchip svg,.plock svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1178,7 +1183,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 151 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 152 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1195,7 +1200,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 151</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 152</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1374,7 +1379,7 @@ const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the 
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
     [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', '', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','',' purpose']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
-      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') ? ' placeholder=" "' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea>' + (name.startsWith('Purpose') ? '<span class="phint" aria-hidden="true">Purpose / settings / issues</span>' : '') + '</label>';
+      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') || name.endsWith('Roll / clip') ? ' placeholder=" "' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea>' + (name.startsWith('Purpose') ? '<span class="phint" aria-hidden="true">Purpose / settings / issues</span>' : name.endsWith('Roll / clip') ? '<span class="chint" aria-hidden="true">Clip</span>' : '') + '</label>';
     }).join('') + '</div>';
 byId('takes').innerHTML =
   '<div class="row head"><span class="cap">Take</span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap purpcap">Purpose / settings / issues</span></div>' +
@@ -4357,7 +4362,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 151'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 152'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

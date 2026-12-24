@@ -1018,7 +1018,7 @@ body:not(.exporting) #takes .cell .box:placeholder-shown~.chint{display:block}
 .lpring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke-width:7;stroke-linecap:butt!important}
 .lpring circle{stroke:#fff;opacity:.6}
 .lpring .lpfill{stroke:currentColor;opacity:1;stroke-dasharray:0 200;transition:stroke-dasharray .2s}
-.lockpanel.holding .lpfill{stroke-dasharray:100 200;transition:stroke-dasharray 3s linear!important} /* the clock runs even with Reduce Motion on */
+.lockpanel.holding .lpfill{stroke-dasharray:100 200;transition:stroke-dasharray 2s linear!important} /* the clock runs even with Reduce Motion on */
 .lptext b{display:block;font:700 21px/1.25 var(--sans)}
 .lptext span{display:block}
 .lptext strong{font-size:22px;font-weight:800;margin-left:4px;font-variant-numeric:tabular-nums}
@@ -1026,8 +1026,8 @@ body:not(.exporting) #takes .cell .box:placeholder-shown~.chint{display:block}
 /* v165: unlocked, said clearly, then it fades by itself */
 .lockpanel:is(:hover,:active,:focus,:focus-visible){background:var(--hl)!important;border-color:var(--hl-line)!important;color:var(--hl-ink)!important;outline:none}
 .lockpanel.done,.lockpanel.done:is(:hover,:active,:focus,:focus-visible){background:#1b7a4b!important;border-color:#8fe0b5!important;color:#fff!important;transition:background-color .2s,border-color .2s,opacity .35s}
-.lockpanel.done .lpfill{stroke-dasharray:100 200;transition:none}
-.lockpanel.done .lpicon svg:not(.lpring){animation:lpopen .4s ease-out}
+.lockpanel:is(.done,.set) .lpfill{stroke-dasharray:102 200;transition:none}
+.lockpanel:is(.done,.set) .lpicon svg:not(.lpring){animation:lpopen .4s ease-out}
 @keyframes lpopen{0%{transform:scale(.8)}55%{transform:scale(1.25)}100%{transform:none}}
 .lockpanel.bye{opacity:0;transition:opacity .35s}
 body.exporting .lockpanel{display:none}
@@ -1262,7 +1262,7 @@ body.sorting,body.sorting *{cursor:grabbing}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 167 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 168 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1279,7 +1279,7 @@ body.sorting,body.sorting *{cursor:grabbing}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 167</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 168</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -4869,7 +4869,7 @@ function updateLock() {
 }
 let lockDownAt = Infinity, lockEat = false; /* the touch that closed the panel, or unlocked, doesn't also count as a tap */
 let lockDoneT = 0;
-function closeLockPanel() { const p = byId('lockPanel'); clearTimeout(lockDoneT); p.hidden = true; p.classList.remove('holding', 'done', 'bye'); p.style.minWidth = ''; }
+function closeLockPanel() { const p = byId('lockPanel'); clearTimeout(lockDoneT); p.hidden = true; p.classList.remove('holding', 'done', 'set', 'bye'); p.style.minWidth = ''; }
 const openLockSvg = () => lockSvg().replace('a4 4 0 0 1 8 0v3', 'a4 4 0 0 1 7.6-1.7');
 function fillLockPanel(icon, title, sub) {
   const p = byId('lockPanel'), ic = p.querySelector('.lpicon'); ic.querySelector('svg:not(.lpring)')?.remove(); ic.insertAdjacentHTML('beforeend', icon);
@@ -4877,14 +4877,18 @@ function fillLockPanel(icon, title, sub) {
 }
 const fadeLockPanel = ms => { clearTimeout(lockDoneT); lockDoneT = setTimeout(() => { byId('lockPanel').classList.add('bye'); lockDoneT = setTimeout(closeLockPanel, 380); }, ms); };
 function openLockPanel() { closeLockPanel(); fadeLockPanel(3000); status.classList.remove('show'); fillLockPanel(lockSvg(), projLocked() ? 'Project is locked' : 'Note is locked', 'Press and hold to unlock'); }
+function flashLock() { const g = byId('lockGlow'); g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); const c = byId('lockChip'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); } }
+function sayLocked(title, sub) { /* v168: locking flashes too, and says so for about 2 seconds */
+  closeLockPanel(); status.classList.remove('show'); flashLock(); fillLockPanel(lockSvg(), title, sub); byId('lockPanel').classList.add('set');
+  fadeLockPanel(2200); try { navigator.vibrate?.(20); } catch {}
+}
 function sayUnlocked(title, sub) { /* stays put for about 2 seconds, or until you touch elsewhere */
   closeLockPanel(); status.classList.remove('show'); fillLockPanel(openLockSvg(), title, sub); const p = byId('lockPanel'); p.classList.add('done');
   fadeLockPanel(2200);
 }
 function lockBump(why) {
   if (lockEat) return;
-  const g = byId('lockGlow'); g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump');
-  const c = byId('lockChip'); if (c) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+  flashLock();
   if (why && !document.body.classList.contains('view-sheet')) byId('dirStatus').textContent = why;
   openLockPanel();
 }
@@ -4907,12 +4911,12 @@ byId('renameForm').addEventListener('submit', e => { if (projLocked()) { e.preve
 byId('lockShot').onclick = () => {
   const s = shot(); if (!s || projLocked()) return; closeMenu(); if (s.locked) { lockEat = false; lockBump(); return; } /* one way to unlock: the hold */
   s.locked = !s.locked; save(); updateLock();
-  status.textContent = s.locked ? 'Shot ' + (cur + 1) + ' locked. Press and hold the lock to unlock it.' : 'Shot ' + (cur + 1) + ' unlocked.';
+  sayLocked('Note locked', 'Protected from changes');
 };
 byId('lockProj').onclick = () => {
   const p = project(); if (!p) return; closeMenu(); if (p.locked) { lockEat = false; lockBump(); return; }
   p.locked = !p.locked; save(); updateLock();
-  status.textContent = 'Project locked: every shot in “' + p.name + '” is read-only. Press and hold the lock to unlock it.';
+  sayLocked('Project locked', 'Protected from changes');
 };
 function unlockNow() { /* the project's lock first, if that's what holds this shot. Nothing scrolls and no box is entered */
   const p = project(), s = shot(), at = document.elementFromPoint(innerWidth / 2, innerHeight / 2), y = at?.getBoundingClientRect().top; let title, sub = 'You can edit it now';
@@ -4923,7 +4927,7 @@ function unlockNow() { /* the project's lock first, if that's what holds this sh
   sayUnlocked(title, sub); try { navigator.vibrate?.([20, 60, 20]); } catch {}
 }
 { /* v164: press and hold the warning, or the lock by the project name, to unlock. A tap on the lock by the name shows the warning */
-  const HOLD = 3000; let h = null;
+  const HOLD = 2000; let h = null;
   const stop = () => { if (!h) return; clearTimeout(h.t); clearTimeout(h.c); h = null; const p = byId('lockPanel'); if (p.classList.contains('holding')) { p.classList.remove('holding'); byId('lpSub').textContent = 'Press and hold to unlock'; fadeLockPanel(3000); } };
   window.addEventListener('pointerdown', e => {
     lockEat = false; lockDownAt = Date.now(); stop(); const panel = byId('lockPanel'), el = e.target.closest?.('#lockPanel, .lockchip');
@@ -4931,8 +4935,8 @@ function unlockNow() { /* the project's lock first, if that's what holds this sh
     if (el && panel.classList.contains('done')) { closeLockPanel(); lockEat = true; if (!shotLocked()) return; }
     if (!el || e.button || !e.isPrimary || !shotLocked()) return;
     if (panel.hidden) { closeMenu(); openLockPanel(); } /* pressing the Locked button opens the panel and starts its clock */
-    panel.style.minWidth = panel.offsetWidth + 'px'; void panel.offsetWidth; clearTimeout(lockDoneT); panel.classList.remove('bye'); panel.classList.add('holding'); const count = n => { if (n) byId('lpSub').innerHTML = 'Keep holding… <strong>' + n + '</strong>'; if (h && n > 1) h.c = setTimeout(count, 1000, n - 1); };
-    h = {id:e.pointerId, x:e.clientX, y:e.clientY, t:setTimeout(() => { stop(); lockEat = true; unlockNow(); }, HOLD)}; count(3);
+    panel.style.minWidth = panel.offsetWidth + 'px'; void panel.offsetWidth; clearTimeout(lockDoneT); if (panel.classList.contains('set')) openLockPanel(); clearTimeout(lockDoneT); panel.classList.remove('bye'); void panel.offsetWidth; panel.classList.add('holding'); const count = n => { if (n) byId('lpSub').innerHTML = 'Keep holding… <strong>' + n + '</strong>'; if (h && n > 1) h.c = setTimeout(count, 1000, n - 1); };
+    h = {id:e.pointerId, x:e.clientX, y:e.clientY, t:setTimeout(() => { stop(); lockEat = true; unlockNow(); }, HOLD)}; count(2);
   }, true);
   window.addEventListener('pointermove', e => { if (h && e.pointerId === h.id && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 40) stop(); }, true);
   ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, stop, true));
@@ -4975,7 +4979,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 167'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 168'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

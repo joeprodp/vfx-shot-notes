@@ -1096,7 +1096,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <span id="confirm" hidden><button id="confirmYes" class="danger" type="button">Delete this shot</button> <button id="confirmNo" type="button">Keep</button></span>
     <span id="pdfMenu" class="pdfmenu" hidden>
       <span class="fmtrow"><span class="fmthint">Pick one or more</span>
-      <span class="seg fmtseg" role="group" aria-label="Export formats, pick one or more"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">Spreadsheet</button><button type="button" data-fmt="csv" aria-pressed="false">CSV</button><button type="button" data-fmt="jarvis" aria-pressed="false">JARVIS</button><button type="button" data-fmt="all" aria-pressed="false">All</button></span></span>
+      <span class="seg fmtseg" role="group" aria-label="Export formats, pick one or more"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">XLSX</button><button type="button" data-fmt="csv" aria-pressed="false">CSV</button><button type="button" data-fmt="jarvis" aria-pressed="false">JARVIS</button><button type="button" data-fmt="all" aria-pressed="false">All</button></span></span>
       <button id="pdfOne" class="primary" type="button">This shot</button>
       <button id="pdfDay" class="primary" type="button">This day</button>
       <button id="pdfAll" class="primary" type="button">Whole project</button>
@@ -1159,7 +1159,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 146 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 147 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1176,7 +1176,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 146</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 147</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1959,7 +1959,7 @@ const xlLines = (t, width) => String(t || '').split('\n').reduce((n, p) => n + M
 async function exportSheet(indices, filename, out) { /* out: collect the file there instead of sending it */
   const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
   try {
-    status.textContent = 'Building the spreadsheet…';
+    status.textContent = 'Building the XLSX…';
     /* one cell style per camera colour: filled, bold, white or dark text like the app's camera tags */
     const xlFills = [], xlXfs = [], xlStyles = new Map();
     const camStyle = hex => {
@@ -2097,10 +2097,10 @@ async function exportSheet(indices, filename, out) { /* out: collect the file th
       .replace('<cellXfs count="9">', '<cellXfs count="' + (9 + xlXfs.length) + '">').replace('</cellXfs>', xlXfs.join('') + '</cellXfs>');
     if (out) { out.push(new File([zipStore(files)], filename, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); return true; }
     const r = await deliver(zipStore(files), filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    status.textContent = r === 'shared' ? 'Spreadsheet sent.' : r === 'cancelled' ? 'Spreadsheet not sent.' :
-      r === 'ready' ? 'Spreadsheet ready. Tap Share spreadsheet to send it to Numbers, Excel, Files or AirDrop.' : 'Spreadsheet saved to your downloads.';
+    status.textContent = r === 'shared' ? 'XLSX sent.' : r === 'cancelled' ? 'XLSX not sent.' :
+      r === 'ready' ? 'XLSX ready. Tap Share XLSX to send it to Numbers, Excel, Files or AirDrop.' : 'XLSX saved to your downloads.';
   } catch (e) {
-    status.textContent = 'Could not build the spreadsheet. Try again in a moment.';
+    status.textContent = 'Could not build the XLSX. Try again in a moment.';
   } finally { btns.forEach(b => b.disabled = false); }
 }
 
@@ -2955,7 +2955,7 @@ async function deliverFiles(files) {
     try { await navigator.share(one ? {files, title:files[0].name} : {files}); return 'shared'; }
     catch (e) {
       if (e && e.name === 'AbortError') return 'cancelled';
-      pendingFiles = files; if (!backup) byId('sharePdf').textContent = one ? SHARE_LABEL[files[0].type] || 'Share spreadsheet' : 'Share ' + files.length + ' files'; byId(backup ? 'shareBackup' : 'sharePdf').hidden = false;
+      pendingFiles = files; if (!backup) byId('sharePdf').textContent = one ? SHARE_LABEL[files[0].type] || 'Share XLSX' : 'Share ' + files.length + ' files'; byId(backup ? 'shareBackup' : 'sharePdf').hidden = false;
       return 'ready'; /* share needs a fresh tap */
     }
   }
@@ -3324,7 +3324,7 @@ byId('pdf').onclick = () => {
 byId('pdfCancel').onclick = closePdfMenu;
 const EXPORTS = {
   pdf: {label:'PDF', run:exportShots, name:n => n},
-  xlsx: {label:'spreadsheet', run:exportSheet, name:n => n.replace(/\.pdf$/, '.xlsx')},
+  xlsx: {label:'XLSX', run:exportSheet, name:n => n.replace(/\.pdf$/, '.xlsx')},
   csv: {label:'CSV files', run:exportCsv, name:n => n.replace(/\.pdf$/, '')},
   jarvis: {label:'JARVIS file', run:exportJarvis, name:n => n.replace(/\.pdf$/, '_JARVIS.zip')}
 };
@@ -4237,7 +4237,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 146'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 147'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

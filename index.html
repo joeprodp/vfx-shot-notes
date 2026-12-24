@@ -945,6 +945,11 @@ body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:
 /* v158: the Date box's left edge on phones, light looks */
 @media (max-width:640px){:root[data-theme="light"] body:not(.exporting) #sheet #details .row.wrap .cell:nth-child(3) .box{border-left-width:2px!important}}
 @media (max-width:640px) and (prefers-color-scheme:light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet #details .row.wrap .cell:nth-child(3) .box{border-left-width:2px!important}}
+.zoeask{margin-top:12px;padding:12px;border:2px solid var(--hl);border-radius:7px;background:var(--hl-soft)}
+.zoeask p{margin:0 0 10px;font:14px/1.45 var(--sans)}
+.zoediffs{margin-top:10px;font:13px/1.45 var(--sans)}
+.zoediffs summary{font-weight:700;cursor:pointer}
+.zoediffs ul{margin:6px 0 0;padding-left:18px;max-height:240px;overflow:auto}
 /* v157 circled takes */
 #takes .row>.cell:first-child{position:relative}
 #takes .tring{z-index:4;position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;border:2px solid var(--hl-line);border-radius:999px;color:transparent;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none}
@@ -1200,7 +1205,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 158 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 159 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1217,7 +1222,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 158</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 159</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1262,6 +1267,14 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <h2 class="sethead">Import shots from a PDF</h2>
     <p class="libnote">Add shots from a PDF saved by VFX Shot Notes, for example one a colleague sent you. They go to the end of this project.</p>
     <span class="restore">Import PDF<input type="file" id="importPdf" accept="application/pdf,.pdf" aria-label="Import shots from a VFX Shot Notes PDF"></span>
+  </div>
+
+  <div class="setblock">
+    <h2 class="sethead">Import from ZoeLog</h2>
+    <p class="libnote">Bring in a camera assistant’s ZoeLog notes: in ZoeLog, Share Reports, then <b>JSON</b> (CSV works too). A, B and C cam entries for the same scene and day become one shot. Shots you already have keep what you typed; only empty boxes are filled.</p>
+    <span class="restore">Import ZoeLog<input type="file" id="importZoe" accept=".json,.csv,application/json,text/csv" aria-label="Import a ZoeLog JSON or CSV file"></span>
+    <div id="zoeAsk" class="zoeask" hidden><p id="zoeMsg"></p><button id="zoeYes" class="primary" type="button">Import</button> <button id="zoeNo" type="button">Cancel</button></div>
+    <details id="zoeDiffs" class="zoediffs" hidden></details>
   </div>
 
   <div class="setblock">
@@ -1714,7 +1727,7 @@ function camView(from, to) {
   const only = document.body.classList.contains('camsonly');
   const ex = document.body.classList.contains('exporting');
   /* On screen each take's Purpose / settings / issues is a full-width line under its clips; the PDF keeps it as the last column */
-  if (!ex && !only) t.style.setProperty('--cols', logMany ? '48px 64px repeat(' + k + ', 72px) 1fr' : '48px 64px' + ' minmax(72px,110px)'.repeat(k) + ' 1fr'); /* compact clip columns; spare width stays empty */
+  if (!ex && !only) t.style.setProperty('--cols', logMany ? '48px 64px repeat(' + k + ', 72px) 1fr' : '48px 64px' + (k === 1 ? ' 1fr' : ' minmax(72px,110px)'.repeat(k) + ' 1fr')); /* compact clip columns; spare width stays empty */
   else t.style.setProperty('--cols', only ? '10fr 14fr' + ' 22fr'.repeat(k) : logMany ? '56px 64px repeat(' + k + ', minmax(86px,1fr)) minmax(240px,3fr)' :
     k === 1 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 24fr 53fr' : 'minmax(48px,9fr) minmax(64px,11fr) 18fr 62fr') : k <= 2 ? (narrow ? 'minmax(44px,9fr) minmax(60px,14fr) 17fr 17fr 43fr' : 'minmax(48px,9fr) minmax(64px,11fr) 14fr 14fr 52fr') : k === 3 ? '9fr 11fr 13fr 13fr 13fr 41fr' : '8fr 10fr' + ' 11fr'.repeat(k) + ' 38fr');
 }
@@ -3208,10 +3221,12 @@ function keepLineBreaks(doc) {
 }
 
 /* Invisible text layer: puts every label and value under the sheet image so the PDF is searchable and selectable */
+/* the PDF's built-in font has ½ ¼ ¾ but not these */
+const pdfFrac = t => String(t).replace(/(\d?)([⅓⅔⅛⅜⅝⅞])/g, (m, d, f) => d + (d ? ' ' : '') + {'⅓':'1/3','⅔':'2/3','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8'}[f]);
 function textLayer(pdf, k, x0, y0) {
   const sheet = byId('sheet'), base = sheet.getBoundingClientRect();
   const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-  const put = (txt, x, y, pt) => { pdf.setFontSize(pt); pdf.text(txt, x, y, {renderingMode: 'invisible', baseline: 'alphabetic'}); };
+  const put = (txt, x, y, pt) => { pdf.setFontSize(pt); pdf.text(pdfFrac(txt), x, y, {renderingMode: 'invisible', baseline: 'alphabetic'}); };
   const pos = (rect) => ({x: x0 + (rect.left - base.left) * k, y: y0 + (rect.top - base.top) * k, w: rect.width * k, h: rect.height * k});
   pdf.setFont('helvetica', 'normal');
   sheet.querySelectorAll('h1, h2, h3, .sheetno, .legend, .camstitle, .camnote, .cap, .photo .tag, .photo:not(.has) .ph').forEach(el => {
@@ -3330,7 +3345,7 @@ async function takesPages(pdf, s, i, m) {
   header();
   for (const r of rows) {
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10);
-    const cells = [v('Take ' + r) || '–', v('TC ' + r), takeClips(s, r), v('Purpose / settings / issues ' + r)].map((t, c) => pdf.splitTextToSize(String(t), colW[c] - 2 * pad));
+    const cells = [v('Take ' + r) || '–', v('TC ' + r), takeClips(s, r), v('Purpose / settings / issues ' + r)].map((t, c) => pdf.splitTextToSize(pdfFrac(t), colW[c] - 2 * pad));
     const h = Math.max(...cells.map(l => l.length)) * lh + .14;
     if (y + h > 14 - m) header();
     if (shade) { pdf.setFillColor(242, 246, 251); pdf.rect(m, y, cw, h, 'F'); } shade = !shade;
@@ -3626,6 +3641,214 @@ byId('importPdf').addEventListener('change', async e => {
     ds.textContent = 'Imported ' + added + (added === 1 ? ' shot' : ' shots') + ' from “' + f.name + '”' + (skipped ? ' (' + skipped + ' already here, skipped)' : '') + '. They’re at the end of this project.';
   } catch { ds.textContent = 'Could not read that PDF.'; }
 });
+
+/* ---------- v159: import a ZoeLog camera log (JSON, or its CSV) ----------
+   Entries with the same scene and shooting date become one shot, a column per camera. A shot that's already in the project
+   (same Scene + Shot text, same date or no date) keeps everything typed in it: only its empty boxes are filled, and notes are added after yours. */
+const zNorm = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9.½¼¾⅓⅔⅛⅜⅝⅞]+/g, '');
+const zKey = t => String(t ?? '').toLowerCase().replace(/\s+/g, '');
+const zTidy = t => String(t ?? '').replace(/∢/g, '°').replace(/\s+/g, ' ').trim();
+const ZFRAC = {'1/2':'½','1/4':'¼','3/4':'¾','1/3':'⅓','2/3':'⅔','1/8':'⅛','3/8':'⅜','5/8':'⅝','7/8':'⅞'};
+function parseCsvRows(text) {
+  const rows = []; let row = [], v = '', q = false; text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(v); v = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(v); v = ''; if (row.some(Boolean)) rows.push(row); row = []; }
+    else v += c;
+  }
+  row.push(v); if (row.some(Boolean)) rows.push(row);
+  return rows;
+}
+/* ZoeLog's CSV spells out its marks: 6’3” is written 6ft3in, 19.8° is 19.8 degrees, T2½ is "T2 1⁄2" */
+const zCsvText = t => String(t || '').replace(/\s?(\d)\u2044(\d)/g, (m, a, b) => ZFRAC[a + '/' + b] || m).replace(/ ?degrees/g, '°')
+  .replace(/([\d½¼¾⅓⅔⅛⅜⅝⅞])ft/g, '$1’').replace(/([\d½¼¾⅓⅔⅛⅜⅝⅞])in(?!t\b)/g, '$1”').trim();
+function zoeFromCsv(text) {
+  const rows = parseCsvRows(text), h = (rows.shift() || []).map(x => x.trim());
+  if (!['Scene','Roll','Take','Clip','Origin Date'].every(k => h.includes(k))) return null;
+  const reports = new Map(), META = new Set(['Scene','Episode','Slate','Date','Camera','Roll','Take','Clip','Circled','Time Code','Origin Date','Take Origin']);
+  for (const r of rows) {
+    const g = k => (r[h.indexOf(k)] || ''), rk = [g('Roll'), g('Camera'), g('Date')].join('|');
+    if (!reports.has(rk)) reports.set(rk, {roll:g('Roll'), camera:g('Camera'), shooting_date:g('Date'), entries:[], by:new Map()});
+    const rep = reports.get(rk), ek = g('Scene') + '|' + g('Origin Date');
+    if (!rep.by.has(ek)) {
+      const log = {}; h.forEach(k => { if (!META.has(k) && g(k).trim()) log[k === 'Lut' ? 'LUT' : k] = zCsvText(g(k)); });
+      const e = {slate:g('Slate'), scene:g('Scene'), episode:g('Episode'), timecode:g('Time Code'), origin_date:g('Origin Date'), log_data:log, takes:[]};
+      rep.by.set(ek, e); rep.entries.push(e);
+    }
+    if (g('Take') || g('Clip')) rep.by.get(ek).takes.push({name:g('Take'), circled:g('Circled') === 'true', clip:+g('Clip') || null, origin:g('Take Origin')});
+  }
+  return {production_title:'', reports:[...reports.values()]};
+}
+function readZoe(text) {
+  if (/^\s*\{/.test(text)) { try { const d = JSON.parse(text); return Array.isArray(d.reports) && d.reports.every(r => Array.isArray(r.entries)) ? d : null; } catch { return null; } }
+  return zoeFromCsv(text);
+}
+/* One camera's settings in the app's own boxes */
+function zoeSettings(log) {
+  const g = k => zTidy(log[k]), out = {}, put = (k, v) => { if (v) out[k] = v; };
+  const lens = g('Lens'), m = lens.match(/^([\d.]+(?:\s*[-–]\s*[\d.]+)?\s*mm)\s*\(?\s*([^)]*?)\s*\)?$/i);
+  put('Lens', m ? m[1].replace(/\s+(?=mm)/i, '') : lens); put('Lens type', g('Lens Type') || (m ? m[2] : ''));
+  put('T-stop', g('Stop').replace(/^T\s*(?=[\d.])/i, '')); put('Filters', g('Filters'));
+  put('ISO', g('ISO').replace(/^(\d+)\s*(?:EI|ISO)$/i, '$1')); put('WB', g('Color Temp').replace(/^(\d+)\s*K$/i, '$1'));
+  put('FPS', g('FPS').replace(/^([\d.]+)\s*fps$/i, '$1')); put('Shutter', g('Shutter')); put('Height', g('Lens Height'));
+  put('Tilt', g('Tilt')); put('Subject distance', g('Focus'));
+  return out;
+}
+const ZOE_USED = new Set(['Lens','Lens Type','Stop','Filters','ISO','Color Temp','FPS','Shutter','Lens Height','Tilt','Focus','Aspect Ratio','Resolution','Format','Description','Notes']);
+const ZOE_SHORT = {'T-stop':'T', 'Subject distance':'focus ', 'Tilt':'tilt ', 'Height':'height ', 'Filters':'filters ', 'Lens':'lens ', 'Lens type':'lens type ', 'ISO':'ISO ', 'WB':'WB ', 'FPS':'FPS ', 'Shutter':'shutter '};
+const zClock = iso => (String(iso || '').match(/T(\d\d):(\d\d):(\d\d)/) || []).slice(1); /* the time on set, whatever time zone this device is in */
+const zAdd = (a, b) => !b || (a && a.includes(b)) ? a || '' : a ? a + ' · ' + b : b;
+function rollList(rolls) { /* B004 then B005 -> B004/005, like + New card */
+  return rolls.reduce((s, r) => { if (!s) return r; const f = rolls[0].match(/^(.*?)(\d+)$/), x = r.match(/^(.*?)(\d+)$/); return s + '/' + (f && x && f[1] === x[1] ? x[2] : r); }, '');
+}
+function zoeShots(data) {
+  const groups = new Map(); let blank = 0;
+  for (const rep of data.reports) for (const e of rep.entries) {
+    const scene = zTidy(e.scene), slate = zTidy(e.slate), date = rep.shooting_date || String(e.origin_date || '').slice(0, 10);
+    const key = (scene || slate ? zKey(scene + slate) : '?' + ++blank) + '|' + date;
+    if (!groups.has(key)) groups.set(key, {scene, slate, date, entries:[]});
+    groups.get(key).entries.push({rep, e, cam: zTidy(rep.camera) || (String(rep.roll || '').match(/^[A-Za-z]+/) || ['A'])[0]});
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    g.entries.sort((a, b) => String(a.e.origin_date).localeCompare(String(b.e.origin_date)));
+    const names = [...new Set(g.entries.map(x => x.cam))].sort((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, MAXC), many = names.length > 1;
+    const s = emptyShot(), v = s.values, notes = [], rows = [];
+    s.cams = names.length; s.camNames = {}; names.forEach((n, i) => { if (n !== LETTERS[i]) s.camNames[i] = n; });
+    v.Project = project()?.name || '';
+    if (g.scene) v.Scene = g.scene; if (g.slate) v.Shot = g.slate;
+    const [y, mo, d] = g.date.split('-'); if (d) v.Date = mo + '/' + d + '/' + y.slice(2);
+    const ep = g.entries.map(x => zTidy(x.e.episode)).find(Boolean); if (ep) v.Episode = ep;
+    const rolls = names.map(() => []), shared = {'Shot description':[], Resolution:[], Framing:[], notes:[]};
+    const say = (field, ci, text) => { if (!text) return; const hit = shared[field].find(x => zNorm(x.text) === zNorm(text)); if (hit) hit.cams.add(ci); else shared[field].push({text, cams:new Set([ci])}); };
+    for (const {rep, e, cam} of g.entries) {
+      const ci = names.indexOf(cam); if (ci < 0) continue; const kp = CAMS[ci][1], log = e.log_data || {}, set = zoeSettings(log), roll = zTidy(rep.roll), who = many ? names[ci] + ': ' : '';
+      if (roll && !rolls[ci].includes(roll)) rolls[ci].push(roll);
+      const changed = [];
+      for (const [k, x] of Object.entries(set)) { if (!v[kp + k]) v[kp + k] = x; else if (zNorm(v[kp + k]) !== zNorm(x)) changed.push([k, x]); }
+      say('Shot description', ci, zTidy(log.Description)); say('Resolution', ci, [zTidy(log.Resolution), zTidy(log.Format)].filter(Boolean).join(', '));
+      say('Framing', ci, zTidy(log['Aspect Ratio'])); say('notes', ci, zTidy(log.Notes));
+      for (const [k, x] of Object.entries(log)) if (!ZOE_USED.has(k) && zTidy(x)) say('notes', ci, k + ' ' + zTidy(x));
+      if (zTidy(e.timecode)) say('notes', ci, 'TC ' + zTidy(e.timecode));
+      const rm = rep.entries[0] === e ? {...(e.report_metadata || {})} : e.report_metadata || {};
+      for (const [k, x] of Object.entries(rm)) if (zTidy(x)) say('notes', ci, (k === 'camera' ? 'Camera / DOP' : k[0].toUpperCase() + k.slice(1)) + ' ' + zTidy(x));
+      let diff = changed.length ? 'now ' + changed.map(([k, x]) => (ZOE_SHORT[k] || k + ' ') + x).join(', ') : '';
+      let prev = null;
+      for (const t of e.takes || []) {
+        const name = zTidy(t.name), mt = name.match(/^(\d+[A-Za-z]?)(?=\s|\(|$)\s*(.*)$/), num = mt ? mt[1] : name, text = (mt ? mt[2] : '').replace(/^\((.*)\)$/, '$1');
+        const clip = t.clip ? (/\d$/.test(roll) ? roll : '') + 'C' + String(t.clip).padStart(3, '0') : '';
+        if (prev && prev.name === name && prev.origin === t.origin && clip) { prev.row.clip[ci] += ', C' + String(t.clip).padStart(3, '0'); continue; } /* one take that rolled two clips */
+        let row = rows.find(x => zKey(x.num) === zKey(num) && !x.clip[ci] && !x.has.has(ci));
+        if (!row) { row = {num, clip:{}, has:new Set(), at:'', text:[], circ:new Set(), notes:[]}; rows.push(row); }
+        row.has.add(ci); if (clip) row.clip[ci] = clip;
+        if (t.origin && (!row.at || t.origin < row.at)) row.at = t.origin;
+        if (text) { const hit = row.text.find(x => zNorm(x.text) === zNorm(text)); if (hit) hit.cams.push(ci); else row.text.push({text, cams:[ci]}); }
+        if (t.circled) row.circ.add(ci);
+        if (diff) { row.notes.push(who + diff); diff = ''; }
+        prev = {name, origin:t.origin, row};
+      }
+      if (diff) say('notes', ci, diff.replace(/^now /, 'later: '));
+    }
+    names.forEach((n, i) => { if (rolls[i].length) v[CAMS[i][1] + 'Camera roll'] = rollList(rolls[i]); });
+    for (const [field, list] of Object.entries(shared)) {
+      const all = list.length === 1 && (field !== 'notes' || !many);
+      const text = list.map(x => (all || !many || x.cams.size === names.length ? '' : [...x.cams].map(c => names[c]).join(' + ') + ' cam: ') + x.text).join(field === 'notes' ? '\n' : ' / ');
+      if (text) v[field] = text;
+    }
+    rows.sort((a, b) => (parseInt(a.num) || 1e6) - (parseInt(b.num) || 1e6) || a.at.localeCompare(b.at));
+    rows.slice(0, MAX_TAKES).forEach((x, k) => {
+      const r = k + 1, [hh, mm] = zClock(x.at); v['Take ' + r] = x.num; if (hh) v['TC ' + r] = 'tc' + hh + ':' + mm;
+      for (const [ci, c] of Object.entries(x.clip)) v[CAMS[ci][1] + 'Roll / clip ' + r] = c;
+      const bits = [...x.text.map(q => (many && q.cams.length < x.has.size ? q.cams.map(c => names[c]).join(' + ') + ': ' : '') + q.text), ...x.notes];
+      if (x.circ.size) { v['Circled ' + r] = '✓'; if (many && x.circ.size < x.has.size) bits.push('circled for ' + [...x.circ].map(c => names[c]).join(' + ')); }
+      if (bits.length) v['Purpose / settings / issues ' + r] = bits.join(' · ');
+    });
+    const first = g.entries[0].e.origin_date, [h2, m2, s2] = zClock(first), later = String(first || '').slice(0, 10) > g.date;
+    if (d) { const t = new Date(+y, mo - 1, +d, later ? 23 : +(h2 ?? 12), later ? 59 : +(m2 ?? 0), +(s2 ?? 0)).getTime(); if (t) s.created = t; }
+    out.push(s);
+  }
+  return out.sort((a, b) => a.created - b.created);
+}
+/* Fill the empty boxes of a shot already in the project from an imported one. Returns how much changed and what differs. */
+function zoeMerge(s, z) {
+  const v = s.values, res = {filled:0, differs:[]}, what = [v.Scene && 'Sc ' + v.Scene, v.Shot].filter(Boolean).join(' ');
+  const map = []; let n = camCount(s);
+  for (let i = 0; i < camCount(z); i++) {
+    const L = camLabel(z, i); let j = Array.from({length:n}, (_, x) => x).find(x => camLabel(s, x).toLowerCase() === L.toLowerCase());
+    if (j === undefined) { if (n >= MAXC) continue; j = n++; s.cams = n; if (L !== LETTERS[j]) s.camNames[j] = L; else delete s.camNames[j]; }
+    map[i] = j;
+  }
+  const put = (k, x, label) => {
+    if (!x) return; const mine = String(v[k] || '').trim();
+    if (!mine) { v[k] = x; delete s.carried[k]; res.filled++; }
+    else if (zNorm(mine) !== zNorm(x)) res.differs.push(what + ' · ' + label + ': yours “' + mine + '”, ZoeLog “' + x + '”');
+  };
+  for (const k of ['Date','Episode','Resolution','Framing','Shot description']) put(k, z.values[k], k);
+  if (z.values.notes) { const add = z.values.notes.split('\n').filter(x => !String(v.notes || '').includes(x)); if (add.length) { v.notes = [String(v.notes || '').trim(), ...add].filter(Boolean).join('\n'); res.filled++; } }
+  map.forEach((j, i) => { for (const [, k] of CAM_FIELDS) put(CAMS[j][1] + k, z.values[CAMS[i][1] + k], camLabel(s, j) + ' cam ' + k); });
+  const had = takesUsed(s), num = c => (String(c || '').match(/(\d+)\D*$/) || [])[1]?.replace(/^0+/, ''), taken = new Set();
+  for (const r of takesUsed(z)) {
+    const T = z.values['Take ' + r] || '', same = had.filter(x => !taken.has(x) && zKey(v['Take ' + x]) === zKey(T));
+    const clipHit = x => map.some((j, i) => { const a = v[CAMS[j][1] + 'Roll / clip ' + x], b = z.values[CAMS[i][1] + 'Roll / clip ' + r]; return a && b && num(a) === num(b); });
+    let x = same.find(clipHit) ?? same[0];
+    if (x === undefined) { const u = takesUsed(s); x = (u.length ? u[u.length - 1] : 0) + 1; if (x > MAX_TAKES) break; }
+    taken.add(x); const label = 'take ' + T;
+    put('Take ' + x, T, label); put('TC ' + x, v['TC ' + x] ? '' : z.values['TC ' + r], label);
+    map.forEach((j, i) => { const b = z.values[CAMS[i][1] + 'Roll / clip ' + r], k = CAMS[j][1] + 'Roll / clip ' + x; if (b && !(v[k] && num(v[k]) === num(b))) put(k, b, label + ' ' + camLabel(s, j) + ' clip'); });
+    if (z.values['Circled ' + r] && !v['Circled ' + x]) { v['Circled ' + x] = '✓'; res.filled++; }
+    const pk = 'Purpose / settings / issues ', note = zAdd(v[pk + x], z.values[pk + r]); if (note && note !== (v[pk + x] || '')) { v[pk + x] = note; res.filled++; }
+  }
+  if (res.filled) s.updated = Date.now();
+  return res;
+}
+let zoePlan = null;
+function planZoe(data) { /* works on copies: nothing changes until Import is tapped */
+  const list = zoeShots(data), plan = {fresh:[], merged:[], differs:[], locked:0, takes:0, list}, used = new Set();
+  const mine = projShots(curProject).filter(hasContent);
+  for (const z of list) {
+    plan.takes += takesUsed(z).length; const key = zKey((z.values.Scene || '') + (z.values.Shot || ''));
+    const at = key ? mine.find(s => !used.has(s.id) && zKey((s.values.Scene || '') + (s.values.Shot || '')) === key && (!s.values.Date || s.carried?.Date || zNorm(s.values.Date) === zNorm(z.values.Date))) : null;
+    if (!at) { plan.fresh.push(z); continue; }
+    used.add(at.id); if (at.locked) { plan.locked++; continue; }
+    const c = copyShot(at), r = zoeMerge(c, z); plan.differs.push(...r.differs); plan.merged.push({shot:c, filled:r.filled});
+  }
+  return plan;
+}
+const nOf = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function showZoeDiffs(list, done) {
+  const b = byId('zoeDiffs'); b.hidden = !list.length; if (!list.length) return;
+  b.innerHTML = '<summary>' + nOf(list.length, 'box').replace('boxs', 'boxes') + (list.length === 1 ? ' differs' : ' differ') + ' from ZoeLog. ' + (done ? 'Yours were kept.' : 'Yours will be kept.') + '</summary><ul>' + list.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+}
+byId('importZoe').addEventListener('click', e => { if (projLocked()) { e.preventDefault(); byId('dirStatus').textContent = 'Unlock the project before importing shots into it.'; } });
+byId('importZoe').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const ds = byId('dirStatus'), ask = byId('zoeAsk'); ds.textContent = ''; ask.hidden = true; zoePlan = null; showZoeDiffs([]);
+  try {
+    const data = readZoe(await f.text());
+    if (!data || !data.reports.some(r => r.entries.length)) { ds.textContent = 'That isn’t a ZoeLog JSON or CSV file. In ZoeLog: Share Reports, then JSON.'; return; }
+    const p = planZoe(data), cams = [...new Set(p.list.flatMap(s => Array.from({length:camCount(s)}, (_, i) => camLabel(s, i))))].sort(), days = [...new Set(p.list.map(s => s.values.Date).filter(Boolean))];
+    zoePlan = {...p, name:f.name, project:curProject};
+    byId('zoeMsg').innerHTML = '<b>' + esc(data.production_title || f.name) + '</b>: ' + nOf(p.list.length, 'shot') + ', ' + nOf(p.takes, 'take') + ', ' + nOf(days.length, 'day') + ', camera' + (cams.length > 1 ? 's ' : ' ') + esc(cams.join(', ')) + '.<br>' +
+      (p.fresh.length ? nOf(p.fresh.length, 'new shot') + ' to add. ' : '') + (p.merged.length ? nOf(p.merged.length, 'shot') + ' already in this project: only empty boxes get filled, and notes are added after yours. ' : '') + (p.locked ? nOf(p.locked, 'locked shot') + ' left alone. ' : '') +
+      'They go into “' + esc(project()?.name || '') + '”.';
+    showZoeDiffs(p.differs); ask.hidden = false; ask.scrollIntoView({block:'nearest'});
+  } catch (err) { console.error('ZoeLog import failed', err); ds.textContent = 'Could not read that file.'; }
+});
+byId('zoeNo').onclick = () => { zoePlan = null; byId('zoeAsk').hidden = true; showZoeDiffs([]); byId('dirStatus').textContent = 'Nothing was imported.'; };
+byId('zoeYes').onclick = () => {
+  const p = zoePlan; zoePlan = null; byId('zoeAsk').hidden = true; if (!p || p.project !== curProject || projLocked()) return;
+  pushUndo('importing “' + p.name + '”');
+  lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
+  const by = new Map(p.merged.map(m => [m.shot.id, m.shot])); lib.shots = lib.shots.map(s => by.get(s.id) || s);
+  for (const z of p.fresh) { z.projectId = curProject; lib.shots.push(z); }
+  touchProject(); refreshShots(); cur = Math.max(0, p.fresh.length ? shots.indexOf(p.fresh[0]) : Math.min(cur, shots.length - 1)); save(); render(); renderDir();
+  const n = shots.filter(hasContent).length, filled = p.merged.reduce((a, m) => a + m.filled, 0); byId('setCount').textContent = nOf(n, 'shot');
+  byId('dirStatus').textContent = 'Imported from ZoeLog: ' + [p.fresh.length && nOf(p.fresh.length, 'new shot'), p.merged.length && nOf(filled, 'detail') + ' added to ' + nOf(p.merged.length, 'shot') + ' you already had'].filter(Boolean).join(', ') + '. Undo takes it all back.';
+  showZoeDiffs(p.differs, true);
+};
 
 /* ---------- Projects screen ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3979,6 +4202,7 @@ byId('restoreFile').addEventListener('change', async e => {
   const ls = byId('libStatus');
   try {
     const d = JSON.parse(await f.text());
+    if (Array.isArray(d.reports)) { incoming = null; byId('restoreAsk').hidden = true; ls.textContent = 'That’s a ZoeLog file. Open a project, then Menu › Project settings › Import from ZoeLog.'; return; }
     if (d.app !== 'vfx-shot-notes' || !Array.isArray(d.shots)) throw new Error('not a backup');
     const assetBlobs = {};
     const toBlob = v => (typeof v === 'string' && v.startsWith('asset:'))
@@ -4447,7 +4671,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 158'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 159'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

@@ -475,6 +475,10 @@ body.exporting button.camren::after{content:""}
 .toolbar .pdfmenu .fmtseg button{background:transparent;border:0;color:#fff;min-height:36px}
 .toolbar .pdfmenu .fmtseg button[aria-pressed="true"]{background:#fff;color:var(--bar-accent)}
 .pdfmenu{row-gap:6px}
+.fmtrow{display:flex;flex-direction:column;gap:4px;flex:1 1 100%;min-width:0;max-width:440px}
+.fmthint{font-size:12px;color:#fff;opacity:.85;padding-left:2px}
+.pdfmenu .fmtseg{display:flex}
+.toolbar .pdfmenu .fmtseg button{flex:1 1 auto;padding:6px 8px;font-size:14px;white-space:nowrap}
 
 /* ===== v39 ===== */
 /* System settings: the gear on the Projects screen */
@@ -1090,7 +1094,8 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="blank" type="button" title="New Blank: a new empty shot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13.5 3.5V9H19"/><path d="M12 12.5v5M9.5 15h5"/></svg><span class="mword">New Blank</span></button>
     <span id="confirm" hidden><button id="confirmYes" class="danger" type="button">Delete this shot</button> <button id="confirmNo" type="button">Keep</button></span>
     <span id="pdfMenu" class="pdfmenu" hidden>
-      <span class="seg fmtseg" role="group" aria-label="Export format"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">Spreadsheet</button></span>
+      <span class="fmtrow"><span class="fmthint">Pick one or more</span>
+      <span class="seg fmtseg" role="group" aria-label="Export formats, pick one or more"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">Spreadsheet</button><button type="button" data-fmt="jarvis" aria-pressed="false">JARVIS</button><button type="button" data-fmt="all" aria-pressed="false">All</button></span></span>
       <button id="pdfOne" class="primary" type="button">This shot</button>
       <button id="pdfDay" class="primary" type="button">This day</button>
       <button id="pdfAll" class="primary" type="button">Whole project</button>
@@ -1153,7 +1158,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 144 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 145 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1170,7 +1175,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 144</b> · updated Dec 17, 2026</p>
+    <p class="libnote"><b>App version 145</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1901,19 +1906,19 @@ const xmlEsc = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/
 const colName = i => String.fromCharCode(65 + i);
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
-function zipStore(files) { /* a plain (stored) zip: xlsx files are zips; the photos inside are already compressed */
+function zipStore(files, type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') { /* a plain (stored) zip: xlsx files are zips; the photos inside are already compressed */
   const enc = new TextEncoder(), parts = [], central = []; let off = 0;
   const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
-  for (const [name, data0] of files) {
-    const data = typeof data0 === 'string' ? enc.encode(data0) : data0, nm = enc.encode(name), crc = crc32(data);
+  for (const [name, data0] of files) { /* data: text, bytes, or {blob, crc, length} for a photo that stays a blob */
+    const data = typeof data0 === 'string' ? enc.encode(data0) : data0, nm = enc.encode(name), crc = data.blob ? data.crc : crc32(data);
     const head = [...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nm.length), ...u16(0)];
-    parts.push(new Uint8Array(head), nm, data);
+    parts.push(new Uint8Array(head), nm, data.blob || data);
     central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nm);
     off += head.length + nm.length + data.length;
   }
   const cd = central.reduce((n, a) => n + a.length, 0);
   const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cd), ...u32(off), ...u16(0)]);
-  return new Blob([...parts, ...central, end], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  return new Blob([...parts, ...central, end], {type});
 }
 async function thumbJpeg(blob, max = 480) {
   const u = URL.createObjectURL(blob), im = new Image();
@@ -1950,7 +1955,7 @@ function xlNotes(s) {
   return out.join('\n\n');
 }
 const xlLines = (t, width) => String(t || '').split('\n').reduce((n, p) => n + Math.max(1, Math.ceil(p.length / Math.max(4, width * 1.15))), 0);
-async function exportSheet(indices, filename) {
+async function exportSheet(indices, filename, out) { /* out: collect the file there instead of sending it */
   const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
   try {
     status.textContent = 'Building the spreadsheet…';
@@ -2089,6 +2094,7 @@ async function exportSheet(indices, filename) {
       .replace('</fonts>', '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF1A1A1A"/><name val="Arial"/></font></fonts>')
       .replace('<fills count="4">', '<fills count="' + (4 + xlFills.length) + '">').replace('</fills>', xlFills.join('') + '</fills>')
       .replace('<cellXfs count="9">', '<cellXfs count="' + (9 + xlXfs.length) + '">').replace('</cellXfs>', xlXfs.join('') + '</cellXfs>');
+    if (out) { out.push(new File([zipStore(files)], filename, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); return true; }
     const r = await deliver(zipStore(files), filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     status.textContent = r === 'shared' ? 'Spreadsheet sent.' : r === 'cancelled' ? 'Spreadsheet not sent.' :
       r === 'ready' ? 'Spreadsheet ready. Tap Share spreadsheet to send it to Numbers, Excel, Files or AirDrop.' : 'Spreadsheet saved to your downloads.';
@@ -2939,26 +2945,31 @@ byId('confirmYes').onclick = () => {
 
 /* ---------- PDF export: one US Legal portrait page per shot ---------- */
 /* Hand the PDF to the iOS share sheet (Notability, Files, AirDrop, Mail); download elsewhere */
-let pendingFile = null;
-async function deliver(blob, filename, mime = 'application/pdf') {
-  const file = new File([blob], filename, {type:mime});
-  if (navigator.canShare && navigator.canShare({files:[file]})) {
-    try { await navigator.share({files:[file], title:filename}); return 'shared'; }
+let pendingFiles = null;
+const SHARE_LABEL = {'application/pdf':'Share PDF', 'application/zip':'Share JARVIS file'};
+const deliver = (blob, filename, mime = 'application/pdf') => deliverFiles([new File([blob], filename, {type:mime})]);
+async function deliverFiles(files) {
+  const one = files.length === 1, backup = one && files[0].type === 'application/json';
+  if (navigator.canShare && navigator.canShare({files})) {
+    try { await navigator.share(one ? {files, title:files[0].name} : {files}); return 'shared'; }
     catch (e) {
       if (e && e.name === 'AbortError') return 'cancelled';
-      pendingFile = file; if (mime !== 'application/json') byId('sharePdf').textContent = mime === 'application/pdf' ? 'Share PDF' : 'Share spreadsheet'; byId(mime === 'application/json' ? 'shareBackup' : 'sharePdf').hidden = false;
+      pendingFiles = files; if (!backup) byId('sharePdf').textContent = one ? SHARE_LABEL[files[0].type] || 'Share spreadsheet' : 'Share ' + files.length + ' files'; byId(backup ? 'shareBackup' : 'sharePdf').hidden = false;
       return 'ready'; /* share needs a fresh tap */
     }
   }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = filename;
-  document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  for (const [i, file] of files.entries()) {
+    if (i) await new Promise(r => setTimeout(r, 600)); /* browsers drop downloads that start together */
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
   return 'downloaded';
 }
 async function shareAgain(btn) {
-  if (!pendingFile) return;
-  try { await navigator.share({files:[pendingFile], title:pendingFile.name}); status.textContent = 'Sent.'; byId('libStatus').textContent = 'Sent.'; pendingFile = null; btn.hidden = true; }
+  if (!pendingFiles) return;
+  try { await navigator.share(pendingFiles.length === 1 ? {files:pendingFiles, title:pendingFiles[0].name} : {files:pendingFiles}); status.textContent = 'Sent.'; byId('libStatus').textContent = 'Sent.'; pendingFiles = null; btn.hidden = true; }
   catch (e) { const m = e && e.name === 'AbortError' ? 'Not sent. Tap the share button to try again.' : 'Could not open the share sheet.'; status.textContent = m; byId('libStatus').textContent = m; }
 }
 byId('sharePdf').onclick = () => shareAgain(byId('sharePdf'));
@@ -3163,7 +3174,7 @@ async function camPages(pdf, s, m, scale, alias) {
     document.body.classList.remove('camsonly'); byId('camsTitle').hidden = true; h1.textContent = oldH1; showTakes(s); showCams(s);
   }
 }
-async function exportShots(indices, filename) {
+async function exportShots(indices, filename, out) {
   const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
   const keep = cur;
   document.activeElement?.blur();
@@ -3202,6 +3213,7 @@ async function exportShots(indices, filename) {
     attachData(pdf, JSON.stringify(data));
     document.body.classList.remove('exporting');
     cur = keep; render();
+    if (out) { out.push(new File([pdf.output('blob')], filename, {type:'application/pdf'})); return true; }
     const r = await deliver(pdf.output('blob'), filename);
     status.textContent = r === 'shared' ? 'PDF sent.' : r === 'cancelled' ? 'PDF not sent.' :
       r === 'ready' ? 'PDF ready. Tap Share PDF to send it to Notability, Files or AirDrop.' : 'PDF saved to your downloads.';
@@ -3212,7 +3224,38 @@ async function exportShots(indices, filename) {
     status.textContent = 'Could not build the PDF. Try again in a moment.';
   } finally { btns.forEach(b => b.disabled = false); }
 }
-/* One Save PDF button: this shot, this shoot day, or the whole project */
+/* ---------- JARVIS export: one zip with data.json (same shape as the data inside the PDF) and every photo and drawing as its own file ----------
+   JARVIS reads these names: if a field is ever renamed or removed, raise format. Values go out exactly as typed. */
+const JARVIS_FORMAT = 1;
+const mediaExt = type => ({'image/png':'png', 'image/webp':'webp', 'image/heic':'heic', 'image/heif':'heif', 'image/gif':'gif'}[type] || 'jpg');
+async function exportJarvis(indices, filename, out) {
+  const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
+  try {
+    status.textContent = 'Building the JARVIS file…';
+    const data = {app:'vfx-shot-notes', kind:'jarvis', format:JARVIS_FORMAT, appVersion:APP_VERSION, exported:new Date().toISOString(), project:{id:project()?.id || '', name:project()?.name || ''}, shots:[]};
+    const media = [];
+    for (const i of indices) {
+      const s = shots[i], list = [], dir = 'media/' + String(s.id).replace(/[^\w-]+/g, '-') + '/';
+      for (const name of [...PHOTO_NAMES, ...extraKeys(s), ...drawKeys(s)]) {
+        const blob = s.photos[name]; if (!blob) continue;
+        const bytes = new Uint8Array(await blob.arrayBuffer()), file = dir + name + '.' + mediaExt(blob.type);
+        media.push([file, {blob, crc:crc32(bytes), length:bytes.length}]);
+        list.push({name, type:isDrawing(name) ? 'drawing' : isExtra(name) ? 'extra' : 'photo', file, carried:!!s.photoCarried[name]});
+      }
+      /* cams is the number of cameras on the sheet, never 0 for "the usual two" as in the PDF's data */
+      data.shots.push({id:s.id, created:s.created, updated:s.updated, cams:camCount(s), bcam:!!s.bcam, camNames:s.camNames || {}, camColors:s.camColors || {}, values:s.values, carried:s.carried, media:list});
+    }
+    const zip = zipStore([['data.json', JSON.stringify(data, null, 1)], ...media], 'application/zip');
+    if (out) { out.push(new File([zip], filename, {type:'application/zip'})); return true; }
+    const r = await deliver(zip, filename, 'application/zip');
+    status.textContent = r === 'shared' ? 'JARVIS file sent.' : r === 'cancelled' ? 'JARVIS file not sent.' :
+      r === 'ready' ? 'JARVIS file ready. Tap Share JARVIS file to send it to Files, AirDrop or Mail.' : 'JARVIS file saved to your downloads.';
+  } catch (e) {
+    console.error('JARVIS export failed', e);
+    status.textContent = 'Could not build the JARVIS file. Try again in a moment.';
+  } finally { btns.forEach(b => b.disabled = false); }
+}
+/* One Export menu: this shot, this shoot day, or the whole project, in any mix of formats */
 const dateKey = t => { const d = new Date(t || Date.now()), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
 const dayKey = s => dateKey(s.created);
 function dayIndices() { const k = dayKey(shot()); return shots.map((s, i) => [s, i]).filter(([s]) => dayKey(s) === k && hasContent(s)).map(([, i]) => i); }
@@ -3226,9 +3269,41 @@ byId('pdf').onclick = () => {
   byId('pdfMenu').hidden = false; byId('pdf').classList.add('menu-open');
 };
 byId('pdfCancel').onclick = closePdfMenu;
-let exportFmt = 'pdf';
-document.querySelectorAll('.fmtseg button').forEach(b => b.onclick = e => { e.stopPropagation(); exportFmt = b.dataset.fmt; document.querySelectorAll('.fmtseg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-const exportAs = (ix, name) => exportFmt === 'xlsx' ? exportSheet(ix, name.replace(/\.pdf$/, '.xlsx')) : exportShots(ix, name);
+const EXPORTS = {
+  pdf: {label:'PDF', run:exportShots, name:n => n},
+  xlsx: {label:'spreadsheet', run:exportSheet, name:n => n.replace(/\.pdf$/, '.xlsx')},
+  jarvis: {label:'JARVIS file', run:exportJarvis, name:n => n.replace(/\.pdf$/, '_JARVIS.zip')}
+};
+const listWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+let exportFmts = ['pdf']; /* the last choice is remembered on this device */
+try { const f = (localStorage.getItem('vfx-export') || '').split(',').filter(k => k in EXPORTS); if (f.length) exportFmts = f; } catch {}
+function showFmts() {
+  document.querySelectorAll('.fmtseg button').forEach(b => {
+    const k = b.dataset.fmt; b.setAttribute('aria-pressed', k === 'all' ? exportFmts.length === Object.keys(EXPORTS).length : exportFmts.includes(k));
+  });
+}
+showFmts();
+document.querySelectorAll('.fmtseg button').forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const k = b.dataset.fmt, every = Object.keys(EXPORTS);
+  if (k === 'all') exportFmts = exportFmts.length === every.length ? ['pdf'] : every;
+  else { const next = every.filter(x => x === k ? !exportFmts.includes(x) : exportFmts.includes(x)); if (next.length) exportFmts = next; } /* one always stays on */
+  try { localStorage.setItem('vfx-export', exportFmts.join(',')); } catch {}
+  showFmts();
+});
+async function exportAs(ix, name) {
+  const picks = [...exportFmts];
+  byId('sharePdf').hidden = true;
+  if (picks.length === 1) { const x = EXPORTS[picks[0]]; return x.run(ix, x.name(name)); }
+  /* several formats: build each one, then hand them over together */
+  const files = [], made = [], failed = [];
+  for (const k of picks) { const x = EXPORTS[k]; (await x.run(ix, x.name(name), files) ? made : failed).push(x.label); }
+  const bad = failed.length ? ' Could not build the ' + listWords(failed) + '. Try again in a moment.' : '';
+  if (!files.length) { status.textContent = bad.trim(); return; }
+  const r = await deliverFiles(files), what = listWords(made), What = what[0].toUpperCase() + what.slice(1);
+  status.textContent = (r === 'shared' ? What + ' sent.' : r === 'cancelled' ? What + ' not sent.' :
+    r === 'ready' ? What + ' ready. Tap ' + byId('sharePdf').textContent + ' to send ' + (files.length > 1 ? 'them' : 'it') + ' on.' : What + ' saved to your downloads.') + bad;
+}
 byId('pdfOne').onclick = () => { closePdfMenu(); exportAs([cur], nameFor(shot())); };
 byId('pdfDay').onclick = () => { closePdfMenu(); const ix = dayIndices(); exportAs(ix, nameFor(shots[ix[0]], '_' + dayKey(shot()) + '_' + ix.length + '-shots')); };
 byId('pdfAll').onclick = () => { closePdfMenu(); const ix = shots.map((s, i) => [s, i]).filter(([s]) => hasContent(s)).map(([, i]) => i); const use = ix.length ? ix : [cur]; exportAs(use, nameFor(shots[use[0]], '_all-' + use.length + '-shots')); };
@@ -4108,7 +4183,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 144'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 145'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

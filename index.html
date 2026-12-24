@@ -942,6 +942,18 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 #takes .cell.purpose .box{overflow-wrap:break-word;width:100%;min-width:0}
 #takes .cell.purpose .phint{display:none;position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;font:italic 15px -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;white-space:nowrap;overflow:hidden;max-width:calc(100% - 26px)}
 body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:block}
+/* v157 circled takes + Episode box */
+#takes .row>.cell:first-child{position:relative}
+#takes .tring{z-index:4;position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;border:2px solid var(--hl-line);border-radius:999px;color:transparent;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none}
+#takes .row.circled>.cell:first-child .box.tbox{padding-left:11px!important}
+body.exporting #takes .tring{border-color:#0f2f63;border-width:1.5px}
+#takes .circbtn{z-index:4;position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:32px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;box-shadow:none;color:var(--muted)}
+#takes .circbtn[hidden],body.exporting #takes .circbtn{display:none}
+#takes .circbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
+#takes .circbtn[aria-pressed=true]{background:var(--hl);color:var(--hl-ink)}
+body:not(.exporting) #takes .cell.purpose .box{padding-right:44px}
+body:not(.tvshow) .scenerow>.cell:first-child{display:none}
+body.tvshow .scenerow{--cols:22fr 39fr 39fr!important}
 #takes .head .cap[data-cam] .campill{cursor:pointer}
 body.exporting #takes .head .pw{display:inline!important}
 body.exporting #takes .head .campill{white-space:normal;line-height:1.15;text-align:center}
@@ -1187,7 +1199,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 156 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 157 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1204,7 +1216,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 156</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 157</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1258,6 +1270,12 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
       <button class="primary" type="submit">Save name</button>
     </form>
     <p class="libnote">Renaming also updates the Project box on this project's sheets.</p>
+  </div>
+
+  <div class="setblock">
+    <h2 class="sethead">TV show</h2>
+    <p class="libnote">Adds an Episode box next to Scene on every shot in this project. It goes into the exports too.</p>
+    <button id="tvProj" type="button" aria-pressed="false">Add Episode box</button>
   </div>
 
   <div class="setblock">
@@ -1345,11 +1363,11 @@ function row(cols, colsSm, cells, extraClass = '') {
 }
 byId('details').innerHTML =
   row('46fr 25.5fr 28.5fr', '1fr 1fr', [['Project','Project'],['Shoot day','Shoot day','decimal'],['Date','Date','decimal']], 'wrap') +
-  row('50fr 50fr', '', [['Scene','Scene'],['Shot','Shot']]) +
+  row('50fr 50fr', '', [['Episode','Episode','decimal'],['Scene','Scene'],['Shot','Shot']], 'scenerow') +
   row('1fr', '', [['Location','Location']]) +
   row('1fr', '', [['Shot description / action','Shot description','area']]);
 /* Camera and lens: A, B and C cam columns, labels down the left; Resolution and Framing are shared */
-const CAM_FIELDS = [['Camera / roll','Camera roll',''],['Lens / focal length','Lens','decimal'],['T-stop','T-stop','decimal'],['Filters','Filters',''],
+const CAM_FIELDS = [['Camera / roll','Camera roll',''],['Lens / focal length','Lens','decimal'],['Lens type','Lens type',''],['T-stop','T-stop','decimal'],['Filters','Filters',''],
   ['ISO / EI','ISO','numeric'],['WB / K','WB','numeric'],['FPS','FPS','decimal'],['Shutter','Shutter','decimal'],
   ['Height','Height',''],['Tilt / direction','Tilt','decimal'],['Subject distance','Subject distance',''],['Background distance','Background distance','']];
 const SHARED_FIELDS = [['Resolution / mode','Resolution',''],['Framing','Framing','']];
@@ -1371,7 +1389,7 @@ const camRange = (s, a, b) => {
   if (names.every((x, k) => x === LETTERS[a + k])) return a === b ? LETTERS[a] : LETTERS[a] + (b === a + 1 ? ' and ' : '–') + LETTERS[b];
   return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
 };
-const PLACEHOLDER = {'Camera roll': L => 'e.g. ' + L + '001', 'Lens': () => 'mm', 'Tilt': () => 'hold ◎'}; /* format hints, like ZoeLog's: never saved, never printed */
+const PLACEHOLDER = {'Camera roll': L => 'e.g. ' + L + '001', 'Lens': () => 'mm', 'Lens type': () => 'e.g. prime', 'Tilt': () => 'hold ◎'}; /* format hints, like ZoeLog's: never saved, never printed */
 const camInput = (id, name, mode, label, extra = '', col = '', ph = '') => '<span class="cgc' + extra + '"><input class="box" id="' + id + '" name="' + name + '"' + (mode ? ' inputmode="' + mode + '"' : '') + (col ? ' data-col="' + col + '"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + ' enterkeyhint="next" aria-label="' + label + '"></span>';
 byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
   '<span class="cg-h"></span>' + CAMS.map(([L], i) => '<span class="cg-h ' + camCls(i) + '" data-cam="' + i + '"><button type="button" class="campill camren ' + camCls(i) + '" data-ren="' + i + '" aria-label="Rename ' + L + ' cam">' + L + ' cam</button>' + '</span>').join('') +
@@ -1379,11 +1397,12 @@ byId('camera').innerHTML = '<div class="camgrid" id="camgrid">' +
     CAMS.map(([L, kp, ip], i) => camInput(ip + slug(name), kp + name, mode, L + ' cam ' + cap, ' ' + camCls(i) + (r === 0 ? ' toprow' : '') + (r % 2 ? ' alt' : '') + '" data-cam="' + i, L.toLowerCase(), PLACEHOLDER[name] ? PLACEHOLDER[name](L) : '')).join('')).join('') +
   SHARED_FIELDS.map(([cap, name, mode], r) => '<label class="cg-l' + ((CAM_FIELDS.length + r) % 2 ? ' alt' : '') + '" for="f-' + slug(name) + '">' + cap + '</label>' +
     camInput('f-' + slug(name), name, mode, cap, ' cg-shared' + ((CAM_FIELDS.length + r) % 2 ? ' alt' : ''), 'shared')).join('') + '</div>';
+const CIRC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>';
 const TAKE_ROWS = 4, MAX_TAKES = 300; /* the sheet and the PDF page show 4; the log itself grows as you go */
 const takeRowHtml = i => '<div class="row" data-row="' + i + '">' +
     [['Take','numeric',''], ['TC','decimal',' tccell'], ...CAMS.map(([L, kp], c) => [kp + 'Roll / clip', '', ' ' + camCls(c) + '" data-cam="' + c]), ['Purpose / settings / issues','',' purpose']].map(([name, mode, cls]) => {
       const id = 't-' + slug(name) + '-' + i;
-      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') || name.endsWith('Roll / clip') ? ' placeholder=" "' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea>' + (name.startsWith('Purpose') ? '<span class="phint" aria-hidden="true">Purpose / settings / issues</span>' : name.endsWith('Roll / clip') ? '<span class="chint" aria-hidden="true">Clip</span>' : '') + '</label>';
+      return '<label class="cell' + cls + '" for="' + id + '"><textarea class="box tbox" rows="1" id="' + id + '" name="' + name + ' ' + (i+1) + '" data-take aria-label="' + name + ', row ' + (i+1) + '"' + (name.startsWith('Purpose') || name.endsWith('Roll / clip') ? ' placeholder=" "' : '') + (mode ? ' inputmode="' + mode + '"' : '') + ' enterkeyhint="next"></textarea>' + (name.startsWith('Purpose') ? '<span class="phint" aria-hidden="true">Purpose / settings / issues</span><button type="button" class="circbtn" hidden>' + CIRC_ICON + '</button>' : name.endsWith('Roll / clip') ? '<span class="chint" aria-hidden="true">Clip</span>' : '') + '</label>';
     }).join('') + '</div>';
 byId('takes').innerHTML =
   '<div class="row head"><span class="cap">Take<span class="xnum"> #</span></span><span class="cap tccap">TC</span>' + CAMS.map(([L], c) => '<span class="cap ' + camCls(c) + '" data-cam="' + c + '"><span class="campill ' + camCls(c) + '">' + L + '<span class="pw"> clip</span></span></span>').join('') + '<span class="cap purpcap">Purpose / settings / issues</span></div>' +
@@ -1804,7 +1823,36 @@ function renderDrawings(s) {
 }
 /* ---------- Takes: as many as the setup needs ---------- */
 const TAKE_KEY = /^(Take|TC|(?:[A-Z] )?Roll \/ clip|Purpose \/ settings \/ issues) (\d+)$/;
-const isTakeKey = k => TAKE_KEY.test(k);
+const isTakeKey = k => TAKE_KEY.test(k) || /^Circled \d+$/.test(k);
+/* v157: circled takes. 'Circled N' = '✓' belongs to the take number on row N; with no number there it doesn't count */
+const circled = (s, r) => !!(String(s?.values?.['Circled ' + r] || '').trim() && String(s.values['Take ' + r] || '').trim());
+const circledTakes = s => takesUsed(s).filter(r => circled(s, r)).map(r => String(s.values['Take ' + r]).trim());
+function paintCircles(s = shot()) {
+  byId('takes').querySelectorAll('.row[data-row]').forEach(row => {
+    const r = +row.dataset.row + 1, num = String(s?.values?.['Take ' + r] || '').trim(), on = circled(s, r);
+    const btn = row.querySelector('.circbtn'), box = row.querySelector('[name="Take ' + r + '"]'); if (!btn || !box) return;
+    btn.hidden = !num; btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', (on ? 'Uncircle take ' : 'Circle take ') + num);
+    row.classList.toggle('circled', on);
+    let ring = row.querySelector('.tring'); if (!on) { ring?.remove(); return; }
+    if (!ring) { ring = document.createElement('span'); ring.className = 'tring'; ring.setAttribute('aria-hidden', 'true'); box.parentElement.appendChild(ring); }
+    const cs = getComputedStyle(box), size = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || size * 1.35, d = Math.round(size * 1.65);
+    ring.textContent = num; ring.style.font = cs.fontWeight + ' ' + cs.fontSize + '/1 ' + cs.fontFamily; ring.style.minWidth = ring.style.height = d + 'px';
+    const cx = box.offsetLeft + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft), cy = box.offsetTop + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + lh / 2;
+    const tw = Math.min(ring.scrollWidth, box.clientWidth); ring.style.left = '0px';
+    const probe = document.createRange(); probe.selectNodeContents(ring); const textW = probe.getBoundingClientRect().width || tw;
+    ring.style.width = Math.max(d, Math.ceil(textW + size * .75)) + 'px';
+    ring.style.left = (cx + textW / 2) + 'px'; ring.style.top = cy + 'px';
+  });
+}
+byId('takes').addEventListener('click', e => {
+  const b = e.target.closest('.circbtn'); if (!b) return; e.preventDefault();
+  if (shotLocked()) { lockBump(); return; }
+  const s = shot(), r = +b.closest('.row').dataset.row + 1, on = circled(s, r), num = String(s.values['Take ' + r]).trim();
+  pushUndo((on ? 'uncircling take ' : 'circling take ') + num); lastTypeKey = '';
+  if (on) delete s.values['Circled ' + r]; else s.values['Circled ' + r] = '✓';
+  s.updated = Date.now(); touchProject(); save(); paintCircles(s);
+});
+form.addEventListener('input', e => { if (/^Take \d+$/.test(e.target.name || '')) setTimeout(paintCircles, 0); });
 function takesUsed(s) { /* row numbers (1-based) that hold anything, in order */
   const rows = new Set();
   for (const [k, v] of Object.entries(s.values || {})) { const m = k.match(TAKE_KEY); if (m && String(v).trim()) rows.add(+m[2]); }
@@ -1901,6 +1949,7 @@ function showTakes(s, n = takeRowCount(s)) {
   const note = byId('takeNote'); note.hidden = !(exp && last > TAKE_ROWS);
   if (!note.hidden) note.innerHTML = '<b>Takes ' + (TAKE_ROWS + 1) + '–' + last + '</b> continue in the take log at the end of this shot’s pages.';
   if (!exp) takeSuggest(s); else takeSuggest(null);
+  paintCircles(s);
 }
 /* Keep the Take column in view while the log slides sideways */
 { /* pinned Take / TC / notes follow the sideways scroll; clamped so a bounce can't drag them */
@@ -1932,7 +1981,7 @@ function render() {
   byId('count').innerHTML = '<b class="cnow"><span class="cw">Shot </span>' + (cur + 1) + '</b><span class="cof"> of ' + shots.length + '</span>';
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
   byId('projName').textContent = project()?.name || '';
-  updateLock();
+  updateLock(); updateTv();
   byId('prev').disabled = byId('fPrev').disabled = cur === 0;
   byId('next').disabled = byId('fNext').disabled = cur === shots.length - 1;
   updateLegend();
@@ -2095,10 +2144,10 @@ function xlNotes(s) {
   if (v('Shot description')) out.push(v('Shot description'));
   if (v('Location')) out.push('Location: ' + v('Location'));
   const takes = [], used = takesUsed(s);
-  if (used.length > 6) takes.push(used.length + ' takes – see the Takes tab');
+  if (used.length > 6) takes.push(used.length + ' takes' + (circledTakes(s).length ? ', circled: ' + circledTakes(s).join(', ') : '') + ' – see the Takes tab');
   else for (const r of used) {
     const clips = CAMS.slice(0, n).map(([L, kp], i) => v(kp + 'Roll / clip ' + r) && camLabel(s, i) + ' clip ' + v(kp + 'Roll / clip ' + r)).filter(Boolean);
-    const line = [v('Take ' + r) && 'Take ' + v('Take ' + r), v('TC ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
+    const line = [v('Take ' + r) && 'Take ' + v('Take ' + r) + (circled(s, r) ? ' (CIRCLED)' : ''), v('TC ' + r), clips.join(' · '), v('Purpose / settings / issues ' + r)].filter(Boolean).join(' – ');
     if (line) takes.push(line);
   }
   if (takes.length) out.push(takes.join('\n'));
@@ -2160,8 +2209,8 @@ async function exportSheet(indices, filename, out) { /* out: collect the file th
       cams.forEach((i, k) => {
         const [L, kp] = CAMS[i], first = k === 0;
         const ht = [v(kp + 'Height'), v(kp + 'Tilt') && 'Tilt ' + v(kp + 'Tilt'), v(kp + 'Background distance') && 'BG ' + v(kp + 'Background distance')].filter(Boolean).join(', ');
-        const vals = [first ? (v('Scene') ? 'Sc ' + v('Scene') : '') : '', v(kp + 'Camera roll') || camLabel(s, i) + ' cam', first ? v('Shot') : '', '', first ? notes : '',
-          v(kp + 'Lens'), v(kp + 'FPS'), v(kp + 'T-stop'), v(kp + 'Subject distance'), ht, v(kp + 'WB'), v(kp + 'Shutter'), v(kp + 'ISO'), first ? time : '', v(kp + 'Filters'), ''];
+        const vals = [first ? [v('Episode') && 'Ep ' + v('Episode'), v('Scene') && 'Sc ' + v('Scene')].filter(Boolean).join('\n') : '', v(kp + 'Camera roll') || camLabel(s, i) + ' cam', first ? v('Shot') : '', '', first ? notes : '',
+          [v(kp + 'Lens'), v(kp + 'Lens type')].filter(Boolean).join('\n'), v(kp + 'FPS'), v(kp + 'T-stop'), v(kp + 'Subject distance'), ht, v(kp + 'WB'), v(kp + 'Shutter'), v(kp + 'ISO'), first ? time : '', v(kp + 'Filters'), ''];
         const sty = [5, 5, 6, 5, 4, 5, 5, 5, 5, 5, 5, 5, 5, 7, 5, 5];
         const camSty = camStyle(camColor(s, i));
         addRow(r => vals.map((x, c) => cell(colName(c) + r, c === 1 ? camSty : sty[c], x)).join(''), each);
@@ -2221,18 +2270,18 @@ async function exportSheet(indices, filename, out) { /* out: collect the file th
     const names = [], nameColor = {};
     for (const s of list) for (const r of takesUsed(s)) for (let i = 0; i < camCount(s); i++)
       if ((s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim() && !names.includes(camLabel(s, i))) { names.push(camLabel(s, i)); nameColor[camLabel(s, i)] = camColor(s, i); }
-    const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take #', 8], ['TC', 9], ...names.map(n => [n + ' clip #', 12]), ['Purpose / settings / issues', 60]];
+    const tcols = [['Day', 16], ['Scene', 10], ['Shot', 12], ['Take #', 8], ['Circled', 9], ['TC', 9], ...names.map(n => [n + ' clip #', 12]), ['Purpose / settings / issues', 60]];
     const trows = [], tl = colName(tcols.length - 1);
     const tAdd = (cells, ht) => { const r = trows.length + 1; trows.push('<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>' + cells(r) + '</row>'); };
-    tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, c >= 5 && c < 5 + names.length ? camStyle(nameColor[names[c - 5]]) : 2, h)).join(''), 30);
+    tAdd(r => tcols.map(([h], c) => cell(colName(c) + r, c >= 6 && c < 6 + names.length ? camStyle(nameColor[names[c - 6]]) : 2, h)).join(''), 30);
     for (const s of list) {
       const v = k => (s.values[k] || '').trim(), dayList = list.filter(x => dayKey(x) === dayKey(s));
       const sd = dayList.map(x => (x.values['Shoot day'] || '').trim()).find(Boolean), dt = dayList.map(x => (x.values.Date || '').trim()).find(Boolean) || new Date(s.created).toLocaleDateString('en-US', {month:'2-digit', day:'2-digit', year:'2-digit'});
       for (const r of takesUsed(s)) {
         const byName = {}; for (let i = 0; i < camCount(s); i++) byName[camLabel(s, i)] = v(CAMS[i][1] + 'Roll / clip ' + r);
-        const vals = [(sd ? 'Day ' + sd + ' – ' : '') + dt, v('Scene') ? 'Sc ' + v('Scene') : '', v('Shot'), v('Take ' + r), v('TC ' + r), ...names.map(n => byName[n] || ''), v('Purpose / settings / issues ' + r)];
+        const vals = [(sd ? 'Day ' + sd + ' – ' : '') + dt, [v('Episode') && 'Ep ' + v('Episode'), v('Scene') && 'Sc ' + v('Scene')].filter(Boolean).join('\n'), v('Shot'), v('Take ' + r), circled(s, r) ? 'Yes' : '', v('TC ' + r), ...names.map(n => byName[n] || ''), v('Purpose / settings / issues ' + r)];
         const lines = xlLines(vals[vals.length - 1], 60);
-        tAdd(rr => vals.map((x, c) => cell(colName(c) + rr, c === vals.length - 1 ? 4 : 5, x)).join(''), Math.max(18, lines * 13 + 6));
+        tAdd(rr => vals.map((x, c) => cell(colName(c) + rr, c === vals.length - 1 ? 4 : 5, x)).join(''), Math.max(v('Episode') ? 30 : 18, lines * 13 + 6));
       }
     }
     if (trows.length === 1) tAdd(r => cell('A' + r, 4, 'No takes logged in these shots.'));
@@ -3142,7 +3191,7 @@ byId('shareBackup').onclick = () => shareAgain(byId('shareBackup'));
 const saveFile = (blob, filename, mime) => deliver(blob, filename, mime);
 function nameFor(s, suffix) {
   const v = k => (s.values[k] || '').trim();
-  const parts = [v('Project') || project()?.name || '', v('Scene') && 'Sc' + v('Scene'), v('Shot') && 'Sh' + v('Shot'), v('Date')].filter(Boolean);
+  const parts = [v('Project') || project()?.name || '', v('Episode') && 'Ep' + v('Episode'), v('Scene') && 'Sc' + v('Scene'), v('Shot') && 'Sh' + v('Shot'), v('Date')].filter(Boolean);
   return ((parts.length ? parts.join('_') : 'VFX_Shot_Notes') + (suffix || '')).replace(/[\\/:*?"<>|]+/g,'-') + '.pdf';
 }
 async function waitImages() {
@@ -3203,7 +3252,7 @@ async function imageData(blob) {
 /* Photos past four go on extra pages after their sheet: same size and spacing as on the sheet, titled with the shot */
 async function extraPages(pdf, s, i, m, tile, alias) {
   const v = k => (s.values[k] || '').trim(), keys = extraKeys(s);
-  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
+  const title = [v('Project'), v('Episode') && 'Ep ' + v('Episode'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
   const desc = v('Shot description');
   const added = []; let k = 0, page = 0;
   while (k < keys.length) {
@@ -3236,7 +3285,7 @@ async function extraPages(pdf, s, i, m, tile, alias) {
 /* Drawings: their own pages after the extra photos, up to two per page, as large as fits */
 async function drawingPages(pdf, s, i, m, alias) {
   const v = k => (s.values[k] || '').trim(), keys = drawKeys(s);
-  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
+  const title = [v('Project'), v('Episode') && 'Ep ' + v('Episode'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
   const added = [], cw = 8.5 - 2 * m;
   for (let k = 0, page = 0; k < keys.length; page++) {
     pdf.addPage([8.5,14], 'portrait');
@@ -3265,7 +3314,7 @@ async function drawingPages(pdf, s, i, m, alias) {
 const takeClips = (s, r) => Array.from({length: camCount(s)}, (_, i) => [camLabel(s, i), (s.values[CAMS[i][1] + 'Roll / clip ' + r] || '').trim()]).filter(([, x]) => x).map(([L, x]) => L + ' clip ' + x).join('  ·  ');
 async function takesPages(pdf, s, i, m) {
   const v = k => (s.values[k] || '').trim(), rows = takesUsed(s).filter(r => r > TAKE_ROWS), cw = 8.5 - 2 * m;
-  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
+  const title = [v('Project'), v('Episode') && 'Ep ' + v('Episode'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (i + 1);
   const colW = [.6, .75, 2.1, cw - .6 - .75 - 2.1], heads = ['Take #', 'TC', 'Clip # by camera', 'Purpose / settings / issues'], pad = .07, lh = .17;
   let y = 14, page = 0, shade = false;
   const header = () => {
@@ -3294,7 +3343,9 @@ async function takesPages(pdf, s, i, m) {
     let x = m;
     cells.forEach((lines, c) => {
       pdf.setFont('helvetica', c === 0 ? 'bold' : 'normal'); pdf.setTextColor(15, 27, 45);
-      lines.forEach((ln, k) => pdf.text(ln, x + pad, y + .19 + k * lh));
+      const tx = x + pad + (c === 0 ? .06 : 0);
+      lines.forEach((ln, k) => pdf.text(ln, tx, y + .19 + k * lh));
+      if (c === 0 && circled(s, r)) { const w = pdf.getTextWidth(lines[0]); pdf.setDrawColor(15, 47, 99); pdf.setLineWidth(.018); pdf.ellipse(tx + w / 2, y + .145, Math.max(.12, w / 2 + .06), .12, 'S'); pdf.setDrawColor(200, 212, 227); pdf.setLineWidth(.01); }
       pdf.rect(x, y, colW[c], h, 'S'); x += colW[c];
     });
     y += h;
@@ -3319,7 +3370,7 @@ function attachData(pdf, payload) {
 /* Cameras past D: blocks of four, stacked on the shot's last page(s), each titled with the shot */
 async function camPages(pdf, s, m, scale, alias) {
   const n = camCount(s), v = k => (s.values[k] || '').trim(), h1 = byId('sheet').querySelector('.titlebar h1'), oldH1 = h1.textContent;
-  const title = [v('Project'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (cur + 1);
+  const title = [v('Project'), v('Episode') && 'Ep ' + v('Episode'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot'), v('Shoot day') && 'Day ' + v('Shoot day'), v('Date')].filter(Boolean).join('  ·  ') || 'Shot ' + (cur + 1);
   document.body.classList.add('camsonly'); byId('camsTitle').hidden = false; byId('camsTitle').textContent = title;
   let y = 14, first = true;
   try {
@@ -3434,16 +3485,16 @@ function csvTables(indices) {
   const camF = CAM_FIELDS.map(f => f[1]);
   for (const i of indices) {
     const s = shots[i], v = k => s.values[k] || '', n = camCount(s), proj = v('Project').trim() || project()?.name || '', used = takesUsed(s);
-    const base = [proj, v('Shoot day'), v('Date'), v('Scene'), v('Shot')], stem = [v('Scene') && 'Sc' + v('Scene'), v('Shot') || 'Setup' + (i + 1)];
+    const base = [proj, v('Shoot day'), v('Date'), v('Scene'), v('Shot')], stem = [v('Episode') && 'Ep' + v('Episode'), v('Scene') && 'Sc' + v('Scene'), v('Shot') || 'Setup' + (i + 1)];
     const waiting = k => s.carried?.[k] && v(k).trim();
     for (let c = 0; c < n; c++) {
       const [, kp] = CAMS[c], L = camLabel(s, c);
-      const open = [...['Project','Shoot day','Date','Scene','Shot'].filter(waiting), ...camF.filter(k => waiting(kp + k)), ...CSV_SHARED.filter(([, k]) => waiting(k)).map(([h]) => h)];
-      setups.push([unique([...stem, L]), ...base, L, ...camF.map(k => v(kp + k)), ...CSV_SHARED.map(([, k]) => v(k)), used.length, open.join('; '), s.id]);
+      const open = [...['Project','Shoot day','Date','Episode','Scene','Shot'].filter(waiting), ...camF.filter(k => waiting(kp + k)), ...CSV_SHARED.filter(([, k]) => waiting(k)).map(([h]) => h)];
+      setups.push([unique([...stem, L]), ...base, L, ...camF.map(k => v(kp + k)), ...CSV_SHARED.map(([, k]) => v(k)), used.length, open.join('; '), circledTakes(s).join('; '), v('Episode'), s.id]);
     }
     for (const r of used) {
       const take = v('Take ' + r), row = (L, roll, clip, kp) => [unique([...stem, 'T' + (take.trim() || r), L]), ...base, take, L, roll, clip, (/(\d+)\D*$/.exec(clip) || [])[1]?.replace(/^0+(?=\d)/, '') || '',
-        v('TC ' + r).replace(/^tc\s*/i, ''), v('Purpose / settings / issues ' + r), ...['Lens','T-stop','ISO','FPS'].map(k => kp == null ? '' : v(kp + k)), s.id];
+        v('TC ' + r).replace(/^tc\s*/i, ''), v('Purpose / settings / issues ' + r), ...['Lens','T-stop','ISO','FPS','Lens type'].map(k => kp == null ? '' : v(kp + k)), circled(s, r) ? 'Yes' : '', v('Episode'), s.id];
       let any = false;
       for (let c = 0; c < n; c++) {
         const [, kp] = CAMS[c], clip = v(kp + 'Roll / clip ' + r).trim(); if (!clip) continue;
@@ -3454,8 +3505,8 @@ function csvTables(indices) {
   }
   const first = ['Name','Project','Shoot day','Date','Scene','Shot'];
   return {
-    setups: csvFile([...first, 'Camera', ...camF, ...CSV_SHARED.map(([h]) => h), 'Takes logged', 'Carried over not confirmed', 'Setup ID'], setups),
-    clips: csvFile([...first, 'Take', 'Camera', 'Camera roll', 'Clip', 'Clip number', 'Phone time', 'Take notes', 'Lens', 'T-stop', 'ISO', 'FPS', 'Setup ID'], clips)
+    setups: csvFile([...first, 'Camera', ...camF, ...CSV_SHARED.map(([h]) => h), 'Takes logged', 'Carried over not confirmed', 'Circled takes', 'Episode', 'Setup ID'], setups),
+    clips: csvFile([...first, 'Take', 'Camera', 'Camera roll', 'Clip', 'Clip number', 'Phone time', 'Take notes', 'Lens', 'T-stop', 'ISO', 'FPS', 'Lens type', 'Circled', 'Episode', 'Setup ID'], clips)
   };
 }
 async function exportCsv(indices, filename, out) {
@@ -3735,7 +3786,7 @@ function renderDir() {
       '<button type="button" class="linkbtn fsel">' + (allSel ? 'Clear' : 'Select all') + '</button></div><div class="list">';
     for (const [s, i] of items) {
       const v = k => (s.values[k] || '').trim();
-      const title = [v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot')].filter(Boolean).join(' · ') || 'Untitled shot';
+      const title = [v('Episode') && 'Ep ' + v('Episode'), v('Scene') && 'Sc ' + v('Scene'), v('Shot') && 'Shot ' + v('Shot')].filter(Boolean).join(' · ') || 'Untitled shot';
       const pic = [...PHOTO_NAMES, ...OLD_PHOTOS, ...extraKeys(s), ...drawKeys(s)].map(k => s.photos[k]).find(Boolean);
       let thumb = '<span class="thumb">No photo</span>';
       if (pic && open) { const u = URL.createObjectURL(pic); dirUrls.push(u); thumb = '<span class="thumb"><img src="' + u + '" alt=""></span>'; }
@@ -3745,7 +3796,7 @@ function renderDir() {
       const lensLine = CAMS.slice(0, camCount(s)).map(([, kp], ci) => [ci, v(kp + 'Lens')]).filter(([ci, x]) => x || (ci === 0 && camHas(s, 0)))
         .map(([ci, x]) => '<span class="lz"><span class="lzc" style="background:' + camColor(s, ci) + ';color:' + camInk(camColor(s, ci)) + '">' + esc(camLabel(s, ci)) + '</span><span class="lzt">' + (x ? hl(x, q) : '<i>no lens</i>') + '</span></span>').join('');
       const when = v('Date') || new Date(s.created || Date.now()).toLocaleDateString('en-US', {month: '2-digit', day: '2-digit', year: '2-digit'});
-      const chips = [['Roll', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || ''], ['Date', when]]
+      const chips = [['Roll', ab('Camera roll')], ['Loc', v('Location')], ['Takes', takes || ''], ['Circled', circledTakes(s).join(', ')], ['Date', when]]
         .filter(([, x]) => x).map(([k, x]) => '<span' + (k === 'Loc' ? ' class="cloc"' : '') + '><b>' + k + '</b>' + hl(String(x), q) + '</span>').join('');
       html += '<button type="button" class="item' + (i === cur ? ' current' : '') + (selected.has(s.id) ? ' sel' : '') + '" data-i="' + i + '" data-id="' + s.id + '"' + (selecting ? ' aria-pressed="' + selected.has(s.id) + '"' : '') + '>' +
         '<span class="tick" aria-hidden="true">' + (selected.has(s.id) ? '✓' : '') + '</span>' + thumb +
@@ -3865,7 +3916,7 @@ byId('moveGo').onclick = () => {
 /* ---------- Project settings ---------- */
 function openSettings() {
   setView('settings');
-  byId('setTitle').textContent = project()?.name || 'Project'; updateLock();
+  byId('setTitle').textContent = project()?.name || 'Project'; updateLock(); updateTv();
   const n = shots.filter(hasContent).length;
   byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots');
   byId('renameInput').value = project()?.name || '';
@@ -4171,7 +4222,7 @@ form.addEventListener('change', e => {
   const v = normDate(el.value); if (v !== el.value) { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); }
 });
 /* Quick picks: values already used in this project for Lens, ISO, FPS and Filters, one tap to fill */
-const PICK_FIELDS = new Set(['Lens', 'ISO', 'FPS', 'Filters']);
+const PICK_FIELDS = new Set(['Lens', 'Lens type', 'ISO', 'FPS', 'Filters']);
 const pickBase = name => name.replace(/^[A-Z]{1,3} (?=\S)/, '');
 function pickValues(base, own) {
   const seen = new Map();
@@ -4313,6 +4364,20 @@ byId('backupNagLater').onclick = () => { try { localStorage.setItem('vfx-backup-
 function lockSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
 function projLocked() { return !!project()?.locked; }
 function shotLocked() { return projLocked() || !!shot()?.locked; }
+/* v157: TV shows. The Episode box shows when the project is marked as a TV show, or when any of its shots has an episode (an import) */
+const hasEpisodes = () => shots.some(x => String(x.values?.Episode || '').trim());
+function updateTv() {
+  const on = !!project()?.tv || hasEpisodes();
+  document.body.classList.toggle('tvshow', on);
+  const b = byId('tvProj'); if (b) { b.textContent = on ? 'Remove Episode box' : 'Add Episode box'; b.setAttribute('aria-pressed', on); }
+}
+byId('tvProj').onclick = () => {
+  const p = project(); if (!p) return;
+  if (projLocked()) { lockBump(); byId('dirStatus').textContent = 'This project is locked. Unlock it first.'; return; }
+  if (hasEpisodes()) { byId('dirStatus').textContent = 'Some shots have an episode number. Clear those first, so nothing gets hidden.'; return; }
+  p.tv = !p.tv; save(); updateTv();
+  byId('dirStatus').textContent = p.tv ? 'Episode box added next to Scene.' : 'Episode box removed.';
+};
 function updateLock() {
   const s = shot(), pl = projLocked(), on = shotLocked();
   document.body.classList.toggle('locked', on);
@@ -4401,7 +4466,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 156'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 157'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

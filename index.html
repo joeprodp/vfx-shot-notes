@@ -942,6 +942,20 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 #takes .cell.purpose .box{overflow-wrap:break-word;width:100%;min-width:0}
 #takes .cell.purpose .phint{display:none;position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;font:italic 15px -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;white-space:nowrap;overflow:hidden;max-width:calc(100% - 26px)}
 body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:block}
+#takes .head .cap[data-cam] .campill{cursor:pointer}
+#takes .head .cap[data-cam] .campill:active{filter:brightness(.9)}
+/* v151: edit a camera's roll from its take-log pill; + New card adds "/003" */
+#rollPop{position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));padding:12px;border-radius:9px;background:var(--sheet);border:2px solid var(--hl);box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#rollPop .rpt{display:flex;align-items:center;gap:8px;margin-bottom:8px;font:700 13px var(--sans);color:var(--muted)}
+#rollPop .rpt .campill{font-size:13px}
+#rollPop input{width:100%;box-sizing:border-box;font:600 18px var(--sans);padding:9px 10px;border-radius:6px;border:2px solid var(--hl);background:var(--field);color:var(--fg)}
+#rollPop .rpb{display:flex;gap:8px;margin-top:10px}
+#rollPop .rpb button{flex:1 1 0;min-height:42px;padding:4px 6px;border-radius:6px;font:700 14px var(--sans);white-space:nowrap}
+#rollPop #rpNew{flex-grow:1.35}
+#rollPop #rpNew{background:var(--hl-soft);color:var(--accent);border:2px solid var(--hl)}
+#rollPop #rpOk{background:var(--hl);color:var(--hl-ink);border:0}
+#rollPop #rpCancel{background:transparent;color:var(--muted);border:1px solid var(--line)}
+#rollPop .rph{margin:8px 0 0;font:12px var(--sans);color:var(--muted)}
 #takes .head .campill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 /* v149: next take / clip suggested in faint italic; a tap on the box takes it, otherwise it stays blank (that camera didn't roll) */
 #takes .tsugg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 4px;pointer-events:none;text-align:left;color:var(--accent);opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1164,7 +1178,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 150 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 151 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1181,7 +1195,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 150</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 151</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1690,7 +1704,45 @@ function takeRollLabel(s, i) {
 function takeHead(s, i, t = form.querySelector('#takes .head .cap[data-cam="' + i + '"] .campill')) {
   if (!t) return; const L = camLabel(s, i), r = takeRollLabel(s, i);
   t.innerHTML = r ? esc(r) : esc(L) + '<span class="pw"> clip</span>';
-  t.classList.toggle('hasroll', !!r); t.title = r ? L + ' cam · roll ' + r : '';
+  t.classList.toggle('hasroll', !!r); t.title = r ? L + ' cam · roll ' + r + ' · tap to edit' : 'Tap to add ' + L + ' cam roll'; t.setAttribute('role', 'button'); t.tabIndex = 0;
+}
+{ /* tap a camera's pill in the take log to edit its roll (same box as the camera table) */
+  const pop = document.createElement('div'); pop.id = 'rollPop'; pop.hidden = true; pop.setAttribute('role', 'dialog');
+  pop.innerHTML = '<div class="rpt"><span class="campill" id="rpPill"></span><span>Camera roll</span></div><input id="rpIn" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">' +
+    '<div class="rpb"><button type="button" id="rpNew">+ New card</button><button type="button" id="rpCancel">Cancel</button><button type="button" id="rpOk">Done</button></div>' +
+    '<p class="rph">Card changed mid-scene? <b>+ New card</b> adds the next roll after a slash, e.g. A002/003.</p>';
+  document.body.appendChild(pop);
+  let cam = -1;
+  const inp = pop.querySelector('#rpIn'), close = () => { pop.hidden = true; cam = -1; };
+  const nextCard = v => { /* A002 -> A002/003 ; A002/003 -> A002/003/004 */
+    v = v.trim(); if (!v) return v; const last = v.split('/').pop(), n = nextSeq(last), d = (n.match(/(\d+)\D*$/) || [])[1];
+    return d ? v + '/' + d : v;
+  };
+  byId('takes').addEventListener('click', e => {
+    const pill = e.target.closest('.head .cap[data-cam] .campill'); if (!pill) return;
+    if (shotLocked()) { lockBump(); return; }
+    const s = shot(), i = +pill.closest('.cap').dataset.cam; if (!s) return;
+    cam = i; const box = byId(CAMS[i][2] + 'camera-roll');
+    const p2 = pop.querySelector('#rpPill'); p2.textContent = camLabel(s, i) + ' cam'; p2.style.setProperty('--c0', camColor(s, i)); p2.style.setProperty('--ct', camInk(camColor(s, i)));
+    p2.style.background = camColor(s, i); p2.style.color = camInk(camColor(s, i));
+    inp.value = box?.value || ''; inp.placeholder = 'e.g. ' + camLabel(s, i) + '001';
+    const r = pill.getBoundingClientRect(); pop.hidden = false;
+    const w = pop.offsetWidth; pop.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
+    pop.style.top = Math.min(r.bottom + 8, innerHeight - pop.offsetHeight - 12) + 'px';
+    inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch {}
+  });
+  const save = () => {
+    if (cam < 0) return close(); const box = byId(CAMS[cam][2] + 'camera-roll'), v = inp.value.trim();
+    if (box && box.value !== v) { box.value = v; box.dispatchEvent(new Event('input', {bubbles: true})); box.dispatchEvent(new Event('change', {bubbles: true})); }
+    close();
+  };
+  pop.querySelector('#rpNew').addEventListener('pointerdown', e => e.preventDefault());
+  pop.querySelector('#rpNew').onclick = () => { if (!inp.value.trim()) { const s = shot(); inp.value = s ? camLabel(s, cam) + '001' : ''; } else inp.value = nextCard(inp.value); inp.focus(); };
+  pop.querySelector('#rpOk').onclick = save;
+  pop.querySelector('#rpCancel').onclick = close;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } else if (e.key === 'Escape') close(); });
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest?.('#takes .head .campill')) close(); }, true);
+  window.addEventListener('scroll', () => { if (!pop.hidden && document.activeElement !== inp) close(); }, {passive: true});
 }
 form.addEventListener('input', e => { /* follows the Camera roll box as you type */
   const m = (e.target.name || '').match(/^(?:([A-Z]) )?Camera roll$/); if (!m) return;
@@ -4305,7 +4357,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 150'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 151'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

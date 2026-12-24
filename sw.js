@@ -1,7 +1,7 @@
 /* VFX Shot Notes service worker: keeps the app working offline on set.
    Serves from cache first, then refreshes the cache in the background (bypassing the HTTP cache) so updates arrive quickly. */
-const CACHE = 'vfx-shot-notes-v169';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'vendor/html2canvas.min.js', 'vendor/jspdf.umd.min.js',
+const CACHE = 'vfx-shot-notes-v170';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'vendor/html2canvas.min.js', 'vendor/jspdf.umd.min.js', 'convert.js',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

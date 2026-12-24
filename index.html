@@ -488,7 +488,7 @@ body.exporting button.camren::after{content:""}
 .brand .gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .brand .gear:active{transform:scale(.95)}
 #system{max-width:900px;margin:auto;background:var(--sheet);padding:22px 24px 26px;border-radius:10px;box-shadow:0 1px 2px rgba(10,30,60,.06),0 12px 32px -14px rgba(10,30,60,.28);border:1px solid var(--card-edge)}
-body:not(.view-system) #system{display:none}
+body:not(.view-system) #system,body:not(.view-convert) #convert{display:none}
 body.view-system .toolbar{display:none}
 .sysback{margin-bottom:12px}
 #system .setblock .seg{margin-top:2px}
@@ -1038,6 +1038,7 @@ body.exporting .lockchip{display:none}
 .impq{margin:4px 0 0;font:700 15px var(--sans)}
 .improw{display:flex!important;justify-content:space-between;gap:12px;padding:10px 12px!important;min-height:56px}
 .improw:hover{background:var(--field)}
+.impconv{text-align:left;align-items:center;width:100%;background:var(--sheet);border:1px solid var(--line)}
 .improw b{font-weight:700;font-size:15px}
 .improw em{font:700 11px var(--sans);padding:2px 7px;margin-left:5px;border-radius:999px;background:var(--hl);color:var(--hl-ink)}
 .improw small{display:block;margin-top:2px;font:500 13px/1.35 var(--sans);color:var(--muted)}
@@ -1272,8 +1273,13 @@ body.sorting,body.sorting *{cursor:grabbing}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 169 · ⚙︎ System settings for Light / Dark and updates</p>
+  <div class="section-label">Old notes</div>
+  <div class="library"><button type="button" class="openConv" data-from="projects">Convert old notes…</button><span class="libnote">From Apple Notes, PDFs, text files or any CSV.</span></div>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 170 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
+
+<!-- Notes converter: convert.js draws it (v170) -->
+<section id="convert" aria-label="Convert old notes"></section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
 <section id="system" aria-label="System settings">
@@ -1289,7 +1295,7 @@ body.sorting,body.sorting *{cursor:grabbing}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 169</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 170</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1349,7 +1355,7 @@ body.sorting,body.sorting *{cursor:grabbing}
       <span class="restore improw"><span><b>ZoeLog JSON</b> <em>Best</em><small>Every setting, take, clip number and time.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="importZoe" accept=".json,application/json" aria-label="Import a ZoeLog JSON file"></span>
       <span class="restore improw"><span><b>ZoeLog CSV</b><small>Good, but crew names are missing and ZoeLog garbles some apostrophes and quotes. Most are repaired.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="importZoeCsv" accept=".csv,text/csv" aria-label="Import a ZoeLog CSV file"></span>
       <span class="restore improw"><span><b>ZoeLog PDF</b><small>Last resort. It has no clip numbers and no take times, so those boxes stay empty.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><input type="file" id="importZoePdf" accept="application/pdf,.pdf" aria-label="Import a ZoeLog PDF file"></span>
-      <p class="libnote">ZoeLog’s Text / RTF file can’t be imported: it has no shoot date and no clip numbers.</p>
+      <button type="button" class="improw impconv openConv" data-from="settings"><span><b>Any other notes</b><small>Apple Notes, other PDFs, RTF or text files, pasted notes, or a CSV from any app. Opens the notes converter.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       <details class="imphow"><summary>How the AC gets you the ZoeLog JSON</summary>
         <p class="libnote">It’s easy to miss in ZoeLog. The AC doesn’t need to know what it is, just where to tap:</p>
         <ol class="zoesteps">
@@ -1362,6 +1368,7 @@ body.sorting,body.sorting *{cursor:grabbing}
       </details>
     </div>
     <p id="impStatus" class="libnote" role="status"></p>
+    <button type="button" id="impConv" hidden>Open it in the notes converter</button>
     <div id="zoeAsk" class="zoeask" hidden><p id="zoeMsg"></p><p id="zoeWarn" class="zoewarn" hidden></p><button id="zoeYes" class="primary" type="button">Import</button> <button id="zoeNo" type="button">Cancel</button></div>
     <details id="zoeDiffs" class="zoediffs" hidden></details>
   </div>
@@ -1768,7 +1775,7 @@ async function load() {
     lastStamp = pastMax([...lib.shots.map(s => s.created || 0), ...lib.projects.map(p => p.created || 0)]);
   } catch { warn(); }
   if (!lib.projects.find(p => p.id === curProject)) curProject = null;
-  showProjects();
+  showProjects(); if (location.hash === '#convert') setTimeout(() => openConverter('projects'), 0); /* .../vfx-shot-notes/#convert opens the converter */
 }
 
 /* ---------- Render the current shot ---------- */
@@ -3181,7 +3188,7 @@ form.addEventListener('keydown', e => {
 });
 
 /* ---------- Views ---------- */
-function setView(v) { if (v !== 'sheet' && !byId('findBar').hidden) closeFind(); document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings', 'view-system'); document.body.classList.add('view-' + v); document.querySelectorAll('.searchspacer').forEach(x => x.style.height = '0px'); window.scrollTo({top:0}); }
+function setView(v) { if (v !== 'sheet' && !byId('findBar').hidden) closeFind(); document.body.classList.remove('view-projects', 'view-sheet', 'view-dir', 'view-settings', 'view-system', 'view-convert'); document.body.classList.add('view-' + v); document.querySelectorAll('.searchspacer').forEach(x => x.style.height = '0px'); window.scrollTo({top:0}); }
 function openProject(id, index) {
   curProject = id; cur = 0; refreshShots();
   cur = index ?? Math.min(curByProject[id] ?? shots.length - 1, shots.length - 1);
@@ -3950,7 +3957,7 @@ function zoeShots(data) {
   return out;
 }
 /* Fill the empty boxes of a shot already in the project from an imported one. Returns how much changed and what differs. */
-function zoeMerge(s, z) {
+function zoeMerge(s, z, src = 'ZoeLog') {
   const v = s.values, res = {filled:0, differs:[]}, what = [v.Scene && 'Sc ' + v.Scene, v.Shot].filter(Boolean).join(' ');
   const map = []; let n = camCount(s);
   for (let i = 0; i < camCount(z); i++) {
@@ -3961,9 +3968,10 @@ function zoeMerge(s, z) {
   const put = (k, x, label) => {
     if (!x) return; const mine = String(v[k] || '').trim();
     if (!mine) { v[k] = x; delete s.carried[k]; res.filled++; }
-    else if (zNorm(mine) !== zNorm(x)) res.differs.push(what + ' · ' + label + ': yours “' + mine + '”, ZoeLog “' + x + '”');
+    else if (zNorm(mine) !== zNorm(x)) res.differs.push(what + ' · ' + label + ': yours “' + mine + '”, ' + src + ' “' + x + '”');
   };
-  for (const k of ['Date','Episode','Resolution','Framing','Shot description']) put(k, z.values[k], k);
+  for (const k of ['Date','Episode','Shoot day','Location','Resolution','Framing','Shot description','Clean plate','Color chart','HDRI','Element passes','Scan','Ref stills']) put(k, z.values[k], k);
+  { const p = Object.values(z.photos || {}).filter(Boolean); if (p.length) { let n = 0; for (const f of p) { let k = PHOTO_NAMES.find(k => !s.photos[k]); if (!k) { do n++; while (s.photos['Extra ' + n]); k = 'Extra ' + n; } s.photos[k] = f; res.filled++; } } }
   if (z.values.notes) { const add = z.values.notes.split('\n').filter(x => !String(v.notes || '').includes(x)); if (add.length) { v.notes = [String(v.notes || '').trim(), ...add].filter(Boolean).join('\n'); res.filled++; } }
   map.forEach((j, i) => { for (const [, k] of CAM_FIELDS) put(CAMS[j][1] + k, z.values[CAMS[i][1] + k], camLabel(s, j) + ' cam ' + k); });
   const had = takesUsed(s), num = c => (String(c || '').match(/(\d+)\D*$/) || [])[1]?.replace(/^0+/, ''), taken = new Set();
@@ -3982,15 +3990,16 @@ function zoeMerge(s, z) {
   return res;
 }
 let zoePlan = null;
-function planZoe(data) { /* works on copies: nothing changes until Import is tapped */
-  const list = zoeShots(data), plan = {fresh:[], merged:[], differs:[], locked:0, takes:0, list}, used = new Set();
+const planZoe = data => planShots(zoeShots(data), 'ZoeLog');
+function planShots(list, src) { /* works on copies: nothing changes until Import is tapped */
+  const plan = {fresh:[], merged:[], differs:[], locked:0, takes:0, list}, used = new Set();
   const mine = projShots(curProject).filter(hasContent);
   for (const z of list) {
     plan.takes += takesUsed(z).length; const key = zKey((z.values.Scene || '') + (z.values.Shot || ''));
     const at = key ? mine.find(s => !used.has(s.id) && zKey((s.values.Scene || '') + (s.values.Shot || '')) === key && (!s.values.Date || s.carried?.Date || zNorm(s.values.Date) === zNorm(z.values.Date))) : null;
     if (!at) { plan.fresh.push(z); continue; }
     used.add(at.id); if (at.locked) { plan.locked++; continue; }
-    const c = copyShot(at), r = zoeMerge(c, z); plan.differs.push(...r.differs); plan.merged.push({shot:c, filled:r.filled});
+    const c = copyShot(at), r = zoeMerge(c, z, src); plan.differs.push(...r.differs); plan.merged.push({shot:c, filled:r.filled});
   }
   return plan;
 }
@@ -4000,13 +4009,21 @@ function showZoeDiffs(list, done) {
   b.innerHTML = '<summary>' + nOf(list.length, 'box').replace('boxs', 'boxes') + (list.length === 1 ? ' differs' : ' differ') + ' from ZoeLog. ' + (done ? 'Yours were kept.' : 'Yours will be kept.') + '</summary><ul>' + list.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
 }
 /* v169: one import button. Pick the kind of file, then the file; a file picked under the wrong kind still lands in the right reader */
+let convReady = null;
+function openConverter(from, file) { /* convert.js is only loaded when it's needed; the service worker keeps it for offline */
+  convReady = convReady || new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL('convert.js', document.baseURI).href; s.onload = ok; s.onerror = () => { convReady = null; s.remove(); no(new Error('convert.js')); }; document.head.append(s); });
+  return convReady.then(() => Conv.open(from, file)).catch(e => { console.error(e); const m = 'The notes converter isn’t on this device yet. Connect to the internet and try again.'; byId('impStatus').textContent = m; byId('libStatus').textContent = m; });
+}
+document.addEventListener('click', e => { const b = e.target.closest('.openConv'); if (!b) return; if (b.dataset.from === 'settings' && projLocked()) { lockBump('Unlock the project before importing shots into it.'); return; } openConverter(b.dataset.from); });
+let convFile = null; const offerConv = f => { convFile = /can’t be imported/.test(byId('impStatus').textContent) ? f : null; byId('impConv').hidden = !convFile; };
+byId('impConv').onclick = () => openConverter('settings', convFile);
 function impOpen(open) { byId('impTypes').hidden = !open; byId('impOpen').setAttribute('aria-expanded', String(open)); }
 byId('impOpen').onclick = () => { if (projLocked()) { lockBump('Unlock the project before importing shots into it.'); return; } impOpen(byId('impTypes').hidden); };
 for (const [id, read] of [['importPdf', f => importAppPdf(f)], ['importZoe', f => importZoeFile(f)], ['importZoeCsv', f => importZoeFile(f)], ['importZoePdf', f => importZoeFile(f)]]) {
   byId(id).addEventListener('click', e => { if (projLocked()) { e.preventDefault(); lockBump('Unlock the project before importing shots into it.'); } });
   byId(id).addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    byId('impStatus').textContent = ''; byId('zoeAsk').hidden = true; zoePlan = null; showZoeDiffs([]); impOpen(false); await read(f);
+    byId('impStatus').textContent = ''; byId('zoeAsk').hidden = true; zoePlan = null; showZoeDiffs([]); impOpen(false); byId('impConv').hidden = true; await read(f); offerConv(f);
     if (byId('zoeAsk').hidden) byId('impStatus').scrollIntoView({block:'nearest'});
   });
 }
@@ -4014,7 +4031,7 @@ async function importZoeFile(f) {
   const ds = byId('impStatus'), ask = byId('zoeAsk'); ds.textContent = ''; ask.hidden = true; zoePlan = null; showZoeDiffs([]);
   try {
     const buf = await f.arrayBuffer(), magic = String.fromCharCode(...new Uint8Array(buf, 0, Math.min(8, buf.byteLength)));
-    if (magic.startsWith('{\\rtf')) { ds.textContent = 'RTF files can’t be imported: they have no shoot date and no clip numbers. Ask for the ZoeLog JSON file.'; return; }
+    if (magic.startsWith('{\\rtf')) { ds.textContent = 'RTF files can’t be imported directly. If it’s from ZoeLog, ask for the JSON file: the RTF has no shoot date and no clip numbers.'; return; }
     let data, kind;
     if (magic.startsWith('%PDF')) {
       if (readPdf(buf)?.data?.app === 'vfx-shot-notes') return importAppPdf(f);
@@ -4042,13 +4059,16 @@ byId('zoeSteps').onclick = async () => {
   try { await navigator.clipboard.writeText(ZOE_STEPS); say('Copied. Paste it into a message.'); } catch { say('Couldn’t open the share menu here. The steps are above.'); }
 };
 byId('zoeNo').onclick = () => { zoePlan = null; byId('zoeAsk').hidden = true; showZoeDiffs([]); byId('impStatus').textContent = 'Nothing was imported.'; };
-byId('zoeYes').onclick = () => {
-  const p = zoePlan; zoePlan = null; byId('zoeAsk').hidden = true; if (!p || p.project !== curProject || projLocked()) return;
-  pushUndo('importing “' + p.name + '”');
+function commitShots(p) { /* the caller has already made the Undo step */
   const blank = projBlank(curProject); lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
   const by = new Map(p.merged.map(m => [m.shot.id, m.shot])); lib.shots = lib.shots.map(s => by.get(s.id) || s);
   for (const z of p.fresh) { z.projectId = curProject; lib.shots.push(z); }
   touchProject(); if (blank && p.fresh.length && project()) project().imported = Date.now(); refreshShots(); cur = Math.max(0, p.fresh.length ? shots.indexOf(p.fresh[0]) : Math.min(cur, shots.length - 1)); save(); render(); renderDir();
+}
+byId('zoeYes').onclick = () => {
+  const p = zoePlan; zoePlan = null; byId('zoeAsk').hidden = true; if (!p || p.project !== curProject || projLocked()) return;
+  pushUndo('importing “' + p.name + '”');
+  commitShots(p);
   const n = shots.filter(hasContent).length, filled = p.merged.reduce((a, m) => a + m.filled, 0); byId('setCount').textContent = nOf(n, 'shot');
   byId('impStatus').textContent = 'Imported from ZoeLog: ' + [p.fresh.length && nOf(p.fresh.length, 'new shot'), p.merged.length && nOf(filled, 'detail') + ' added to ' + nOf(p.merged.length, 'shot') + ' you already had'].filter(Boolean).join(', ') + '. Undo takes it all back.';
   showZoeDiffs(p.differs, true);
@@ -4412,7 +4432,7 @@ function openSettings() {
   const n = shots.filter(hasContent).length;
   byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots');
   byId('renameInput').value = project()?.name || '';
-  byId('dirStatus').textContent = byId('impStatus').textContent = ''; hideDelProj(); impOpen(false);
+  byId('dirStatus').textContent = byId('impStatus').textContent = ''; hideDelProj(); impOpen(false); byId('impConv').hidden = true;
 }
 byId('settingsBtn').onclick = openSettings;
 byId('backSettings').onclick = () => openDir();
@@ -4900,6 +4920,8 @@ function sayLocked(title, sub) { /* v168: locking flashes too, and says so for a
   closeLockPanel(); status.classList.remove('show'); flashLock(); fillLockPanel(lockSvg(), title, sub); byId('lockPanel').classList.add('set');
   fadeLockPanel(2200); try { navigator.vibrate?.(20); } catch {}
 }
+const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+function sayDone(title, sub) { sayUnlocked(title, sub); fillLockPanel(CHECK_SVG, title, sub); }
 function sayUnlocked(title, sub) { /* stays put for about 2 seconds, or until you touch elsewhere */
   closeLockPanel(); status.classList.remove('show'); fillLockPanel(openLockSvg(), title, sub); const p = byId('lockPanel'); p.classList.add('done');
   fadeLockPanel(2200);
@@ -4996,7 +5018,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 169'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 170'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

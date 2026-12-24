@@ -1212,7 +1212,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 160 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 161 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1229,7 +1229,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 160</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 161</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1271,6 +1271,21 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   <div class="dirhead"><div style="flex:1 1 auto;min-width:0"><div class="dirsub">Project settings</div><h1 id="setTitle">Project</h1></div><span id="setCount" class="sheetno"></span></div>
 
   <div class="setblock">
+    <h2 class="sethead">Project name</h2>
+    <form id="renameForm" class="rename" autocomplete="off">
+      <input id="renameInput" aria-label="Project name" enterkeyhint="done">
+      <button class="primary" type="submit">Save name</button>
+    </form>
+    <p class="libnote">Renaming also updates the Project box on this project's sheets.</p>
+  </div>
+
+  <div class="setblock">
+    <h2 class="sethead">Lock project</h2>
+    <p class="libnote">Locks every shot in this project so nothing changes by accident: no typing, photos, drawings, new shots or deleting. You can still read, search and export. Unlock any time.</p>
+    <button id="lockProj" type="button">Lock project</button>
+  </div>
+
+  <div class="setblock">
     <h2 class="sethead">Import shots from a PDF</h2>
     <p class="libnote">Add shots from a PDF saved by VFX Shot Notes, for example one a colleague sent you. They go to the end of this project.</p>
     <span class="restore">Import PDF<input type="file" id="importPdf" accept="application/pdf,.pdf" aria-label="Import shots from a VFX Shot Notes PDF"></span>
@@ -1297,21 +1312,6 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <span class="restore">Import ZoeLog<input type="file" id="importZoe" accept=".json,.csv,.pdf,application/json,text/csv,application/pdf" aria-label="Import a ZoeLog JSON, CSV or PDF file"></span>
     <div id="zoeAsk" class="zoeask" hidden><p id="zoeMsg"></p><p id="zoeWarn" class="zoewarn" hidden></p><button id="zoeYes" class="primary" type="button">Import</button> <button id="zoeNo" type="button">Cancel</button></div>
     <details id="zoeDiffs" class="zoediffs" hidden></details>
-  </div>
-
-  <div class="setblock">
-    <h2 class="sethead">Project name</h2>
-    <form id="renameForm" class="rename" autocomplete="off">
-      <input id="renameInput" aria-label="Project name" enterkeyhint="done">
-      <button class="primary" type="submit">Save name</button>
-    </form>
-    <p class="libnote">Renaming also updates the Project box on this project's sheets.</p>
-  </div>
-
-  <div class="setblock">
-    <h2 class="sethead">Lock project</h2>
-    <p class="libnote">Locks every shot in this project so nothing changes by accident: no typing, photos, drawings, new shots or deleting. You can still read, search and export. Unlock any time.</p>
-    <button id="lockProj" type="button">Lock project</button>
   </div>
 
   <div class="setblock">
@@ -4812,7 +4812,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 160'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 161'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

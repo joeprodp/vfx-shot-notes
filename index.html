@@ -942,7 +942,10 @@ body:not(.exporting) #sheet #takes .row>.cell.purpose .box{border-top-width:0!im
 #takes .cell.purpose .box{overflow-wrap:break-word;width:100%;min-width:0}
 #takes .cell.purpose .phint{display:none;position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;font:italic 15px -apple-system,system-ui,sans-serif;color:var(--muted);opacity:.8;white-space:nowrap;overflow:hidden;max-width:calc(100% - 26px)}
 body:not(.exporting) #takes .cell.purpose .box:placeholder-shown+.phint{display:block}
-/* v157 circled takes + Episode box */
+/* v158: the Date box's left edge on phones, light looks */
+@media (max-width:640px){:root[data-theme="light"] body:not(.exporting) #sheet #details .row.wrap .cell:nth-child(3) .box{border-left-width:2px!important}}
+@media (max-width:640px) and (prefers-color-scheme:light){:root:not([data-theme="dark"]) body:not(.exporting) #sheet #details .row.wrap .cell:nth-child(3) .box{border-left-width:2px!important}}
+/* v157 circled takes */
 #takes .row>.cell:first-child{position:relative}
 #takes .tring{z-index:4;position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;border:2px solid var(--hl-line);border-radius:999px;color:transparent;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none}
 #takes .row.circled>.cell:first-child .box.tbox{padding-left:11px!important}
@@ -952,8 +955,6 @@ body.exporting #takes .tring{border-color:#0f2f63;border-width:1.5px}
 #takes .circbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
 #takes .circbtn[aria-pressed=true]{background:var(--hl);color:var(--hl-ink)}
 body:not(.exporting) #takes .cell.purpose .box{padding-right:44px}
-body:not(.tvshow) .scenerow>.cell:first-child{display:none}
-body.tvshow .scenerow{--cols:22fr 39fr 39fr!important}
 #takes .head .cap[data-cam] .campill{cursor:pointer}
 body.exporting #takes .head .pw{display:inline!important}
 body.exporting #takes .head .campill{white-space:normal;line-height:1.15;text-align:center}
@@ -1199,7 +1200,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 157 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 158 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1216,7 +1217,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 157</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 158</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1270,12 +1271,6 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
       <button class="primary" type="submit">Save name</button>
     </form>
     <p class="libnote">Renaming also updates the Project box on this project's sheets.</p>
-  </div>
-
-  <div class="setblock">
-    <h2 class="sethead">TV show</h2>
-    <p class="libnote">Adds an Episode box next to Scene on every shot in this project. It goes into the exports too.</p>
-    <button id="tvProj" type="button" aria-pressed="false">Add Episode box</button>
   </div>
 
   <div class="setblock">
@@ -1362,8 +1357,8 @@ function row(cols, colsSm, cells, extraClass = '') {
     }).join('') + '</div>';
 }
 byId('details').innerHTML =
-  row('46fr 25.5fr 28.5fr', '1fr 1fr', [['Project','Project'],['Shoot day','Shoot day','decimal'],['Date','Date','decimal']], 'wrap') +
-  row('50fr 50fr', '', [['Episode','Episode','decimal'],['Scene','Scene'],['Shot','Shot']], 'scenerow') +
+  row('42fr 19fr 22fr 17fr', '1fr 1fr', [['Project','Project'],['Shoot day','Shoot day','decimal'],['Date','Date','decimal'],['Episode','Episode','decimal']], 'wrap') +
+  row('50fr 50fr', '', [['Scene','Scene'],['Shot','Shot']]) +
   row('1fr', '', [['Location','Location']]) +
   row('1fr', '', [['Shot description / action','Shot description','area']]);
 /* Camera and lens: A, B and C cam columns, labels down the left; Resolution and Framing are shared */
@@ -1981,7 +1976,7 @@ function render() {
   byId('count').innerHTML = '<b class="cnow"><span class="cw">Shot </span>' + (cur + 1) + '</b><span class="cof"> of ' + shots.length + '</span>';
   byId('sheetno').textContent = 'Sheet ' + (cur + 1) + ' of ' + shots.length;
   byId('projName').textContent = project()?.name || '';
-  updateLock(); updateTv();
+  updateLock();
   byId('prev').disabled = byId('fPrev').disabled = cur === 0;
   byId('next').disabled = byId('fNext').disabled = cur === shots.length - 1;
   updateLegend();
@@ -3916,7 +3911,7 @@ byId('moveGo').onclick = () => {
 /* ---------- Project settings ---------- */
 function openSettings() {
   setView('settings');
-  byId('setTitle').textContent = project()?.name || 'Project'; updateLock(); updateTv();
+  byId('setTitle').textContent = project()?.name || 'Project'; updateLock();
   const n = shots.filter(hasContent).length;
   byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots');
   byId('renameInput').value = project()?.name || '';
@@ -4364,20 +4359,6 @@ byId('backupNagLater').onclick = () => { try { localStorage.setItem('vfx-backup-
 function lockSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
 function projLocked() { return !!project()?.locked; }
 function shotLocked() { return projLocked() || !!shot()?.locked; }
-/* v157: TV shows. The Episode box shows when the project is marked as a TV show, or when any of its shots has an episode (an import) */
-const hasEpisodes = () => shots.some(x => String(x.values?.Episode || '').trim());
-function updateTv() {
-  const on = !!project()?.tv || hasEpisodes();
-  document.body.classList.toggle('tvshow', on);
-  const b = byId('tvProj'); if (b) { b.textContent = on ? 'Remove Episode box' : 'Add Episode box'; b.setAttribute('aria-pressed', on); }
-}
-byId('tvProj').onclick = () => {
-  const p = project(); if (!p) return;
-  if (projLocked()) { lockBump(); byId('dirStatus').textContent = 'This project is locked. Unlock it first.'; return; }
-  if (hasEpisodes()) { byId('dirStatus').textContent = 'Some shots have an episode number. Clear those first, so nothing gets hidden.'; return; }
-  p.tv = !p.tv; save(); updateTv();
-  byId('dirStatus').textContent = p.tv ? 'Episode box added next to Scene.' : 'Episode box removed.';
-};
 function updateLock() {
   const s = shot(), pl = projLocked(), on = shotLocked();
   document.body.classList.toggle('locked', on);
@@ -4466,7 +4447,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 157'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 158'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

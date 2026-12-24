@@ -1199,6 +1199,7 @@ body.sorting,body.sorting *{cursor:grabbing}
   <div class="searchwrap"><span class="slabel" aria-hidden="true">Search</span><input id="projSearch" class="search" type="search" autocapitalize="off" placeholder="all projects: name, scene, lens, notes…" aria-label="Search all projects" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear" data-for="projSearch" aria-label="Clear search" hidden>×</button></div>
   <p id="projFilter" class="filternote" role="status" hidden></p>
   </div>
+  <div id="backupNag" class="backupnag" hidden><span id="backupNagMsg" role="status"></span><button type="button" id="backupNagGo" class="primary">Back up now</button><button type="button" id="backupNagLater" class="linkbtn">Later</button></div>
   <p id="projHint" class="libnote" style="margin-top:8px"></p>
   <p id="projOrder" class="libnote projorder" hidden><span></span><button id="projAuto" type="button" hidden>Sort by last edited</button></p>
   <div id="projList" class="plist"></div>
@@ -1210,7 +1211,6 @@ body.sorting,body.sorting *{cursor:grabbing}
     <span class="restore">Restore from backup<input type="file" id="restoreFile" accept=".json,application/json" aria-label="Choose a backup file to restore"></span>
     <span id="lastBackup" class="libnote"></span>
   </div>
-  <div id="backupNag" class="backupnag" hidden><span id="backupNagMsg"></span><button type="button" id="backupNagGo" class="primary">Back up now</button><button type="button" id="backupNagLater" class="linkbtn">Later</button></div>
   <div id="restoreAsk" class="restoreask" hidden>
     <span id="restoreMsg"></span>
     <button id="restoreMerge" class="primary" type="button">Add to my shots</button>
@@ -1218,7 +1218,7 @@ body.sorting,body.sorting *{cursor:grabbing}
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 162 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 163 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1235,7 +1235,7 @@ body.sorting,body.sorting *{cursor:grabbing}
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 162</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 163</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -1619,7 +1619,7 @@ function undo() { const u = undoStack.pop(); if (!u) return; redoStack.push(snap
 function redo() { const r = redoStack.pop(); if (!r) return; undoStack.push(snap(r.label)); applySnap(r, 'Redid'); }
 function refreshShots() { shots = projShots(curProject); shots.forEach(normalizePhotos); if (!shots.length) { const s = emptyShot(); s.projectId = curProject; if (project()) s.values.Project = project().name; lib.shots.push(s); shots = [s]; } cur = Math.max(0, Math.min(cur, shots.length - 1)); }
 function addShot(s) { s.projectId = curProject; lib.shots.push(s); shots = projShots(curProject); return shots.indexOf(s); }
-function newProject(name) { const t = now(); const p = {id:newId(), name:name.trim() || 'Untitled project', created:t, updated:t}; lib.projects.push(p); return p; }
+function newProject(name) { const t = now(); const p = {id:newId(), name:name.trim() || 'Untitled project', created:t, updated:t, imported:0}; lib.projects.push(p); return p; }
 const touchProject = () => { const p = project(); if (p) p.updated = Date.now(); };
 /* Group loose shots into projects by their Project box (used when upgrading and for older backups) */
 function groupIntoProjects(list, into) {
@@ -1706,7 +1706,7 @@ async function load() {
     const got = await get('lib');
     if (got?.lib) {
       lib = got.lib; curProject = got.curProject; curByProject = got.curByProject || {}; lastBackup = got.lastBackup || null; openDays = got.openDays || {};
-      if (await loadPhotos(d, lib.shots)) save();
+      const old = markOldImports(lib); if (await loadPhotos(d, lib.shots) || old) save();
     } else {
       /* Upgrade from the single-list version: sort existing shots into projects by their Project box */
       const old = await get('doc');
@@ -3195,7 +3195,7 @@ byId('confirmYes').onclick = () => {
 
 /* ---------- PDF export: one US Legal portrait page per shot ---------- */
 /* Hand the PDF to the iOS share sheet (Notability, Files, AirDrop, Mail); download elsewhere */
-let pendingFiles = null;
+let pendingFiles = null, backupBegan = 0;
 const SHARE_LABEL = {'application/pdf':'Share PDF', 'application/zip':'Share JARVIS file'};
 const deliver = (blob, filename, mime = 'application/pdf') => deliverFiles([new File([blob], filename, {type:mime})]);
 async function deliverFiles(files) {
@@ -3219,7 +3219,7 @@ async function deliverFiles(files) {
 }
 async function shareAgain(btn) {
   if (!pendingFiles) return;
-  try { await navigator.share(pendingFiles.length === 1 ? {files:pendingFiles, title:pendingFiles[0].name} : {files:pendingFiles}); status.textContent = 'Sent.'; byId('libStatus').textContent = 'Sent.'; pendingFiles = null; btn.hidden = true; }
+  try { await navigator.share(pendingFiles.length === 1 ? {files:pendingFiles, title:pendingFiles[0].name} : {files:pendingFiles}); status.textContent = 'Sent.'; byId('libStatus').textContent = 'Sent.'; const bk = pendingFiles[0].type === 'application/json'; pendingFiles = null; btn.hidden = true; if (bk) { lastBackup = backupBegan; save(); showLastBackup(); } }
   catch (e) { const m = e && e.name === 'AbortError' ? 'Not sent. Tap the share button to try again.' : 'Could not open the share sheet.'; status.textContent = m; byId('libStatus').textContent = m; }
 }
 byId('sharePdf').onclick = () => shareAgain(byId('sharePdf'));
@@ -3652,7 +3652,7 @@ byId('importPdf').addEventListener('change', async e => {
     const got = readPdf(await f.arrayBuffer());
     if (got?.data?.app === 'vfx-shot-notes') pushUndo('importing “' + f.name + '”');
     if (!got || got.data?.app !== 'vfx-shot-notes' || !Array.isArray(got.data.shots)) { ds.textContent = 'This PDF doesn’t carry VFX Shot Notes data. Only PDFs saved from this app (after Nov 12, 2026) can be imported here. For a ZoeLog PDF, use Import ZoeLog below.'; return; }
-    lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
+    const blank = projBlank(curProject); lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
     const known = new Set(lib.shots.map(s => s.id)); let added = 0, skipped = 0;
     const sheetImg = {}, extraImg = {};
     got.data.images.forEach((im, i) => { if (im.type === 'extra' || im.type === 'drawing') (extraImg[im.shot] = extraImg[im.shot] || []).push([im.name || 'Diagram / extra', got.images[i]]); else if (im.type === 'sheet') sheetImg[im.shot] = got.images[i]; });
@@ -3664,7 +3664,7 @@ byId('importPdf').addEventListener('change', async e => {
       for (const [n, b] of extraImg[k] || []) s.photos[n] = b;
       lib.shots.push(normalizePhotos(s)); added++;
     }
-    touchProject(); refreshShots(); save(); renderDir();
+    touchProject(); if (blank && added && project()) project().imported = Date.now(); refreshShots(); save(); renderDir();
     { const n = shots.filter(hasContent).length; byId('setCount').textContent = n + (n === 1 ? ' shot' : ' shots'); }
     ds.textContent = 'Imported ' + added + (added === 1 ? ' shot' : ' shots') + ' from “' + f.name + '”' + (skipped ? ' (' + skipped + ' already here, skipped)' : '') + '. They’re at the end of this project.';
   } catch { ds.textContent = 'Could not read that PDF.'; }
@@ -3988,10 +3988,10 @@ byId('zoeNo').onclick = () => { zoePlan = null; byId('zoeAsk').hidden = true; sh
 byId('zoeYes').onclick = () => {
   const p = zoePlan; zoePlan = null; byId('zoeAsk').hidden = true; if (!p || p.project !== curProject || projLocked()) return;
   pushUndo('importing “' + p.name + '”');
-  lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
+  const blank = projBlank(curProject); lib.shots = lib.shots.filter(s => s.projectId !== curProject || hasContent(s)); /* drop the empty starter sheet */
   const by = new Map(p.merged.map(m => [m.shot.id, m.shot])); lib.shots = lib.shots.map(s => by.get(s.id) || s);
   for (const z of p.fresh) { z.projectId = curProject; lib.shots.push(z); }
-  touchProject(); refreshShots(); cur = Math.max(0, p.fresh.length ? shots.indexOf(p.fresh[0]) : Math.min(cur, shots.length - 1)); save(); render(); renderDir();
+  touchProject(); if (blank && p.fresh.length && project()) project().imported = Date.now(); refreshShots(); cur = Math.max(0, p.fresh.length ? shots.indexOf(p.fresh[0]) : Math.min(cur, shots.length - 1)); save(); render(); renderDir();
   const n = shots.filter(hasContent).length, filled = p.merged.reduce((a, m) => a + m.filled, 0); byId('setCount').textContent = nOf(n, 'shot');
   byId('dirStatus').textContent = 'Imported from ZoeLog: ' + [p.fresh.length && nOf(p.fresh.length, 'new shot'), p.merged.length && nOf(filled, 'detail') + ' added to ' + nOf(p.merged.length, 'shot') + ' you already had'].filter(Boolean).join(', ') + '. Undo takes it all back.';
   showZoeDiffs(p.differs, true);
@@ -4015,8 +4015,13 @@ const hasContent = s => Object.entries(s.values || {}).some(([k, v]) => k !== 'P
   };
   window.addEventListener('scroll', onScroll, {passive: true});
 }
+/* v163: p.imported = when the project's notes came in from a file (ZoeLog, a PDF, someone's backup); 1 = imported, day unknown; 0 = started here.
+   Shots typed in this app carry a time to the millisecond; imported ones land on whole seconds, which is how older imports are recognised. */
+const projBlank = id => !lib.shots.some(s => s.projectId === id && hasContent(s));
+const cameFromFile = (p, list) => { const f = list.filter(s => s.projectId === p.id && hasContent(s)); return f.length > 0 && !f.some(s => p.created % 1000 && Math.abs(s.created - p.created) < 2000) /* its first sheet was filled in by hand */ && f.filter(s => s.created % 1000 === 0).length > f.length / 2; };
+const markOldImports = l => l.projects.reduce((n, p) => { if (p.imported != null) return n; p.imported = cameFromFile(p, l.shots) ? (p.created % 1000 ? p.created : 1) : 0; return n + 1; }, 0);
 /* v162: last edited first (opening a project isn't an edit). Once you drag one, your own order (p.pos) holds; projects made since then sit on top. */
-const projEdited = p => p.updated || p.created || 0;
+const projEdited = p => Math.max(p.updated || p.created || 0, +p.imported || 0);
 const projOrder = () => [...lib.projects].sort((a, b) => (a.pos != null) - (b.pos != null) || (a.pos != null ? a.pos - b.pos : 0) || projEdited(b) - projEdited(a));
 function renderProjects() {
   const q = byId('projSearch').value.trim().toLowerCase();
@@ -4031,7 +4036,7 @@ function renderProjects() {
       '<span class="p-name' + (p.locked ? ' haslock' : '') + '">' + (p.locked ? '<span class="plock" title="Locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') + '<span class="p-nm">' + esc(p.name) + '</span></span>' +
       '<span class="p-side">' + (hits ? '<span class="hits">' + total + (total === 1 ? ' hit' : ' hits') + '</span>' : '') + /* searching: the hits, plus the usual shot count */
         '<span class="p-count">' + ps.length + (ps.length === 1 ? ' shot' : ' shots') + '</span></span>' +
-      '<span class="p-meta">Created ' + day(p.created) + (p.updated && p.updated - p.created > 60000 ? ' · last edit ' + when(p.updated) : '') + '</span>' +
+      '<span class="p-meta">' + (p.imported ? 'Imported' + (p.imported > 1 ? ' ' + day(p.imported) : '') : 'Created ' + day(p.created)) + (p.updated && p.updated - Math.max(p.created, +p.imported || 0) > 60000 ? ' · last edit ' + when(p.updated) : '') + '</span>' +
       '</button>';
   }
   byId('projList').innerHTML = shown ? html : '<p class="empty">' + (q ? 'Nothing matches “' + esc(q) + '”.' : 'No projects yet. Name your first project above and tap New project.') + '</p>';
@@ -4376,7 +4381,7 @@ const stamp = (d = new Date()) => { const p = n => String(n).padStart(2, '0'); r
 function showLastBackup() { byId('lastBackup').textContent = lastBackup ? 'Last backup: ' + when(lastBackup) : 'No backup yet'; if (typeof showBackupNag === 'function') showBackupNag(); if (document.body.classList.contains('view-system')) showStorage(); }
 byId('backup').onclick = async () => {
   const btn = byId('backup'), ls = byId('libStatus');
-  btn.disabled = true; ls.textContent = 'Preparing backup…';
+  btn.disabled = true; ls.textContent = 'Preparing backup…'; const began = backupBegan = Date.now();
   try {
     const keep = lib.shots.filter(hasContent), out = [], assets = {}, seen = new Map();
     for (const s of keep) {
@@ -4390,7 +4395,7 @@ byId('backup').onclick = async () => {
     }
     const json = JSON.stringify({app:'vfx-shot-notes', format:3, exported:new Date().toISOString(), projects:lib.projects, shots:out, assets});
     const r = await saveFile(new Blob([json], {type:'application/json'}), 'VFX_Shot_Notes_backup_' + stamp() + '_' + lib.projects.length + '-projects.json', 'application/json');
-    if (r === 'saved' || r === 'shared' || r === 'downloaded') { lastBackup = Date.now(); save(); showLastBackup(); }
+    if (r === 'saved' || r === 'shared' || r === 'downloaded') { lastBackup = began; byId('shareBackup').hidden = true; save(); showLastBackup(); }
     const mb = (json.length / 1048576).toFixed(1);
     ls.textContent = r === 'cancelled' ? 'Backup not saved.' :
       r === 'ready' ? 'Backup ready. Tap Share backup and choose Save to Files → iCloud Drive.' :
@@ -4434,10 +4439,11 @@ byId('restoreMerge').onclick = () => {
   if (!incoming) return; pushUndo('restoring a backup');
   /* projects match by id, then by name; shots match by id and the newer edit wins */
   const pMap = {}, byName = new Map(lib.projects.map(p => [p.name.trim().toLowerCase(), p]));
+  const own = !lib.shots.some(hasContent); /* an empty app: this is your own backup coming back, not an import */
   for (const p of incoming.projects) {
     const mine = lib.projects.find(x => x.id === p.id) || byName.get(p.name.trim().toLowerCase());
     if (mine) { pMap[p.id] = mine.id; mine.created = Math.min(mine.created, p.created || mine.created); mine.updated = Math.max(mine.updated || 0, p.updated || 0); }
-    else { delete p.pos; lib.projects.push(p); byName.set(p.name.trim().toLowerCase(), p); pMap[p.id] = p.id; }
+    else { delete p.pos; if (!p.imported && (!own || (p.created % 1000 === 0 && cameFromFile(p, incoming.shots)))) p.imported = Date.now(); lib.projects.push(p); byName.set(p.name.trim().toLowerCase(), p); pMap[p.id] = p.id; }
   }
   const mine = new Map(lib.shots.map(s => [s.id, s])); let added = 0, newer = 0;
   for (const s of incoming.shots) {
@@ -4453,6 +4459,7 @@ byId('restoreReplace').onclick = () => {
   if (!incoming) return; pushUndo('replacing with a backup');
   lib = {projects: incoming.projects, shots: incoming.shots};
   curByProject = {};
+  markOldImports(lib);
   finishRestore('Replaced with the backup: ' + lib.projects.length + (lib.projects.length === 1 ? ' project, ' : ' projects, ') + lib.shots.length + (lib.shots.length === 1 ? ' shot.' : ' shots.'));
 };
 
@@ -4770,17 +4777,32 @@ byId('storeKeep').onclick = async () => {
   byId('updStatus').textContent = ok ? 'This ' + PLAT.dev + ' will keep the app\u2019s storage.' : 'The ' + PLAT.dev + ' didn\u2019t agree yet. It usually does once the app is on the Home Screen and used regularly.';
 };
 byId('storeBackup').onclick = () => byId('backup').click();
-/* Backup reminder on the Projects page: 7 days without a backup (and something to lose) */
-function backupDue() { return lib.shots.some(hasContent) && (!lastBackup || Date.now() - lastBackup > 7 * 864e5); }
-function showBackupNag() {
-  let later = 0; try { later = +localStorage.getItem('vfx-backup-later') || 0; } catch {}
-  const due = backupDue() && Date.now() - later > 864e5;
-  byId('backupNag').hidden = !due; if (!due) return;
-  const days = lastBackup ? Math.floor((Date.now() - lastBackup) / 864e5) : null;
-  byId('backupNagMsg').textContent = days == null ? 'No backup yet. Your notes and photos live only on this ' + PLAT.dev + '.' : 'Last backup ' + days + ' days ago. Back up to keep a copy of everything.';
+/* v163: backup reminder above the project list. It goes by work that isn't in a backup yet, and waits until some of it is 12 hours old */
+const NAG_AFTER = 12 * 36e5;
+function notBackedUp() { /* when each shot that isn't in the last backup was changed (or came in with an import) */
+  const inAt = new Map(lib.projects.map(p => [p.id, +p.imported || 0]));
+  return lib.shots.filter(hasContent).map(s => Math.max(s.updated || s.created || 0, inAt.get(s.projectId) || 0)).filter(t => !lastBackup || t > lastBackup);
 }
-byId('backupNagGo').onclick = () => byId('backup').click();
+function backupDue() { const t = notBackedUp(); return t.length > 0 && Date.now() - t.reduce((a, b) => Math.min(a, b)) > NAG_AFTER; }
+let nagBusy = false;
+const nagSay = (msg, go, later) => { byId('backupNagMsg').textContent = msg; byId('backupNagGo').hidden = !go; byId('backupNagGo').textContent = go || ''; byId('backupNagLater').hidden = !later; byId('backupNag').hidden = false; };
+function showBackupNag() {
+  if (nagBusy) return;
+  let later = 0; try { later = +localStorage.getItem('vfx-backup-later') || 0; } catch {}
+  if (!backupDue() || Date.now() - later < 864e5) { byId('backupNag').hidden = true; return; }
+  const n = notBackedUp().length;
+  nagSay(lastBackup ? n + (n === 1 ? ' shot' : ' shots') + ' changed since your last backup (' + when(lastBackup) + ').' : 'No backup yet. ' + n + (n === 1 ? ' shot lives' : ' shots live') + ' only on this ' + PLAT.dev + '.', 'Back up now', true);
+}
+byId('backupNagGo').onclick = async () => { /* the banner itself says how it went: the Backup section is further down the page */
+  if (byId('backupNagGo').disabled) return; const was = lastBackup, share = pendingFiles?.[0]?.type === 'application/json' && !byId('shareBackup').hidden;
+  nagBusy = true; byId('backupNagGo').disabled = true; if (!share) nagSay('Preparing backup…', '', false);
+  try { await (share ? shareAgain(byId('shareBackup')) : byId('backup').onclick()); } finally { byId('backupNagGo').disabled = false; }
+  const msg = byId('libStatus').textContent;
+  if (lastBackup !== was) { nagSay(msg === 'Sent.' ? 'Backup sent.' : msg, '', false); setTimeout(() => { nagBusy = false; showBackupNag(); }, 5000); }
+  else { nagSay(msg, byId('shareBackup').hidden ? 'Back up now' : 'Share backup', true); nagBusy = false; }
+};
 byId('backupNagLater').onclick = () => { try { localStorage.setItem('vfx-backup-later', Date.now()); } catch {} byId('backupNag').hidden = true; };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.classList.contains('view-projects') && byId('backupNag').hidden) showBackupNag(); }); /* back the next morning */
 /* ---------- Lock a shot or a whole project: nothing changes until it's unlocked ---------- */
 function lockSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; }
 function projLocked() { return !!project()?.locked; }
@@ -4873,7 +4895,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 162'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 163'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

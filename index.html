@@ -478,7 +478,8 @@ body.exporting button.camren::after{content:""}
 .fmtrow{display:flex;flex-direction:column;gap:4px;flex:1 1 100%;min-width:0;max-width:440px}
 .fmthint{font-size:12px;color:#fff;opacity:.85;padding-left:2px}
 .pdfmenu .fmtseg{display:flex}
-.toolbar .pdfmenu .fmtseg button{flex:1 1 auto;padding:6px 8px;font-size:14px;white-space:nowrap}
+.toolbar .pdfmenu .fmtseg button{flex:1 1 auto;padding:6px 7px;font-size:14px;white-space:nowrap}
+@media(max-width:383px){.toolbar .pdfmenu .fmtseg{gap:2px;padding:2px}.toolbar .pdfmenu .fmtseg button{padding:6px 4px;font-size:12.5px}}
 
 /* ===== v39 ===== */
 /* System settings: the gear on the Projects screen */
@@ -1095,7 +1096,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <span id="confirm" hidden><button id="confirmYes" class="danger" type="button">Delete this shot</button> <button id="confirmNo" type="button">Keep</button></span>
     <span id="pdfMenu" class="pdfmenu" hidden>
       <span class="fmtrow"><span class="fmthint">Pick one or more</span>
-      <span class="seg fmtseg" role="group" aria-label="Export formats, pick one or more"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">Spreadsheet</button><button type="button" data-fmt="jarvis" aria-pressed="false">JARVIS</button><button type="button" data-fmt="all" aria-pressed="false">All</button></span></span>
+      <span class="seg fmtseg" role="group" aria-label="Export formats, pick one or more"><button type="button" data-fmt="pdf" aria-pressed="true">PDF</button><button type="button" data-fmt="xlsx" aria-pressed="false">Spreadsheet</button><button type="button" data-fmt="csv" aria-pressed="false">CSV</button><button type="button" data-fmt="jarvis" aria-pressed="false">JARVIS</button><button type="button" data-fmt="all" aria-pressed="false">All</button></span></span>
       <button id="pdfOne" class="primary" type="button">This shot</button>
       <button id="pdfDay" class="primary" type="button">This day</button>
       <button id="pdfAll" class="primary" type="button">Whole project</button>
@@ -1158,7 +1159,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 145 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 146 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1175,7 +1176,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 145</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 146</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -3255,6 +3256,58 @@ async function exportJarvis(indices, filename, out) {
     status.textContent = 'Could not build the JARVIS file. Try again in a moment.';
   } finally { btns.forEach(b => b.disabled = false); }
 }
+/* ---------- CSV export: two plain tables that ShotGrid / Flow, Kitsu, ftrack and Resolve can read ----------
+   Setups: one row per camera per setup. Clips: one row per camera per take. One header row, one value per column.
+   Text stays plain so any program reads it: straight quotes, "deg" for the degree sign, line breaks become " / ". */
+const csvText = x => String(x ?? '').trim().replace(/\s*[\r\n]+\s*/g, ' / ').replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201c\u201d\u2033]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\s?\u00b0/g, ' deg').replace(/\u00a0/g, ' ');
+const csvCell = x => { const c = csvText(x); return /[",]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; };
+const csvFile = (heads, rows) => [heads, ...rows].map(a => a.map(csvCell).join(',')).join('\r\n') + '\r\n';
+const CSV_SHARED = [['Location','Location'],['Description','Shot description'],['Resolution','Resolution'],['Framing','Framing'],['Clean plate','Clean plate'],['Color chart','Color chart'],
+  ['HDRI','HDRI'],['Element passes','Element passes'],['Scan','Scan'],['Ref stills','Ref stills'],['VFX notes','notes']];
+function csvTables(indices) {
+  const setups = [], clips = [], seen = new Map();
+  const unique = parts => { const n = parts.map(csvText).filter(Boolean).join('_').replace(/[^\w.-]+/g, '-'), k = (seen.get(n) || 0) + 1; seen.set(n, k); return k > 1 ? n + '_' + k : n; };
+  const camF = CAM_FIELDS.map(f => f[1]);
+  for (const i of indices) {
+    const s = shots[i], v = k => s.values[k] || '', n = camCount(s), proj = v('Project').trim() || project()?.name || '', used = takesUsed(s);
+    const base = [proj, v('Shoot day'), v('Date'), v('Scene'), v('Shot')], stem = [v('Scene') && 'Sc' + v('Scene'), v('Shot') || 'Setup' + (i + 1)];
+    const waiting = k => s.carried?.[k] && v(k).trim();
+    for (let c = 0; c < n; c++) {
+      const [, kp] = CAMS[c], L = camLabel(s, c);
+      const open = [...['Project','Shoot day','Date','Scene','Shot'].filter(waiting), ...camF.filter(k => waiting(kp + k)), ...CSV_SHARED.filter(([, k]) => waiting(k)).map(([h]) => h)];
+      setups.push([unique([...stem, L]), ...base, L, ...camF.map(k => v(kp + k)), ...CSV_SHARED.map(([, k]) => v(k)), used.length, open.join('; '), s.id]);
+    }
+    for (const r of used) {
+      const take = v('Take ' + r), row = (L, roll, clip, kp) => [unique([...stem, 'T' + (take.trim() || r), L]), ...base, take, L, roll, clip, (/(\d+)\D*$/.exec(clip) || [])[1]?.replace(/^0+(?=\d)/, '') || '',
+        v('TC ' + r).replace(/^tc\s*/i, ''), v('Purpose / settings / issues ' + r), ...['Lens','T-stop','ISO','FPS'].map(k => kp == null ? '' : v(kp + k)), s.id];
+      let any = false;
+      for (let c = 0; c < n; c++) {
+        const [, kp] = CAMS[c], clip = v(kp + 'Roll / clip ' + r).trim(); if (!clip) continue;
+        any = true; clips.push(row(camLabel(s, c), v(kp + 'Camera roll'), clip, kp));
+      }
+      if (!any) clips.push(row('', '', '', null)); /* no clip typed for any camera: keep the take */
+    }
+  }
+  const first = ['Name','Project','Shoot day','Date','Scene','Shot'];
+  return {
+    setups: csvFile([...first, 'Camera', ...camF, ...CSV_SHARED.map(([h]) => h), 'Takes logged', 'Carried over not confirmed', 'Setup ID'], setups),
+    clips: csvFile([...first, 'Take', 'Camera', 'Camera roll', 'Clip', 'Clip number', 'Phone time', 'Take notes', 'Lens', 'T-stop', 'ISO', 'FPS', 'Setup ID'], clips)
+  };
+}
+async function exportCsv(indices, filename, out) {
+  const btns = ['pdf', 'pdfOne', 'pdfDay', 'pdfAll'].map(byId); btns.forEach(b => b.disabled = true);
+  try {
+    status.textContent = 'Building the CSV files…';
+    const t = csvTables(indices), files = [['_Setups.csv', t.setups], ['_Clips.csv', t.clips]].map(([end, text]) => new File([text], filename + end, {type:'text/csv'}));
+    if (out) { out.push(...files); return true; }
+    const r = await deliverFiles(files);
+    status.textContent = r === 'shared' ? 'CSV files sent.' : r === 'cancelled' ? 'CSV files not sent.' :
+      r === 'ready' ? 'CSV files ready. Tap Share 2 files to send them on.' : 'CSV files saved to your downloads.';
+  } catch (e) {
+    console.error('CSV export failed', e);
+    status.textContent = 'Could not build the CSV files. Try again in a moment.';
+  } finally { btns.forEach(b => b.disabled = false); }
+}
 /* One Export menu: this shot, this shoot day, or the whole project, in any mix of formats */
 const dateKey = t => { const d = new Date(t || Date.now()), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
 const dayKey = s => dateKey(s.created);
@@ -3272,6 +3325,7 @@ byId('pdfCancel').onclick = closePdfMenu;
 const EXPORTS = {
   pdf: {label:'PDF', run:exportShots, name:n => n},
   xlsx: {label:'spreadsheet', run:exportSheet, name:n => n.replace(/\.pdf$/, '.xlsx')},
+  csv: {label:'CSV files', run:exportCsv, name:n => n.replace(/\.pdf$/, '')},
   jarvis: {label:'JARVIS file', run:exportJarvis, name:n => n.replace(/\.pdf$/, '_JARVIS.zip')}
 };
 const listWords = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -4183,7 +4237,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 145'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 146'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);

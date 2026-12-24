@@ -1126,6 +1126,11 @@ body:not(.exporting) #camgrid .cgc.alt .box:not(.carried):not(:focus),body:not(.
 body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--stripe) 55%,transparent)}
 /* v133: project cards as wide as the header banner */
 #projects #projList{margin-left:-20px;margin-right:-20px}
+.projorder{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0}
+#projAuto{min-height:32px;padding:4px 10px;font:600 13px var(--sans)}
+.pcard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pcard.lift{z-index:20;box-shadow:0 0 0 2px var(--hl),0 12px 28px rgba(0,0,0,.28)!important;transition:none;cursor:grabbing}
+body.sorting,body.sorting *{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -1195,6 +1200,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   <p id="projFilter" class="filternote" role="status" hidden></p>
   </div>
   <p id="projHint" class="libnote" style="margin-top:8px"></p>
+  <p id="projOrder" class="libnote projorder" hidden><span></span><button id="projAuto" type="button" hidden>Sort by last edited</button></p>
   <div id="projList" class="plist"></div>
 
   <div class="section-label">Backup</div>
@@ -1212,7 +1218,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
     <button id="restoreCancel" type="button">Cancel</button>
   </div>
   <p id="libStatus" class="libnote" role="status"></p>
-  <p class="libnote" style="margin-top:18px;font-size:12px">App version 161 · ⚙︎ System settings for Light / Dark and updates</p>
+  <p class="libnote" style="margin-top:18px;font-size:12px">App version 162 · ⚙︎ System settings for Light / Dark and updates</p>
 </section>
 
 <!-- System settings: appearance and updates (only from the Projects screen) -->
@@ -1229,7 +1235,7 @@ body:not(.exporting) #camgrid .cg-l.alt{background:color-mix(in srgb,var(--strip
   </div>
   <div class="setblock">
     <h2 class="sethead">Updates</h2>
-    <p class="libnote"><b>App version 161</b> · updated Dec 24, 2026</p>
+    <p class="libnote"><b>App version 162</b> · updated Dec 24, 2026</p>
     <button id="projUpdate" class="primary" type="button" hidden>Check for updates</button>
     <p id="updStatus" class="libnote" role="status"></p>
     <p id="updNote" class="libnote">Updates arrive automatically on this page.</p>
@@ -4009,9 +4015,12 @@ const hasContent = s => Object.entries(s.values || {}).some(([k, v]) => k !== 'P
   };
   window.addEventListener('scroll', onScroll, {passive: true});
 }
+/* v162: last edited first (opening a project isn't an edit). Once you drag one, your own order (p.pos) holds; projects made since then sit on top. */
+const projEdited = p => p.updated || p.created || 0;
+const projOrder = () => [...lib.projects].sort((a, b) => (a.pos != null) - (b.pos != null) || (a.pos != null ? a.pos - b.pos : 0) || projEdited(b) - projEdited(a));
 function renderProjects() {
   const q = byId('projSearch').value.trim().toLowerCase();
-  const list = [...lib.projects].sort((a, b) => (b.created || 0) - (a.created || 0)); /* newest project first */
+  const list = projOrder();
   let html = '', shown = 0;
   for (const p of list) {
     const ps = projShots(p.id).filter(hasContent);
@@ -4026,6 +4035,8 @@ function renderProjects() {
       '</button>';
   }
   byId('projList').innerHTML = shown ? html : '<p class="empty">' + (q ? 'Nothing matches “' + esc(q) + '”.' : 'No projects yet. Name your first project above and tap New project.') + '</p>';
+  { const o = byId('projOrder'), own = lib.projects.some(p => p.pos != null); o.hidden = !!q || lib.projects.length < 2;
+    o.firstElementChild.textContent = own ? 'In your own order. ' : 'Last edited first. Press and hold a project to move it.'; byId('projAuto').hidden = !own; }
   byId('projCount').textContent = lib.projects.length + (lib.projects.length === 1 ? ' project' : ' projects');
   searchState('projSearch', 'projFilter', 'Showing ' + shown + ' of ' + lib.projects.length + (lib.projects.length === 1 ? ' project' : ' projects') + ' matching');
 }
@@ -4093,6 +4104,56 @@ for (const id of ['projSearch', 'search']) {
 document.addEventListener('pointerdown', e => { if (e.target.closest('.searchwrap .slabel, .searchwrap .sclear')) e.preventDefault(); }, true);
 /* the keyboard's Search key also closes the keyboard and shows the results */
 byId('projSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); byId('projSearch').blur(); } }); /* blur puts the box back in its place */
+byId('projAuto').onclick = () => { pushUndo('sorting projects by last edited'); lib.projects.forEach(p => { delete p.pos; }); save(); renderProjects(); byId('libStatus').textContent = 'Projects sorted by last edited.'; };
+{ /* v162: press and hold a project, then drag it into place. A normal tap still opens it, a normal swipe still scrolls. */
+  const box = byId('projList'), HOLD = 450; let d = null, timer = 0, blockTap = 0;
+  const cards = () => [...box.querySelectorAll('.pcard')];
+  const topOf = el => box.getBoundingClientRect().top + el.offsetTop - box.offsetTop; /* where it sits, whatever is sliding */
+  const place = () => { /* keep the card under the finger, and slide it past a neighbour once it covers more than half of it */
+    const y = d.y - d.grab; let dir = 0;
+    for (let n = box.children.length; n > 0; n--) {
+      const prev = d.card.previousElementSibling, next = d.card.nextElementSibling;
+      if (dir <= 0 && prev && y < topOf(prev) + prev.offsetHeight / 2) { shift(prev, () => box.insertBefore(prev, d.card.nextSibling)); dir = -1; }
+      else if (dir >= 0 && next && y + d.h > topOf(next) + next.offsetHeight / 2) { shift(next, () => box.insertBefore(next, d.card)); dir = 1; }
+      else break;
+    }
+    d.card.style.transform = 'translateY(' + (y - topOf(d.card)) + 'px) scale(1.02)';
+  };
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const shift = (el, move) => { el.getAnimations?.().forEach(a => a.cancel()); const a = topOf(el); move(); const b = topOf(el); if (!still.matches) el.animate?.([{transform:'translateY(' + (a - b) + 'px)'}, {transform:'none'}], {duration:160, easing:'ease-out'}); };
+  const scrollStep = () => { /* near the top or bottom of the screen the list scrolls along */
+    if (!d?.on) return; const bar = byId('phead').getBoundingClientRect(), hi = Math.max(0, bar.bottom) + 40, lo = innerHeight - 90;
+    const v = d.y < hi ? -Math.min(12, (hi - d.y) / 5) : d.y > lo ? Math.min(12, (d.y - lo) / 5) : 0;
+    if (v) { const was = scrollY; scrollBy(0, v); if (scrollY !== was) place(); }
+    d.raf = requestAnimationFrame(scrollStep);
+  };
+  const start = () => {
+    if (!d || !d.card.isConnected) { d = null; return; } const r = d.card.getBoundingClientRect(); d.on = true; d.h = r.height; d.grab = d.y - r.top; d.before = cards().map(c => c.dataset.id).join();
+    d.card.classList.add('lift'); document.body.classList.add('sorting'); try { navigator.vibrate?.(12); } catch {} place(); d.raf = requestAnimationFrame(scrollStep);
+  };
+  const end = keep => {
+    clearTimeout(timer); const g = d; d = null; if (!g?.on) return;
+    cancelAnimationFrame(g.raf); blockTap = Date.now(); document.body.classList.remove('sorting'); g.card.classList.remove('lift'); g.card.style.transform = '';
+    const ids = cards().map(c => c.dataset.id);
+    if (keep && ids.join() !== g.before) { pushUndo('moving a project'); ids.forEach((id, i) => { const p = lib.projects.find(x => x.id === id); if (p) p.pos = i; }); save(); }
+    const y = scrollY; renderProjects(); scrollTo(0, y);
+  };
+  box.addEventListener('pointerdown', e => {
+    if (d?.on) return; const card = e.target.closest('.pcard'); clearTimeout(timer); d = null;
+    if (!card || !e.isPrimary || e.button || byId('projSearch').value.trim() || cards().length < 2) return;
+    d = {card, id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY}; timer = setTimeout(start, HOLD);
+  });
+  document.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return; d.x = e.clientX; d.y = e.clientY;
+    if (d.on) place(); else if (Math.hypot(d.x - d.x0, d.y - d.y0) > 9) { clearTimeout(timer); d = null; } /* a swipe, not a hold */
+  });
+  document.addEventListener('pointerup', e => { if (d && e.pointerId === d.id) end(true); });
+  document.addEventListener('pointercancel', e => { if (d && e.pointerId === d.id) end(false); });
+  box.addEventListener('touchmove', e => { if (d?.on) e.preventDefault(); }, {passive:false});
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1 && d) end(false); }, {passive:true, capture:true});
+  box.addEventListener('contextmenu', e => { if (d || Date.now() - blockTap < 600) e.preventDefault(); });
+  box.addEventListener('click', e => { if (Date.now() - blockTap < 500) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); /* letting go isn't a tap */
+}
 byId('projList').addEventListener('click', e => {
   const c = e.target.closest('.pcard'); if (!c) return;
   const q = byId('projSearch').value.trim();
@@ -4376,7 +4437,7 @@ byId('restoreMerge').onclick = () => {
   for (const p of incoming.projects) {
     const mine = lib.projects.find(x => x.id === p.id) || byName.get(p.name.trim().toLowerCase());
     if (mine) { pMap[p.id] = mine.id; mine.created = Math.min(mine.created, p.created || mine.created); mine.updated = Math.max(mine.updated || 0, p.updated || 0); }
-    else { lib.projects.push(p); byName.set(p.name.trim().toLowerCase(), p); pMap[p.id] = p.id; }
+    else { delete p.pos; lib.projects.push(p); byName.set(p.name.trim().toLowerCase(), p); pMap[p.id] = p.id; }
   }
   const mine = new Map(lib.shots.map(s => [s.id, s])); let added = 0, newer = 0;
   for (const s of incoming.shots) {
@@ -4812,7 +4873,7 @@ showUndo();
 load().then(render);
 
 /* Standalone app: offline support, durable storage, install hint */
-const APP_VERSION = 'App version 161'.slice(12); /* kept in step by the version bump */
+const APP_VERSION = 'App version 162'.slice(12); /* kept in step by the version bump */
 /* the version of the app the service worker now running would load (it answers from v116 on) */
 const swVersion = () => new Promise(res => {
   const c = navigator.serviceWorker?.controller; if (!c) return res(null);
